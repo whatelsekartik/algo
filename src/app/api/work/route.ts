@@ -1,9 +1,12 @@
 import { course } from "../../course";
 import { cookies } from "next/headers";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { activity } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 export async function GET() {
+  if (!process.env.DATABASE_URL) {
+    return Response.json({ error: "Database not configured" }, { status: 503 });
+  }
   const jar = await cookies();
   const learner = jar.get("workspace")?.value || crypto.randomUUID();
   jar.set("workspace", learner, {
@@ -12,7 +15,7 @@ export async function GET() {
     maxAge: 31536000,
     path: "/",
   });
-  const rows = await db
+  const rows = await getDb()
     .select()
     .from(activity)
     .where(eq(activity.learner, learner))
@@ -46,6 +49,9 @@ function valid(item: string, value: string) {
   return ["visit", "review", "done", "solved", "note", "mark"].includes(kind);
 }
 export async function POST(req: Request) {
+  if (!process.env.DATABASE_URL) {
+    return Response.json({ error: "Database not configured" }, { status: 503 });
+  }
   const learner = (await cookies()).get("workspace")?.value;
   if (
     !learner ||
@@ -61,7 +67,7 @@ export async function POST(req: Request) {
     !valid(item, value)
   )
     return new Response(null, { status: 400 });
-  await db
+  await getDb()
     .insert(activity)
     .values({ learner, item, value })
     .onConflictDoUpdate({

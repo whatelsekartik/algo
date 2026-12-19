@@ -1,6 +1,6 @@
 # Algoground · first vertical slice
 
-Explore, Curriculum, Visual Lab, Practice and My Learning use hash links. A fresh browser starts without simulated progress. This is a learning tool, not an online judge or credential system. One HTTP-only cookie identifies a browser workspace; losing it loses access. There is no account sync, recovery or production abuse protection. Use PostgreSQL and apply `npx drizzle-kit push` for the activity schema. Each learner/item has its own row. Passing a concept check and passing practice tests are separate; opening a lesson only adds history.
+Explore, Curriculum, Visual Lab, Practice and My Learning use hash links. A fresh browser starts without simulated progress. This is a learning tool, not an online judge or credential system. One HTTP-only cookie identifies a browser workspace; losing it loses access. There is no account sync, recovery or production abuse protection. Use PostgreSQL and apply `npx drizzle-kit push` for the activity schema. Set `DATABASE_URL` to the PostgreSQL connection string in the deployment's runtime environment (for example, in Vercel's project environment variables). The build does not require it. Without a reachable database, the app falls back to browser-local progress for preview; that data is not synced between browsers or automatically copied to the database. The database health check still requires a database. Each learner/item has its own row. Passing a concept check and passing practice tests are separate; opening a lesson only adds history.
 
 ## Available
 
