@@ -69,14 +69,30 @@ export default function App() {
   const ready = useRef<Promise<unknown>>(Promise.resolve());
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const dirty = useRef<Record<string, string>>({});
+  const workspace = useRef<Record<string, string>>({});
+  const localMode = useRef(false);
+  function saveLocally() {
+    localMode.current = true;
+    try {
+      localStorage.setItem("algoground-workspace", JSON.stringify(workspace.current));
+      state("Preview mode: progress is saved only in this browser.");
+    } catch {
+      state("Browser storage unavailable. Changes may not persist.");
+    }
+  }
   function save(item: string, value: string) {
     dirty.current[item] = value;
+    workspace.current[item] = value;
     store((old) => ({ ...old, [item]: value }));
     clearTimeout(timers.current[item]);
     timers.current[item] = setTimeout(
       async () => {
         try {
           await ready.current;
+          if (localMode.current) {
+            saveLocally();
+            return;
+          }
           const res = await fetch("/api/work", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -85,7 +101,7 @@ export default function App() {
           });
           if (!res.ok) throw Error();
         } catch {
-          state("Could not save. Check your connection.");
+          saveLocally();
         }
       },
       item.startsWith("note") ||
@@ -97,12 +113,25 @@ export default function App() {
   }
   useEffect(() => {
     ready.current = fetch("/api/work")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error("Workspace unavailable");
+        return r.json();
+      })
       .then((d) => {
-        store({ ...d, ...dirty.current });
+        workspace.current = { ...d, ...dirty.current };
+        store(workspace.current);
         state("");
       })
-      .catch(() => state("Workspace unavailable. Changes may not persist."));
+      .catch(() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem("algoground-workspace") || "{}");
+          workspace.current = { ...saved, ...dirty.current };
+          store(workspace.current);
+        } catch {
+          // saveLocally reports whether browser storage is available.
+        }
+        saveLocally();
+      });
     function read() {
       const next = location.hash.slice(1) || "home";
       path(next);
