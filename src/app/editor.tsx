@@ -37,7 +37,8 @@ export default function Editor({
   const [feedback, msg] = useState(""),
     [busy, wait] = useState(false),
     [events, show] = useState<[number[], number[]][]>([]),
-    [pos, seek] = useState(0);
+    [pos, seek] = useState(0),
+    [stdin, setStdin] = useState("");
   const update = (v: string) => {
     save(key, v);
     msg("");
@@ -62,7 +63,26 @@ export default function Editor({
     ? code
     : `function emit() {} // Optional Algoground trace hook\n${code}\nconsole.log(solve([${a}], ${t}));`;
   async function run(test = false) {
-    if (busy || lang) return;
+    if (busy) return;
+    if (lang !== 0) {
+      if (test) return;
+      wait(true);
+      msg("Sending program to the configured isolated sandbox…");
+      show([]);
+      try {
+        const response = await fetch("/api/execute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language: ["", "python", "cpp", "java"][lang], source: code, stdin }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Execution unavailable.");
+        msg([`Status: ${result.status}`, result.stdout ? `Output:\n${result.stdout}` : "Output: (empty)", result.stderr ? `Standard error:\n${result.stderr}` : "", result.compileOutput ? `Compiler output:\n${result.compileOutput}` : "", result.message ? `Sandbox message:\n${result.message}` : ""].filter(Boolean).join("\n\n"));
+      } catch (e) {
+        msg("Execution error: " + String((e as Error)?.message || e).slice(0, 500));
+      } finally { wait(false); }
+      return;
+    }
     wait(true);
     msg("Starting sandbox…");
     show([]);
@@ -229,11 +249,12 @@ export default function Editor({
             </div>
           </>
         ) : (
-          <p>
-            {languages[lang]} editing & export · Execution unavailable here.
-            Switch to JavaScript to run or evaluate. Restore to load new example
-            inputs.
-          </p>
+          <>
+            <p>{languages[lang]} runs only when an isolated remote sandbox is configured. Your source and standard input are sent to that service. The source includes its own example input; restore it to load the current example. The main visualization remains a reference trace.</p>
+            <label className="remote-stdin">Standard input (optional)<textarea value={stdin} onChange={(e) => setStdin(e.target.value)} maxLength={8192} rows={3} placeholder="Input for your program" /></label>
+            <button className="primary" title="Ctrl + Enter" disabled={busy} onClick={() => run()}><Play size={15} /> Run code</button>
+            {practice && <p className="help">Automated multi-case evaluation is currently available only for JavaScript. A successful run does not mark this problem solved.</p>}
+          </>
         )}
         {feedback && <pre>{feedback}</pre>}
         {events.length > 0 && (

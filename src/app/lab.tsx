@@ -79,6 +79,40 @@ export function Chart({
     </div>
   );
 }
+function ContainerView({ frame, kind }: { frame: Frame; kind: "stack" | "queue" }) {
+  const entries = frame.a.map((value, index) => ({ value, index }));
+  if (kind === "stack") entries.reverse();
+  return <div className={"container-view " + kind}>
+    <div className="container-label">{kind === "stack" ? "TOP ↓" : "FRONT →"}</div>
+    <div className="container-items" aria-label={kind === "stack" ? "Stack from top to bottom" : "Queue from front to rear"}>
+      {entries.length ? entries.map(({ value, index }) => <div key={index} className={"container-item " + (frame.active.includes(index) ? "active" : "")}><span>{value}</span><small>index {index}</small></div>) : <p className="help">Empty {kind}</p>}
+    </div>
+    <div className="container-label">{kind === "stack" ? "BOTTOM" : "← REAR"}</div>
+  </div>;
+}
+
+function SortComparison({ input }: { input: number[] }) {
+  const traces = useMemo(() => [trace("bubble", input, 0), trace("selection", input, 0)], [input]);
+  const [step, setStep] = useState(0);
+  const last = Math.max(...traces.map(t => t.length)) - 1;
+  return <section className="sort-comparison inset">
+    <small>REFERENCE TRACE COMPARISON</small>
+    <h3>One input, two strategies</h3>
+    <p className="help">Each tick advances one recorded event in each algorithm. Events differ in cost and meaning; this is not a runtime benchmark. The shorter trace stays on its final state.</p>
+    <div className="sort-compare-grid">{traces.map((frames, i) => {
+      const pos = Math.min(step, frames.length - 1), frame = frames[pos];
+      return <div className="sort-compare-side" key={i}>
+        <strong>{i === 0 ? "Bubble sort" : "Selection sort"}</strong>
+        <Chart f={frame} bars />
+        <p>{frame.message}</p><code>{frame.checks} comparisons · {frame.swaps} swaps</code>
+        <p className="help">Event {pos + 1} / {frames.length}{pos === frames.length - 1 ? " · complete" : ""}</p>
+      </div>;
+    })}</div>
+    <div className="wrap sort-compare-controls"><button className="secondary" onClick={() => setStep(0)}>Restart</button><button className="secondary" disabled={!step} onClick={() => setStep(step - 1)}>← Step</button><input aria-label="Comparison timeline" type="range" min={0} max={last} value={step} onChange={e => setStep(Number(e.target.value))}/><button className="secondary" disabled={step === last} onClick={() => setStep(step + 1)}>Step →</button><button className="secondary" onClick={() => setStep(last)}>End</button></div>
+    <p className="help">Both implementations compare n(n − 1)/2 pairs in these versions. Bubble sort swaps adjacent inversions; selection sort chooses one minimum per pass and swaps at most once per pass. These counters do not measure CPU time or memory.</p>
+  </section>;
+}
+
 export default function Lab({
   id,
   input,
@@ -107,6 +141,7 @@ export default function Lab({
     [speed, pace] = useState(1),
     [playing, play] = useState(false),
     [editing, edit] = useState(false),
+    [comparing, compare] = useState(false),
     [raw, text] = useState(a.join(", ")),
     [target, change] = useState(String(t)),
     [error, fail] = useState(""),
@@ -114,8 +149,8 @@ export default function Lab({
     [idx, index] = useState("0");
   const p = Math.min(pos, last),
     f = steps[p],
-    bars = ["bubble", "selection"].includes(id),
-    sorted = ["binary", "lower", "pair"].includes(id),
+    bars = ["bubble", "selection", "insertion"].includes(id),
+    sorted = ["binary", "lower", "upper", "pair"].includes(id),
     hasTarget = sorted || ["linear", "count", "add"].includes(id);
   function seek(v: number) {
     play(false);
@@ -123,11 +158,11 @@ export default function Lab({
   }
   useEffect(() => {
     if (!playing) return;
-    if (p === last) {
-      play(false);
-      return;
-    }
-    const handle = setTimeout(() => set(p + 1), (bars ? 480 : 950) / speed);
+    if (p === last) return;
+    const handle = setTimeout(() => {
+      set(p + 1);
+      if (p + 1 === last) play(false);
+    }, (bars ? 480 : 950) / speed);
     return () => clearTimeout(handle);
   }, [p, last, playing, speed, bars]);
   function apply(b: number[], v = t) {
@@ -157,7 +192,7 @@ export default function Lab({
     if (sorted) b.sort((x, y) => x - y);
     apply(
       b,
-      ["linear", "binary", "lower"].includes(id)
+      ["linear", "binary", "lower", "upper"].includes(id)
         ? b[Math.floor(Math.random() * b.length)]
         : t,
     );
@@ -207,6 +242,8 @@ export default function Lab({
           {large ? <Minimize /> : <Maximize />}
         </button>
       </header>
+      {!home && bars && <div className="inputLine wrap"><button className="secondary" aria-expanded={comparing} onClick={() => compare(!comparing)}>{comparing ? "Hide comparison" : "Compare sorting strategies"}</button><span>Compare reference algorithms on this input</span></div>}
+      {!home && bars && comparing && <SortComparison key={JSON.stringify(a)} input={a} />}
       {!home && !editing && (
         <div className="inputLine wrap">
           <button
@@ -347,7 +384,7 @@ export default function Lab({
       {error && <p className="inset error">{error}</p>}
       <div className="plot">
         {hasTarget && <span className="target">t = {t}</span>}
-        <Chart
+        {id === "stack" || id === "queue" ? <ContainerView frame={f} kind={id} /> : <Chart
           f={f}
           bars={bars}
           inspect={
@@ -355,7 +392,7 @@ export default function Lab({
               ? (i) => seek(i < 2 ? i : 2 * i - 1)
               : undefined
           }
-        />
+        />}
       </div>
       <div className="controls row">
         <button title="Restart" onClick={() => seek(0)}>
@@ -422,10 +459,11 @@ export default function Lab({
             {id === "fib" && (
               <p className="help">Select a cell to revisit its calculation.</p>
             )}
+            {id === "insertion" && <p className="help">Purple marks a sorted prefix between passes, not permanently fixed positions.</p>}
             {sorted && (
               <p className="help">
                 L = left · R = right{id === "pair" ? "" : " · M = middle"}
-                {id === "lower" ? " · right is exclusive" : ""}
+                {["lower", "upper"].includes(id) ? " · right is exclusive" : ""}
               </p>
             )}
             <code>

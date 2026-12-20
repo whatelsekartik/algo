@@ -16,6 +16,23 @@ while left < right:
         right = mid
 return left`,
   ],
+  upper: [
+    `int left = 0, right = n;
+while (left < right) {
+  int mid = left + (right - left) / 2;
+  if (a[mid] <= t) left = mid + 1;
+  else right = mid;
+}
+return left;`,
+    `left, right = 0, len(a)
+while left < right:
+    mid = (left + right) // 2
+    if a[mid] <= t:
+        left = mid + 1
+    else:
+        right = mid
+return left`,
+  ],
   fib: [
     `if (n < 2) return n;
 TABLE
@@ -125,6 +142,24 @@ return a;`,
             a[i], a[i + 1] = a[i + 1], a[i]
 return a`,
   ],
+  insertion: [
+    `for (int i = 1; i < n; i++) {
+  int j = i;
+  while (j > 0 && a[j - 1] > a[j]) {
+    int tmp = a[j - 1];
+    a[j - 1] = a[j];
+    a[j] = tmp;
+    j--;
+  }
+}
+return a;`,
+    `for i in range(1, len(a)):
+    j = i
+    while j > 0 and a[j - 1] > a[j]:
+        a[j - 1], a[j] = a[j], a[j - 1]
+        j -= 1
+return a`,
+  ],
   selection: [
     `for (int i = 0; i < n - 1; i++) {
   int m = i;
@@ -194,7 +229,7 @@ export function program(
   blank = false,
 ) {
   const [c, py] = bodies[id],
-    arr = ["prefix", "bubble", "selection", "stack", "queue"].includes(id),
+    arr = ["prefix", "bubble", "selection", "insertion", "stack", "queue"].includes(id),
     len = id === "prefix" ? "n + 1" : "n",
     args = `[${a.join(", ")}], ${t}`;
   const indent = (s: string, spaces = "  ") =>

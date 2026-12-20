@@ -16,7 +16,9 @@ const expected = {
   linear: (a, t) => a.indexOf(t),
   binary: (a, t) => a.indexOf(t),
   lower: (a, t) => a.filter((v) => v < t).length,
+  upper: (a, t) => a.filter((v) => v <= t).length,
   selection: sorted,
+  insertion: sorted,
   bubble: sorted,
   fib: (a) =>
     [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377][a.length],
