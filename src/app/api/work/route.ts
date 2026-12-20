@@ -1,4 +1,5 @@
 import { course } from "../../course";
+import { parseRevision } from "../../revision";
 import { cookies } from "next/headers";
 import { getDb } from "@/db";
 import { activity } from "@/db/schema";
@@ -30,6 +31,7 @@ function valid(item: string, value: string) {
   if (kind === "code" || kind === "attempt")
     return typeof lang === "string" && /^[0-3]$/.test(lang);
   if (lang !== undefined) return false;
+  if (kind === "revision") return value === "" || parseRevision(value) !== null;
   if (kind === "example") {
     try {
       const input = JSON.parse(value);

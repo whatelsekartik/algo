@@ -1,0 +1,12 @@
+"use client";
+import { useEffect, useState } from "react";
+import { course } from "./course";
+import { nextRevision, parseRevision } from "./revision";
+export default function RevisionPanel({ data, save }: { data: Record<string,string>; save: (key:string, value:string) => void }) {
+  const [now, setNow] = useState(0);
+  useEffect(() => { const update = () => setNow(Date.now()); update(); const timer = setInterval(update, 60000); return () => clearInterval(timer); }, []);
+  const scheduled = course.map(lesson => ({ lesson, record: parseRevision(data[`revision-${lesson.id}`]) })).filter((entry): entry is typeof entry & { record: NonNullable<typeof entry.record> } => entry.record !== null).sort((a,b) => a.record.due - b.record.due);
+  const due = scheduled.filter(entry => entry.record.due <= now), upcoming = scheduled.filter(entry => entry.record.due > now);
+  function review(id: string, recalled: boolean) { save(`revision-${id}`, JSON.stringify(nextRevision(parseRevision(data[`revision-${id}`]), recalled, now))); }
+  return <section className="panel revision-panel" aria-labelledby="revision-heading"><h2 id="revision-heading">Revision schedule</h2><p>Optional, self-assessed reviews. Newly added lessons are due immediately. Recall advances through 3, 7, 14, then 30-day intervals; retry resets to 1 day. This is a reminder, not a mastery assessment.</p>{!now ? <p>Loading schedule…</p> : <><h3>Due now ({due.length})</h3>{due.length === 0 && <p>No reviews due.</p>}{due.map(({lesson}) => <div className="revision-row" key={lesson.id}><a href={`#lesson/${lesson.id}`}>{lesson.name}</a><div className="wrap"><button className="secondary" onClick={() => review(lesson.id, false)} aria-label={`Retry ${lesson.name}`}>Retry</button><button className="secondary" onClick={() => review(lesson.id, true)} aria-label={`Recalled ${lesson.name}`}>Recalled</button><button className="secondary" onClick={() => save(`revision-${lesson.id}`, "")} aria-label={`Remove ${lesson.name} from revision`}>Remove</button></div></div>)}<h3>Upcoming ({upcoming.length})</h3>{upcoming.map(({lesson,record}) => <div className="revision-row" key={lesson.id}><a href={`#lesson/${lesson.id}`}>{lesson.name}</a><span>Due {new Date(record.due).toLocaleString()}</span><button className="secondary" onClick={() => save(`revision-${lesson.id}`, "")} aria-label={`Remove ${lesson.name} from revision`}>Remove</button></div>)}{scheduled.length === 0 && <p>Add a lesson from its lesson page to begin.</p>}</>}</section>;
+}

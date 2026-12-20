@@ -220,6 +220,23 @@ export const course = [
   ),
   lesson(
     2,
+    "upper",
+    "Upper Bound",
+    "log n",
+    "1",
+    "Find the first position after every occurrence of a value. On a sorted shelf, it is the first item strictly larger than the target.",
+    "Keep the half-open interval [left, right). Every entry before left is at most the target; every entry at or after right is strictly greater. For [1, 3, 3, 7] and target 3, the boundary is index 3. Unlike lower bound, equality moves left past the middle. The range shrinks by roughly half each time, requiring O(log n) comparisons and O(1) auxiliary space. Upper bound minus lower bound counts occurrences in a sorted sequence.",
+    "Return n when no larger value exists, including when the array is empty. The returned insertion position can be one past the final valid index. The input must be sorted.",
+    "For [1, 3, 3, 7], where is the upper bound of 3?",
+    "1|2|3",
+    2,
+    "Both occurrences of 3 are skipped; index 3 contains the first value greater than 3.",
+    "Given an ascending array, return the first index whose value is strictly greater than t, or the array length if none exists.",
+    "On a value equal to t, advance the left boundary beyond the middle.",
+    "Intermediate",
+  ),
+  lesson(
+    2,
     "bubble",
     "Bubble Sort",
     "n²",
@@ -249,6 +266,22 @@ export const course = [
     "One swap fixes each of the first four positions. The last one is then forced.",
     "Arrange values in ascending order by repeatedly selecting the minimum.",
     "Start each scan with the first unsorted index as the candidate.",
+  ),
+  lesson(
+    2,
+    "insertion",
+    "Insertion Sort",
+    "n²",
+    "1",
+    "Sort a hand of cards one card at a time: move the next card left until it fits in the ordered hand.",
+    "For [5, 2, 4], the prefix [5] starts sorted. Swap 2 left of 5, making [2, 5]. Next move 4 past 5 and stop at 2, giving [2, 4, 5]. The invariant is that the prefix through the current position is sorted after every pass. Adjacent exchanges preserve the relative order of equal items when the comparison is strict. This version makes O(n²) comparisons and swaps in the worst case but only n − 1 value comparisons for an already sorted sequence. It uses O(1) auxiliary space.",
+    "The sorted prefix is not necessarily in its final positions: a later, smaller item can move earlier entries. Stop at index 0 and use a strict comparison to preserve equal entries' order.",
+    "After inserting 2 into the sorted prefix [3, 5], which prefix results?",
+    "[3, 2, 5]|[2, 3, 5]|[5, 3, 2]",
+    1,
+    "Move 2 left past 5 and then 3. The expanded prefix is [2, 3, 5].",
+    "Sort ascending by inserting each entry into the already sorted prefix. Return the array.",
+    "Move the current entry left while the previous entry is larger.",
   ),
   lesson(
     2,
@@ -329,6 +362,7 @@ export const paths: Record<string, string[]> = {
     "binary",
     "bubble",
     "selection",
+    "insertion",
   ],
   "Interview Preparation": ["linear", "binary", "pair", "window", "prefix"],
   "Competitive Programming": [
@@ -344,8 +378,10 @@ export const paths: Record<string, string[]> = {
 export const labs = [
   "bubble",
   "selection",
+  "insertion",
   "binary",
   "lower",
+  "upper",
   "linear",
   "fib",
   "array",
@@ -359,13 +395,13 @@ export const labs = [
   "add",
 ];
 export function sample(id: string): [number[], number] {
-  return id === "lower"
+  return ["lower", "upper"].includes(id)
     ? [[1, 3, 4, 4, 4, 7, 9, 12], 4]
     : id === "fib"
       ? [[1, 2, 3, 4, 5, 6, 7, 8], 0]
       : ["binary", "pair", "linear"].includes(id)
         ? [[2, 5, 8, 12, 17, 23, 31, 42, 56], id === "pair" ? 25 : 31]
-        : ["bubble", "selection"].includes(id)
+        : ["bubble", "selection", "insertion"].includes(id)
           ? [[34, 62, 45, 82, 53, 27, 72, 41, 94, 58, 76, 32], 50]
           : [[3, 7, 2, 9, 4], 5];
 }

@@ -71,15 +71,38 @@ export function trace(id: string, input: number[], t: number) {
     fixed = indices;
     return done(a);
   }
-  if (id === "lower") {
+  if (id === "insertion") {
+    // The prefix is sorted, although its elements may move on later passes.
+    for (let i = 1; i < n; i++) {
+      let j = i;
+      fixed = indices.slice(0, i);
+      vars = `pass = ${i}   position = ${j}`;
+      emit(`Insert ${a[j]} into the sorted prefix`, [j], 0);
+      while (j > 0) {
+        checks++;
+        vars = `pass = ${i}   position = ${j}`;
+        emit(`Compare ${a[j - 1]} and ${a[j]}`, [j - 1, j], 1);
+        if (a[j - 1] <= a[j]) break;
+        fixed = [];
+        swap(j - 1, j);
+        j--;
+      }
+      fixed = indices.slice(0, i + 1);
+      emit(`The prefix through index ${i} is sorted`, [], 0);
+    }
+    fixed = indices;
+    return done(a);
+  }
+  if (id === "lower" || id === "upper") {
     let l = 0,
       r = n;
     while (l < r) {
       const m = Math.floor((l + r) / 2);
       checks++;
       vars = `left = ${l}   right = ${r}   mid = ${m}`;
-      emit(`${a[m]} ${a[m] < t ? "<" : "≥"} ${t}`, [m], 1);
-      if (a[m] < t) l = m + 1;
+      const excludeLeft = id === "lower" ? a[m] < t : a[m] <= t;
+      emit(`${a[m]} ${excludeLeft ? (id === "lower" ? "<" : "≤") : (id === "lower" ? "≥" : ">")} ${t}`, [m], 1);
+      if (excludeLeft) l = m + 1;
       else r = m;
       fixed = indices.filter((i) => i < l || i >= r);
       vars = `left = ${l}   right = ${r}`;
@@ -197,10 +220,22 @@ export const pseudo: Record<string, string[]> = {
     "If smaller: left = mid + 1; else right = mid",
     "Return left",
   ],
+  upper: [
+    "Start with [0, n)",
+    "Compare middle with target",
+    "If ≤ target: left = mid + 1; else right = mid",
+    "Return left",
+  ],
   bubble: [
     "Decrease end after each pass",
     "Compare a[i] with a[i + 1]",
     "If larger, swap the pair",
+    "Return sorted array",
+  ],
+  insertion: [
+    "Take the next item; the prefix is sorted",
+    "Compare with its left neighbor",
+    "Swap left while strictly smaller",
     "Return sorted array",
   ],
   selection: [

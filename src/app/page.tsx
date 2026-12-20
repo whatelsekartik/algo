@@ -36,10 +36,31 @@ import {
 } from "./course";
 import { trace } from "./engine";
 import { program } from "./programs";
+import { patterns } from "./pattern-content";
+import { parseRevision } from "./revision";
+import RevisionPanel from "./revision-panel";
 const Editor = dynamic(() => import("./editor"), {
   ssr: false,
   loading: () => <p>Loading editor…</p>,
 });
+const GraphLab = dynamic(() => import("./graph-lab"), {
+  loading: () => <p>Loading graph lab…</p>,
+});
+const DpLab = dynamic(() => import("./dp-lab"), { loading: () => <p>Loading dynamic programming lab…</p> });
+const LanguageLab = dynamic(() => import("./language-lab"), { loading: () => <p>Loading language essentials…</p> });
+const TreeLab = dynamic(() => import("./tree-lab"), { loading: () => <p>Loading tree lab…</p> });
+const RecursionLab = dynamic(() => import("./recursion-lab"), { loading: () => <p>Loading recursion lab…</p> });
+const ShortestLab = dynamic(() => import("./shortest-lab"), { loading: () => <p>Loading shortest-path lab…</p> });
+const ListLab = dynamic(() => import("./list-lab"), { loading: () => <p>Loading linked-list lab…</p> });
+const QueensLab = dynamic(() => import("./queens-lab"), { loading: () => <p>Loading backtracking lab…</p> });
+const ContestGuide = dynamic(() => import("./contest-guide"), { loading: () => <p>Loading contest guide…</p> });
+const LanguageFocus = dynamic(() => import("./language-focus"), { loading: () => <p>Loading language topics…</p> });
+const ComplexityLab = dynamic(() => import("./complexity-lab"), { loading: () => <p>Loading complexity exploration…</p> });
+const CorrectnessLab = dynamic(() => import("./correctness-lab"), { loading: () => <p>Loading correctness lesson…</p> });
+const PatternLibrary = dynamic(() => import("./pattern-library"), { loading: () => <p>Loading pattern library…</p> });
+const SortingLab = dynamic(() => import("./sorting-lab"), { loading: () => <p>Loading sorting lab…</p> });
+const SegmentLab = dynamic(() => import("./segment-lab"), { loading: () => <p>Loading segment tree…</p> });
+const ConceptMap = dynamic(() => import("./concept-map"), { loading: () => <p>Loading concept map…</p> });
 const nav = ["Explore", "Curriculum", "Visual Lab", "Practice", "My Learning"],
   links = ["home", "learn", "lab/bubble", "practice", "me"];
 const icons = [Braces, Layers, Network, ChartNoAxesColumn];
@@ -171,14 +192,20 @@ export default function App() {
       window.removeEventListener("hashchange", read);
       window.removeEventListener("keydown", key);
     };
+    // This listener is registered once; its mutable state is kept in refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const pending = useRef(false);
   function go(url: string) {
     open(false);
     toggle(false);
-    location.hash = url;
+    // Hash routing is intentional in this single-page workspace.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("#" + url);
   }
   function enterLab() {
+    // The ref coordinates this event handler with the hashchange listener.
+    // eslint-disable-next-line react-hooks/immutability
     pending.current = true;
     go("lab/" + id);
   }
@@ -196,8 +223,29 @@ export default function App() {
       .toLowerCase()
       .includes(q.toLowerCase().trim()),
   );
+  const patternResults = q.trim() ? patterns.filter(p => `${p.name} ${p.signal} ${p.mechanism}`.toLowerCase().includes(q.toLowerCase().trim())) : [];
+  const labResults = [
+    { id: "graph", name: "BFS and DFS graph lab", keywords: "graph breadth first depth first traversal queue stack" },
+    { id: "dp", name: "Longest common subsequence lab", keywords: "dynamic programming lcs subsequence table recurrence" },
+    { id: "tree", name: "Binary search tree lab", keywords: "bst trees insertion deletion traversal search" },
+    { id: "segment", name: "Segment tree range sums", keywords: "segment tree range sum point update query" },
+    { id: "sorting", name: "Merge, quick and heap sort lab", keywords: "sort sorting merge quick heap partition pivot heapify" },
+    { id: "queens", name: "N-Queens backtracking lab", keywords: "queen queens backtracking recursion chess board" },
+    { id: "linkedlist", name: "Singly linked list lab", keywords: "linked list pointers nodes reverse insert delete" },
+    { id: "shortest", name: "Dijkstra shortest paths", keywords: "graph weighted distance shortest path relaxation dijkstra" },
+    { id: "recursion", name: "Recursive Fibonacci call tree", keywords: "recursion call stack fibonacci base case" },
+    { id: "concept-map", name: "Concept map", keywords: "topics connections learning paths discovery" },
+    { id: "patterns", name: "Problem-solving pattern library", keywords: "two pointers window graph greedy dynamic programming prefix binary backtracking pattern recognition" },
+    { id: "correctness", name: "Algorithm correctness and loop invariants", keywords: "correctness proof invariant initialization maintenance termination sum" },
+    { id: "complexity", name: "Complexity and operation growth", keywords: "big o big theta time space quadratic logarithmic analysis" },
+    { id: "contest", name: "Competitive programming starter guide", keywords: "contest bronze silver prefix sums simulation two pointers" },
+    { id: "language-focus", name: "Language-specific features", keywords: "python generator list java interface arraylist c++ template vector javascript closure promise" },
+    { id: "languages", name: "Language essentials", keywords: "python javascript c++ java beginner variables loops conditions arrays" },
+  ].filter((lab) => (lab.name + " " + lab.keywords).toLowerCase().includes(q.toLowerCase().trim()));
   const active =
-    page === "lesson" || page === "path"
+    page === "graph" || page === "dp" || page === "tree" || page === "recursion" || page === "shortest" || page === "linkedlist" || page === "queens" || page === "sorting" || page === "segment"
+      ? 2
+      : page === "lesson" || page === "path" || page === "languages" || page === "language-focus" || page === "contest" || page === "complexity" || page === "correctness" || page === "patterns" || page === "concept-map"
       ? 1
       : page === "solve"
         ? 3
@@ -370,6 +418,7 @@ export default function App() {
               </a>
             </div>
             {topics()}
+            <p><a className="secondary" href="#concept-map">Explore the concept map →</a></p>
             <div className="lower">
               <div>
                 <div className="sectionHead row">
@@ -417,6 +466,7 @@ export default function App() {
                 {+slug === 3 && (
                   <>
                     <h2>Contest preparation</h2>
+                    <p><a className="secondary" href="#contest">Open guided contest examples →</a></p>
                     <p>
                       Bronze: practice counting and simulation. Silver: move
                       from repeated scans to prefix sums and sorted pointers.
@@ -480,6 +530,8 @@ export default function App() {
                           <small style={{ color: colors[i] }}>0{i}　</small>
                           {g}
                         </h2>
+                        {i === 3 && <p><a className="secondary" href="#patterns">Open pattern library →</a></p>}
+                        {i === 0 && <div className="wrap tracks"><a className="secondary" href="#complexity">Explore complexity growth →</a><a className="secondary" href="#correctness">Explore loop invariants →</a></div>}
                         {i === 0 && (
                           <div className="wrap tracks">
                             {languages.map((l, j) => (
@@ -488,7 +540,7 @@ export default function App() {
                                 className="secondary"
                                 onClick={() => {
                                   save("lang", String(j));
-                                  go("lesson/add");
+                                  go("languages");
                                 }}
                               >
                                 {l} <ArrowRight size={14} />
@@ -557,6 +609,7 @@ export default function App() {
           <div className="inside">
             <h1>My Learning</h1>
             <p>Your notes, code and results are saved for this browser.</p>
+            <RevisionPanel data={data} save={save} />
             {[
               ["Recent lessons", recent.map((y) => y.id)],
               ["Bookmarks", saved("mark")],
@@ -611,6 +664,38 @@ export default function App() {
               </>
             )}
           </div>
+        ) : page === "graph" ? (
+          <GraphLab />
+        ) : page === "dp" ? (
+          <DpLab />
+        ) : page === "tree" ? (
+          <TreeLab />
+        ) : page === "recursion" ? (
+          <RecursionLab />
+        ) : page === "shortest" ? (
+          <ShortestLab />
+        ) : page === "linkedlist" ? (
+          <ListLab />
+        ) : page === "queens" ? (
+          <QueensLab />
+        ) : page === "sorting" ? (
+          <SortingLab />
+        ) : page === "segment" ? (
+          <SegmentLab />
+        ) : page === "concept-map" ? (
+          <ConceptMap />
+        ) : page === "patterns" ? (
+          <PatternLibrary key={slug || "index"} initial={slug} />
+        ) : page === "contest" ? (
+          <ContestGuide />
+        ) : page === "complexity" ? (
+          <ComplexityLab />
+        ) : page === "correctness" ? (
+          <CorrectnessLab />
+        ) : page === "language-focus" ? (
+          <LanguageFocus lang={Number(data.lang || 0)} save={save} />
+        ) : page === "languages" ? (
+          <LanguageLab lang={Number(data.lang || 0)} save={save} />
         ) : (
           <div className="workspace">
             <div className="wrap crumb">
@@ -634,6 +719,7 @@ export default function App() {
             <div className="wrap heading">
               <h1>{page === "lab" ? "Visual Lab" : x.name}</h1>
               <span className="grow" />
+              {page === "lesson" && <button className="secondary" onClick={() => save("revision-" + id, parseRevision(data["revision-" + id]) ? "" : JSON.stringify({due: Date.now(), stage: 0}))}>{parseRevision(data["revision-" + id]) ? "Remove from revision" : "Add to revision"}</button>}
               {page !== "lesson" && (
                 <a className="secondary" href={"#lesson/" + id}>
                   <BookOpen size={16} />
@@ -686,10 +772,13 @@ export default function App() {
                 {editor()}
               </div>
             ) : page === "lab" ? (
+              <>
+              <div className="graph-link"><span>Explore beyond arrays: trace a graph or build a dynamic programming table.</span><div className="wrap"><a className="secondary" href="#segment">Segment tree →</a><a className="secondary" href="#sorting">Advanced sorting →</a><a className="secondary" href="#graph">Graph lab →</a><a className="secondary" href="#dp">DP lab →</a><a className="secondary" href="#tree">Tree lab →</a><a className="secondary" href="#linkedlist">Linked list →</a><a className="secondary" href="#recursion">Recursion lab →</a><a className="secondary" href="#queens">N-Queens →</a><a className="secondary" href="#shortest">Shortest paths →</a></div></div>
               <div className={large ? "" : "split labSplit"}>
                 {player()}
                 {!large && editor()}
               </div>
+              </>
             ) : (
               <>
                 <div className={large ? "" : "split"}>
@@ -765,8 +854,11 @@ export default function App() {
                 value={q}
                 onChange={(e) => query(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && results[0])
-                    go("lesson/" + results[0].id);
+                  if (e.key === "Enter") {
+                    if (results[0]) go("lesson/" + results[0].id);
+                    else if (patternResults[0]) go("patterns/" + patternResults[0].id);
+                    else if (labResults[0]) go(labResults[0].id);
+                  }
                 }}
               />
               <button title="Close" onClick={() => open(false)}>
@@ -774,7 +866,9 @@ export default function App() {
               </button>
             </div>
             <div onClick={() => open(false)}>
-              {list(results.map((y) => y.id))}
+              {patternResults.length > 0 && <div className="list">{patternResults.map(p => <a href={"#patterns/" + p.id} key={p.id}><Layers size={19} /><span className="grow">{p.name}</span><small>Pattern</small><ChevronRight size={16} /></a>)}</div>}
+              {labResults.length > 0 && <div className="list">{labResults.map(lab => <a href={"#" + lab.id} key={lab.id}><FlaskConical size={19} /><span className="grow">{lab.name}</span><small>{["languages", "language-focus", "complexity", "correctness"].includes(lab.id) ? "Foundations" : ["contest", "patterns"].includes(lab.id) ? "Learning guide" : "Visual lab"}</small><ChevronRight size={16} /></a>)}</div>}
+              {results.length > 0 ? list(results.map((y) => y.id)) : !labResults.length && !patternResults.length && <p className="inset">No matching lessons, patterns, or labs.</p>}
             </div>
           </section>
         </div>
