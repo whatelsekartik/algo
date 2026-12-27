@@ -229,7 +229,14 @@ export function program(
   blank = false,
 ) {
   const [c, py] = bodies[id],
-    arr = ["prefix", "bubble", "selection", "insertion", "stack", "queue"].includes(id),
+    arr = [
+      "prefix",
+      "bubble",
+      "selection",
+      "insertion",
+      "stack",
+      "queue",
+    ].includes(id),
     len = id === "prefix" ? "n + 1" : "n",
     args = `[${a.join(", ")}], ${t}`;
   const indent = (s: string, spaces = "  ") =>
@@ -243,15 +250,64 @@ export function program(
       .replaceAll(" == ", " === ")
       .replace("ARRAY", `const out = new Array(${len});`)
       .replace("(right - left) / 2", "Math.floor((right - left) / 2)")
-      .replace("if (a[mid]", "emit(a, mid);\n  if (a[mid]")
+      .replace(
+        "if (a[mid]",
+        `emit(a, {type:'compare', message:'Compare '+a[mid]+' with '+t, vars:{left,mid,right,t}, fixed:a.map((_,i)=>i).filter(i=>i<left||i${id === "binary" ? ">" : ">="}right),line:2}, mid);\n  if (a[mid]`,
+      )
       .replace(
         "if (a[i] > a[i + 1])",
-        "emit(a, i, i + 1);\n    if (a[i] > a[i + 1])",
+        "emit(a, {type:'compare',vars:{end,i},line:2}, i, i + 1);\n    if (a[i] > a[i + 1])",
       )
-      .replace("a[i + 1] = tmp;", "a[i + 1] = tmp;\n      emit(a, i, i + 1);");
+      .replace(
+        "a[i + 1] = tmp;",
+        "a[i + 1] = tmp;\n      emit(a, {type:'swap',message:'Swapped adjacent values',vars:{end,i},line:3}, i, i + 1);",
+      );
+    if (id === "linear")
+      js = js.replace(
+        "if (a[i]",
+        "emit(a, {vars:{i,t},line:2}, i);\n  if (a[i]",
+      );
+    if (id === "selection")
+      js = js
+        .replace(
+          "if (a[j]",
+          "emit(a,{vars:{i,j,m},line:2}, j,m);\n    if (a[j]",
+        )
+        .replace(
+          "a[m] = tmp;",
+          "a[m] = tmp;\n  emit(a,{vars:{i,m},line:3},i,m);",
+        );
+    if (id === "insertion")
+      js = js.replace("j--;", "j--;\n    emit(a,{vars:{i,j},line:3},j,j+1);");
+    if (["sum", "prefix", "window", "array", "count"].includes(id))
+      js = js.replace(
+        /\n}\nreturn/,
+        "\n  emit(a, {vars:{i," +
+          {
+            sum: "total",
+            prefix: "out:out.slice(0,i+2)",
+            window: "s,best",
+            array: "best",
+            count: "count",
+          }[id] +
+          "},line:2},i);\n}\nreturn",
+      );
+    if (id === "fib")
+      js = js.replace(
+        "f[i - 2];",
+        "f[i - 2];\n  emit(f.slice(0,i+1),{vars:{i},line:3},i);",
+      );
+    if (id === "pair")
+      js = js.replace(
+        "let s = a",
+        "emit(a,{vars:{l,r,t},line:2},l,r);\n  let s = a",
+      );
+    if (id === "queue")
+      js = "if(n){a.push(a.shift());emit(a,0,n-1)}\nreturn a;";
+    if (id === "add") js = "emit(a,{vars:{t}},...(n?[0]:[]));\n" + js;
     if (id === "stack")
       js =
-        "const stack = [...a], out = [];\nwhile (stack.length) out.push(stack.pop());\nreturn out;";
+        "const stack = [...a], out = [];\nwhile (stack.length) { out.push(stack.pop()); emit(stack,{vars:{out},line:3}); }\nreturn out;";
     return `function solve(a, t) {\n${indent(blank ? "// Write your solution here" : `const n = a.length;\n${js}`)}\n}`;
   }
   if (lang === 2)

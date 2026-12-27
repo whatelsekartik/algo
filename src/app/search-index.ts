@@ -1,0 +1,141 @@
+export const destinations = [
+  {
+    id: "algorithms",
+    name: "Algorithm index",
+    keywords: "algorithm registry index reference trace complexity map all",
+  },
+  {
+    id: "graph",
+    name: "BFS and DFS graph lab",
+    keywords: "graph breadth first depth first traversal queue stack",
+  },
+  {
+    id: "dp",
+    name: "Longest common subsequence lab",
+    keywords: "dynamic programming lcs subsequence table recurrence",
+  },
+  {
+    id: "tree",
+    name: "Binary search tree lab",
+    keywords: "bst trees insertion deletion traversal search",
+  },
+  {
+    id: "segment",
+    name: "Segment tree range sums",
+    keywords: "segment tree range sum point update query",
+  },
+  {
+    id: "sorting",
+    name: "Merge, quick, heap, shell and counting sort lab",
+    keywords:
+      "sort sorting merge quick heap shell counting partition pivot heapify gap counts",
+  },
+  {
+    id: "queens",
+    name: "N-Queens backtracking lab",
+    keywords: "queen queens backtracking recursion chess board",
+  },
+  {
+    id: "linkedlist",
+    name: "Singly linked list lab",
+    keywords: "linked list pointers nodes reverse insert delete",
+  },
+  {
+    id: "shortest",
+    name: "Dijkstra and Bellman–Ford shortest paths",
+    keywords:
+      "graph weighted distance shortest path relaxation dijkstra bellman ford negative cycle",
+  },
+  {
+    id: "knapsack",
+    name: "0/1 Knapsack dynamic programming lab",
+    keywords:
+      "knapsack 0/1 dp table subproblem weight capacity value recurrence",
+  },
+  {
+    id: "edit-distance",
+    name: "Edit distance (Levenshtein) DP lab",
+    keywords:
+      "edit distance levenshtein dp table substitution insertion deletion dynamic programming",
+  },
+  {
+    id: "intervals",
+    name: "Greedy activity selection (intervals)",
+    keywords:
+      "greedy activity selection interval scheduling earliest end time overlap",
+  },
+  {
+    id: "sieve",
+    name: "Sieve of Eratosthenes lab",
+    keywords:
+      "sieve eratosthenes prime numbers number theory marking multiples",
+  },
+  {
+    id: "hash",
+    name: "Hash table with linear probing lab",
+    keywords: "hash table hashing collision bucket probing linear load factor",
+  },
+  {
+    id: "recursion",
+    name: "Recursive Fibonacci call tree",
+    keywords: "recursion call stack fibonacci base case",
+  },
+  {
+    id: "concept-map",
+    name: "Concept map",
+    keywords: "topics connections learning paths discovery",
+  },
+  {
+    id: "patterns",
+    name: "Problem-solving pattern library",
+    keywords:
+      "two pointers window graph greedy dynamic programming prefix binary backtracking pattern recognition",
+  },
+  {
+    id: "correctness",
+    name: "Algorithm correctness and loop invariants",
+    keywords:
+      "correctness proof invariant initialization maintenance termination sum",
+  },
+  {
+    id: "complexity",
+    name: "Complexity and operation growth",
+    keywords: "big o big theta time space quadratic logarithmic analysis",
+  },
+  {
+    id: "contest",
+    name: "Competitive programming starter guide",
+    keywords:
+      "contest bronze silver prefix sums simulation two pointers intern prep series quant devclub iitd problem of the day 40-day",
+  },
+  {
+    id: "prep",
+    name: "SDE Intern Prep Series (vendored)",
+    keywords:
+      "intern prep series devclub iitd 40-day quant interview experiences dsa problem of the day solutions",
+  },
+  {
+    id: "cheatsheets",
+    name: "Cheat Sheets (vendored)",
+    keywords:
+      "cheat sheet cheatsheets shortcuts bash git docker python regex reference quick tools keyboard",
+  },
+  {
+    id: "interview-questions",
+    name: "Interview questions by company (vendored)",
+    keywords:
+      "interview questions companies amazon google microsoft geeksforgeeks bank links sde",
+  },
+  {
+    id: "language-focus",
+    name: "Language-specific features",
+    keywords:
+      "python generator list java interface arraylist c++ template vector javascript closure promise",
+  },
+  {
+    id: "languages",
+    name: "Language essentials",
+    keywords:
+      "python javascript c++ java beginner variables loops conditions arrays",
+  },
+];

@@ -1,127 +1,63 @@
 # Algoground architecture
 
-This document describes what the code actually is, not an aspirational design.
-Everything referenced here exists in the repository at this commit.
+## Boundaries
 
-## Shape of the app
+The Next App Router serves a React client at / with hash navigation and independent Node handlers for work, authentication, remote execution and health. Keep old hashes stable. page.tsx coordinates navigation, learner state and dynamic feature imports. Large editors and interactive workspaces load on demand. finder.tsx builds a ranked search index from the catalogs, source examples and attributed reading manifests when opened. progression.tsx follows prerequisite links and the contest ladder. Original lesson data remains in course.ts.
 
-A single Next.js 16 (App Router) site, prerendered statically except for three
-dynamic API routes. Client-side navigation is hash-based; the route table lives in
-`src/app/page.tsx` (`page`, `slug` parsed from `location.hash`). There is no
-server-side routing state — every route is a view over the same client bundle.
+The guided catalog in algorithms.ts describes built-in traces. The editable catalog in studio/registry.ts describes source programs. Both appear in algorithm-index.tsx. Some topics intentionally have both a guided explanation and an open experiment. Their counts overlap.
 
-```
-src/app/
-  page.tsx            route table, tab bar, global search, cross-links
-  layout.tsx          fonts, metadata
-  globals.css         all styles (no framework runtime)
-  course.ts           the 17 curriculum units: content, datasets, quizzes
-  engine.ts           Frame[] reference traces for array/search/sort/fib/etc.
-  *-engine.ts         one typed event engine per specialized lab (see below)
-  *.tsx               view components (labs, vendored viewers, pages)
-  algorithms.ts       registry of every executable algorithm + validator
-  programs.ts         starter templates for JS/Python/C++/Java practice code
-  runner.ts           browser-side worker orchestration
-  isolate.ts          QuickJS WebAssembly sandbox (JS only)
-  api/work/route.ts   workspace persistence (PostgreSQL via Drizzle, 1 table)
-  api/execute/route.ts optional Judge0-compatible proxy for Python/C++/Java
-  api/health/route.ts database reachability check
-  db/schema.ts        Drizzle schema: `activity(learner, item, value, updated)`
-  cheatsheets-data.ts / interview-questions-data.ts / prep-series-data.ts
-                      generated indexes for the three vendored collections
-  vendor-md.tsx       shared vendored-markdown renderer (in-app links only)
-public/               vendored collections (see THIRD-PARTY-NOTICES.md)
-tests/                node:test suites run with --experimental-strip-types
-scripts/              vendor data generators
+## A trace through the system
+
+1. The studio parses a bounded JSON input against the experiment shape. Algorithm-specific checks can reject invalid inputs inside the program as well. The graph editor produces the same input schema as the text editor.
+2. runner.ts creates a fresh worker. isolate.ts creates the QuickJS execution context through the single-file WASM adapter. studio/sandbox.ts constructs the program string. Only the VM evaluates it. No host callback, user-controlled HTML or dynamic import is needed to render a trace.
+3. The program returns a result independently of its trace calls. Each call snapshots its payload through JSON inside the VM. readRun and validateSteps verify shape and size before data reaches the player. A partial trace is labeled. Invalid payloads, exceptions and limits produce errors.
+4. studio/events.ts applies the chronological patches with advance. An omitted field persists. Supplying an empty list clears a field. The cell map is copied on a cell write. timeline stores a checkpoint every 24 events. at(0) is empty and at(k) includes k events. The player's position 0 shows the first recorded event. Reverse stepping seeks from the prior checkpoint and never reruns the source.
+5. studio/player.tsx maps current state to indexed strips, memory, stack, queue, table, board, graph, tree, call diagram, ring and geometry views. Tables follow the cell dependency graph with a visited set. History displays a window of up to 50 events. Playback timers clean up when paused or unmounted.
+6. The experiment keeps the exact input and source for each replay. Source highlights point to hook calls. A changed draft invalidates the matching highlight. Pseudocode belongs to the reference source. An output-only run has no invented steps. Saved drafts are never auto-executed on initial navigation. Studio opens with a labeled reference run.
+
+## Writing an instrumented program
+
+A studio program defines solve(input). Return JSON-compatible data. Use finite numbers, strings, booleans or null in the visualization. The hook signature is `trace(type, message, patch, step, cell?)`. Step is the one-based pseudocode row, or zero for none. A minimal example follows.
+
+```js
+function solve(values) {
+  let sum = 0
+  trace("start", "Begin at zero", {values, vars: {sum}}, 1)
+  for (let i = 0; i < values.length; i++) {
+    sum += values[i]
+    trace("add", "Include position " + i, {active: [i], vars: {i, sum}}, 2)
+  }
+  trace("return", "All entries included", {active: [], vars: {sum}}, 3)
+  return sum
+}
 ```
 
-## Visualization engine pattern
+| Patch fields | Meaning |
+| --- | --- |
+| values, active, fixed, labels, aux | Sequence, highlighted and settled positions, captions and scratch storage |
+| nodes, edges, directed, points | Node labels, [from,to,weight?] tuples, orientation and optional coordinates |
+| current, visited, selected, rejected | Current and visited node indices, accepted and discarded edge indices |
+| rows, cols, board | Named axes and optional whole board |
+| vars, stack, queue | Named scalar or scalar-list snapshots and ordered containers |
 
-Every visualization in the app is a **deterministic reference trace**:
+A table update uses a fifth argument, for example `{at:[0,2],value:3,deps:[[0,1]]}`. Emit the predecessor before its consumer. Arrays and variable objects replace the corresponding field as a unit.
 
-1. An *engine* module computes a list of typed, serializable events
-   (`GraphEvent`, `SortEvent`, `LcsEvent`, `KnapsackEvent`, `SieveEvent`, …).
-2. A reducer materializes `states[]` — a snapshot of everything the view may show
-   at each event index. States are plain immutable-by-convention objects.
-3. A view component steps through `states[]` (play/pause/seek/speed/timeline).
-   No simulation logic lives in views; views only render states and dispatch seeks.
+The original labs call solve(array,target). Their shorthand is `emit(array, ...activeIndices)` or `emit(array, {type, message, vars, fixed, line}, ...activeIndices)`. The CodeMirror line comes from the VM stack when available. A hook inside a helper highlights the helper. Uninstrumented code, execution in another language and native debugger state cannot be inferred from these events. The C++ lifetime experiment is an explicit model with symbolic allocations.
 
-This is why the labs are testable: engines are pure functions. `node --test`
-asserts exact final arrays, event-to-state accounting, determinism, and
-brute-force equivalence (e.g. the knapsack trace is checked against exhaustive
-enumeration of subsets).
+## Resource and trust limits
 
-**Trace honesty.** Traces are of the lab's reference engine, never of code the
-user edited. Source-level stepping of arbitrary user code is not implemented and
-is not claimed anywhere in the UI or docs.
+QuickJS receives 12 MiB of memory, a 256 KiB stack and an 850 ms interrupt budget measured from the first VM poll, with a second cap of 1,200 interrupt polls. Polls are an engine-specific work bound, not individual instructions. A 4-second worker watchdog covers startup and hangs. Source is limited to 40,000 characters. The studio input cap is 4,096 characters. The trace stops recording after 1,600 events or 320,000 serialized event characters. Logs clip to 3,000 characters. The wrapper rejects a combined result at 400,000 characters. For large traces reduce the input or emit fewer snapshots. Replaying a recorded event list is deterministic. A modified program that reads time or randomness may create a different list next run.
 
-### Event-flow summary
+evaluation.ts builds practice fixtures, compares against the guided engine and adapts the final example entry point of Python, C++ and Java templates for batch evaluation. The remote service handles arbitrary programs separately through /api/execute. See OPERATIONS.md for provisioning. Reported solves and checks are learning signals stored by the learner. A trusted assessment would require a separate server-controlled judging protocol and private tests.
 
-```
-input ──▶ engine(input) ──▶ Event[] ──▶ toStates(Event[]) ──▶ State[]
-                                        (pure, tested)          │
-                                                                ▼
-                                              view renders states[i], i ∈ [0..last]
-```
+## Storage and identity
 
-### Why not coerce everything into the array chart
+Database-free preview uses a browser-local workspace. With PostgreSQL, the anonymous cookie identifies only a guest row namespace. OAuth uses state and S256 PKCE with a ten-minute callback cookie. A numeric GitHub ID owns the profile. A random session key is stored in an HttpOnly SameSite=Lax cookie, Secure in production. The database stores a digest with a fourteen-day expiry. Reads verify the session and writes also check the expected account to catch stale tabs. The server derives ownership from the session, never the posted login.
 
-One program, several families of specialized renderers: array/bar charts (`lab.tsx`), DP tables (`lcs-engine.ts`, `knapsack-engine.ts`, `edit-distance-engine.ts`), weighted graphs (`shortest-path.ts`), unweighted graphs (`graph-engine.ts`), trees (`segment-engine.ts`, tree lab), call trees (`recursion-engine.ts`), linked structures (`list-engine.ts`), boards (`queens-engine.ts`), number lines (`sieve-engine.ts`), bucket arrays (`hash-engine.ts`), interval timelines (`interval-engine.ts`). Non-array domains get typed payloads and dedicated renderers; the shared `Frame`/chart is for array-like state only.
+The migration separates guest activity, profiles, sessions, per-topic entries and account history. Each bounded entry has an owner, kind, topic and variant. The work API validates the permitted keys and their content. History records selected learning actions, with the latest 30 returned on load. It does not retain raw execution events. Revision stages use 1, 3, 7, 14 and 30 days. No third-party analytics script is required.
 
-## Algorithm registry
+## Extending the catalog
 
-`src/app/algorithms.ts` enumerates every executable algorithm with its route,
-source file, complexity of the shipped implementation, family, and
-`traceKind: "reference-trace"`. `tests/new-engines.mjs` fails if:
+Use define in studio/model.ts to specify a category, renderer, prerequisite links and input instructions. Supply the intuition, mechanics, pitfall, experiment task, complexity, pseudocode, executable JavaScript and at least two independently calculated example pairs. Export the records through studio/registry.ts. Add semantic input checks and any special controls to model.ts and operations.tsx. Reuse an existing scene whenever it can show the actual decisions. Add fields to the validator before consuming new patch types. Add independent boundary and invariant tests in tests/studio.mjs. The registry feeds search, discovery, challenge mode, dependency navigation and browser smoke tests automatically.
 
-- any definition is invalid or duplicated (`validateRegistry`),
-- an entry points at a missing source file,
-- an entry's route is not wired in `page.tsx`.
-
-## Execution system
-
-Two paths, both deliberately isolated from the Node process:
-
-**JavaScript — in browser.** `runner.ts` spawns a dedicated `Worker`; the worker
-owns a QuickJS WebAssembly context (`isolate.ts`). Limits in force: 350 ms VM
-interrupt deadline, 4 s worker lifetime, 12 MiB VM memory, 256 KiB stack,
-3,000 logged characters, 250 recorded events, 80,000 serialized result characters.
-No network, DOM or filesystem bindings exist in the VM. This does not bound total
-browser memory and is not a general sandbox for hostile code at scale.
-
-**Python/C++/Java — optional remote.** `api/execute/route.ts` is a locked-down
-proxy to a Judge0-compatible isolated service. The client never supplies a
-language ID (fixed map), bodies are capped, per-instance submissions are backstopped
-(15/min/instance — not a distributed limiter), and output is truncated. Without
-`JUDGE0_URL` configured the route reports itself unavailable and the UI offers
-edit/export only. Multi-case evaluation is not implemented.
-
-## Workspace persistence
-
-One table. `activity(learner, item, value, updated)` with a composite primary key;
-`value` is a small text payload (progress, notes, bookmarks, revision queue).
-Drizzle schema in `src/db/schema.ts`; apply with `npx drizzle-kit push` and set
-`DATABASE_URL`. Without a reachable database the app falls back to browser-local
-storage; the health endpoint reports database reachability and is the readiness probe.
-
-There is no account system: one HTTP-only cookie identifies a browser workspace.
-Cross-device sync, recovery, revocation and abuse protection are not implemented.
-
-## Vendored collections
-
-Three pinned third-party collections ship in-app, rendered read-only from
-`public/` by `vendor-md.tsx`: DevClub IIT Delhi Intern-Prep-Series-25 (prep),
-Fechin/reference cheatsheets (217 sheets, GPL-3.0), realabbas/big-companies-interview-questions
-(364 companies, CC0-1.0). Links inside vendored documents are rewritten to in-app
-routes; nothing is fetched from the network at runtime. See THIRD-PARTY-NOTICES.md
-for exact pins, licenses and modification notes.
-
-## Testing
-
-`node --experimental-strip-types --test tests/*.mjs` — 24 suites. Core style:
-pure engine assertions (exact outputs, determinism, equivalence to brute force),
-plus source-wiring assertions (registry routes exist in `page.tsx`, notice pins
-match vendored trees). `npm run lint` (eslint) and `npm run typecheck` (tsc) must
-also be clean; `npm run build` must succeed. Browser-level interaction is verified
-by SSR rendering checks and manual curl against the production server; there is no
-Playwright suite.
+For imported readings maintain the pinned revision, license notice and manifest together. vendor-md.tsx renders Markdown, resolves known local links and keeps the upstream source accessible. reading.tsx provides original animated illustrations and selectable guided warm-ups. Those exercises are separate from the third-party article and never execute imported code.

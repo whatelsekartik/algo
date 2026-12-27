@@ -1,4 +1,10 @@
 "use client";
+import type { Run } from "./studio/sandbox";
+import { pseudo } from "./engine";
+const Studio = dynamic(() => import("./studio/studio"), {
+  loading: () => <p>Loading visual lab…</p>,
+});
+const Player = dynamic(() => import("./studio/player").then((m) => m.Player));
 import Drill from "./drill";
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
@@ -35,8 +41,9 @@ import {
   summaries,
 } from "./course";
 import { trace } from "./engine";
-import { program } from "./programs";
-import { patterns } from "./pattern-content";
+const ChallengeList = dynamic(() => import("./challenges"));
+const Finder = dynamic(() => import("./finder"));
+
 import { parseRevision } from "./revision";
 import RevisionPanel from "./revision-panel";
 import { PrepSeriesInterviews, PrepSeriesTrack } from "./prep-series";
@@ -56,29 +63,71 @@ const Editor = dynamic(() => import("./editor"), {
 const GraphLab = dynamic(() => import("./graph-lab"), {
   loading: () => <p>Loading graph lab…</p>,
 });
-const DpLab = dynamic(() => import("./dp-lab"), { loading: () => <p>Loading dynamic programming lab…</p> });
-const LanguageLab = dynamic(() => import("./language-lab"), { loading: () => <p>Loading language essentials…</p> });
-const TreeLab = dynamic(() => import("./tree-lab"), { loading: () => <p>Loading tree lab…</p> });
-const RecursionLab = dynamic(() => import("./recursion-lab"), { loading: () => <p>Loading recursion lab…</p> });
-const ShortestLab = dynamic(() => import("./shortest-lab"), { loading: () => <p>Loading shortest-path lab…</p> });
-const KnapsackLab = dynamic(() => import("./knapsack-lab"), { loading: () => <p>Loading knapsack lab…</p> });
-const SieveLab = dynamic(() => import("./sieve-lab"), { loading: () => <p>Loading sieve lab…</p> });
-const HashLab = dynamic(() => import("./hash-lab"), { loading: () => <p>Loading hash table lab…</p> });
-const AlgorithmIndex = dynamic(() => import("./algorithm-index"), { loading: () => <p>Loading algorithm index…</p> });
-const EditDistanceLab = dynamic(() => import("./edit-distance-lab"), { loading: () => <p>Loading edit distance lab…</p> });
-const IntervalLab = dynamic(() => import("./interval-lab"), { loading: () => <p>Loading activity selection lab…</p> });
-const ListLab = dynamic(() => import("./list-lab"), { loading: () => <p>Loading linked-list lab…</p> });
-const QueensLab = dynamic(() => import("./queens-lab"), { loading: () => <p>Loading backtracking lab…</p> });
-const ContestGuide = dynamic(() => import("./contest-guide"), { loading: () => <p>Loading contest guide…</p> });
-const LanguageFocus = dynamic(() => import("./language-focus"), { loading: () => <p>Loading language topics…</p> });
-const ComplexityLab = dynamic(() => import("./complexity-lab"), { loading: () => <p>Loading complexity exploration…</p> });
-const CorrectnessLab = dynamic(() => import("./correctness-lab"), { loading: () => <p>Loading correctness lesson…</p> });
-const PatternLibrary = dynamic(() => import("./pattern-library"), { loading: () => <p>Loading pattern library…</p> });
-const SortingLab = dynamic(() => import("./sorting-lab"), { loading: () => <p>Loading sorting lab…</p> });
-const SegmentLab = dynamic(() => import("./segment-lab"), { loading: () => <p>Loading segment tree…</p> });
-const ConceptMap = dynamic(() => import("./concept-map"), { loading: () => <p>Loading concept map…</p> });
+const DpLab = dynamic(() => import("./dp-lab"), {
+  loading: () => <p>Loading dynamic programming lab…</p>,
+});
+const LanguageLab = dynamic(() => import("./language-lab"), {
+  loading: () => <p>Loading language essentials…</p>,
+});
+const TreeLab = dynamic(() => import("./tree-lab"), {
+  loading: () => <p>Loading tree lab…</p>,
+});
+const RecursionLab = dynamic(() => import("./recursion-lab"), {
+  loading: () => <p>Loading recursion lab…</p>,
+});
+const ShortestLab = dynamic(() => import("./shortest-lab"), {
+  loading: () => <p>Loading shortest-path lab…</p>,
+});
+const KnapsackLab = dynamic(() => import("./knapsack-lab"), {
+  loading: () => <p>Loading knapsack lab…</p>,
+});
+const SieveLab = dynamic(() => import("./sieve-lab"), {
+  loading: () => <p>Loading sieve lab…</p>,
+});
+const HashLab = dynamic(() => import("./hash-lab"), {
+  loading: () => <p>Loading hash table lab…</p>,
+});
+const AlgorithmIndex = dynamic(() => import("./algorithm-index"), {
+  loading: () => <p>Loading algorithm index…</p>,
+});
+const EditDistanceLab = dynamic(() => import("./edit-distance-lab"), {
+  loading: () => <p>Loading edit distance lab…</p>,
+});
+const IntervalLab = dynamic(() => import("./interval-lab"), {
+  loading: () => <p>Loading activity selection lab…</p>,
+});
+const ListLab = dynamic(() => import("./list-lab"), {
+  loading: () => <p>Loading linked-list lab…</p>,
+});
+const QueensLab = dynamic(() => import("./queens-lab"), {
+  loading: () => <p>Loading backtracking lab…</p>,
+});
+const ContestGuide = dynamic(() => import("./contest-guide"), {
+  loading: () => <p>Loading contest guide…</p>,
+});
+const LanguageFocus = dynamic(() => import("./language-focus"), {
+  loading: () => <p>Loading language topics…</p>,
+});
+const ComplexityLab = dynamic(() => import("./complexity-lab"), {
+  loading: () => <p>Loading complexity exploration…</p>,
+});
+const CorrectnessLab = dynamic(() => import("./correctness-lab"), {
+  loading: () => <p>Loading correctness lesson…</p>,
+});
+const PatternLibrary = dynamic(() => import("./pattern-library"), {
+  loading: () => <p>Loading pattern library…</p>,
+});
+const SortingLab = dynamic(() => import("./sorting-lab"), {
+  loading: () => <p>Loading sorting lab…</p>,
+});
+const SegmentLab = dynamic(() => import("./segment-lab"), {
+  loading: () => <p>Loading segment tree…</p>,
+});
+const ConceptMap = dynamic(() => import("./concept-map"), {
+  loading: () => <p>Loading concept map…</p>,
+});
 const nav = ["Explore", "Curriculum", "Visual Lab", "Practice", "My Learning"],
-  links = ["home", "learn", "lab/bubble", "practice", "me"];
+  links = ["home", "learn", "algorithms", "practice", "me"];
 const icons = [Braces, Layers, Network, ChartNoAxesColumn];
 function vendoredPath(slug: string | undefined): string | null {
   if (!slug) return null;
@@ -94,15 +143,23 @@ function vendoredPath(slug: string | undefined): string | null {
 function prepDocPath(slug: string | undefined): string | null {
   const decoded = vendoredPath(slug);
   if (!decoded) return null;
-  return decoded.startsWith("Daily Resources/") || decoded.startsWith("Interviews/")
+  return decoded.startsWith("Daily Resources/") ||
+    decoded.startsWith("Interviews/")
     ? decoded
     : null;
 }
 export default function App() {
+  const [replay, showRun] = useState<Run>(),
+    [position, seek] = useState(0);
+  function display(r?: Run) {
+    seek(0);
+    showRun(r);
+  }
   const [route, path] = useState("home"),
     [menu, toggle] = useState(false),
     [search, open] = useState(false),
-    [q, query] = useState(""),
+    [problemSearch, findProblem] = useState(""),
+    [pathFilter, selectPath] = useState("All"),
     [filter, filterBy] = useState("All"),
     [level, difficulty] = useState("All"),
     [large, expand] = useState(false),
@@ -121,6 +178,12 @@ export default function App() {
       .filter((y) => data["visit-" + y.id])
       .sort((u, v) => +data["visit-" + v.id] - +data["visit-" + u.id]),
     light = data.theme === "light";
+  const [account, setAccount] = useState(""),
+    [auth, setAuth] = useState(false),
+    [history, setHistory] = useState<
+      { kind: string; topic: string; created: string }[]
+    >([]);
+  const owner = useRef<string | null>(null);
   const ready = useRef<Promise<unknown>>(Promise.resolve());
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const dirty = useRef<Record<string, string>>({});
@@ -129,7 +192,10 @@ export default function App() {
   function saveLocally() {
     localMode.current = true;
     try {
-      localStorage.setItem("algoground-workspace", JSON.stringify(workspace.current));
+      localStorage.setItem(
+        "algoground-workspace",
+        JSON.stringify(workspace.current),
+      );
       state("Preview mode: progress is saved only in this browser.");
     } catch {
       state("Browser storage unavailable. Changes may not persist.");
@@ -151,17 +217,22 @@ export default function App() {
           const res = await fetch("/api/work", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ item, value }),
-            keepalive: true,
+            body: JSON.stringify({ item, value, account: owner.current }),
+            keepalive: value.length < 12000,
           });
           if (!res.ok) throw Error();
         } catch {
-          saveLocally();
+          state(
+            "Could not sync. Keep this tab open and check your connection or sign in again.",
+          );
         }
       },
       item.startsWith("note") ||
         item.startsWith("code") ||
-        item.startsWith("attempt")
+        item.startsWith("attempt") ||
+        item.startsWith("journal-") ||
+        item.startsWith("draft-") ||
+        item.startsWith("task-")
         ? 350
         : 0,
     );
@@ -173,13 +244,31 @@ export default function App() {
         return r.json();
       })
       .then((d) => {
-        workspace.current = { ...d, ...dirty.current };
+        if (d.local) {
+          localMode.current = true;
+          throw Error("Local mode");
+        }
+        owner.current = d.account;
+        setAccount(d.account);
+        setAuth(!!d.auth);
+        setHistory(d.events || []);
+        workspace.current = { ...d.data, ...dirty.current };
         store(workspace.current);
-        state("");
+        state(
+          new URLSearchParams(location.search).has("auth")
+            ? "Sign-in failed. Please retry."
+            : "",
+        );
       })
       .catch(() => {
+        if (!localMode.current) {
+          state("Workspace unavailable. Changes are temporary.");
+          return;
+        }
         try {
-          const saved = JSON.parse(localStorage.getItem("algoground-workspace") || "{}");
+          const saved = JSON.parse(
+            localStorage.getItem("algoground-workspace") || "{}",
+          );
           workspace.current = { ...saved, ...dirty.current };
           store(workspace.current);
         } catch {
@@ -190,9 +279,12 @@ export default function App() {
     function read() {
       const next = location.hash.slice(1) || "home";
       path(next);
+      display();
       toggle(false);
       open(false);
       filterBy("All");
+      findProblem("");
+      selectPath("All");
       difficulty("All");
       expand(false);
       respond(-1);
@@ -210,7 +302,7 @@ export default function App() {
     function key(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        query("");
+
         open(true);
       }
       if (e.key === "Escape") {
@@ -243,56 +335,41 @@ export default function App() {
     pending.current = true;
     go("lab/" + id);
   }
-  const results = course.filter((y) =>
-    [
-      y.name,
-      groups[y.group],
-      y.level,
-      y.problem,
-      y.intro,
-      ...languages,
-      ...languages.map((_, i) => program(y.id, i, [], 0)),
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(q.toLowerCase().trim()),
-  );
-  const patternResults = q.trim() ? patterns.filter(p => `${p.name} ${p.signal} ${p.mechanism}`.toLowerCase().includes(q.toLowerCase().trim())) : [];
-  const labResults = [
-    { id: "algorithms", name: "Algorithm index", keywords: "algorithm registry index reference trace complexity map all" },
-    { id: "graph", name: "BFS and DFS graph lab", keywords: "graph breadth first depth first traversal queue stack" },
-    { id: "dp", name: "Longest common subsequence lab", keywords: "dynamic programming lcs subsequence table recurrence" },
-    { id: "tree", name: "Binary search tree lab", keywords: "bst trees insertion deletion traversal search" },
-    { id: "segment", name: "Segment tree range sums", keywords: "segment tree range sum point update query" },
-    { id: "sorting", name: "Merge, quick, heap, shell and counting sort lab", keywords: "sort sorting merge quick heap shell counting partition pivot heapify gap counts" },
-    { id: "queens", name: "N-Queens backtracking lab", keywords: "queen queens backtracking recursion chess board" },
-    { id: "linkedlist", name: "Singly linked list lab", keywords: "linked list pointers nodes reverse insert delete" },
-    { id: "shortest", name: "Dijkstra and Bellman–Ford shortest paths", keywords: "graph weighted distance shortest path relaxation dijkstra bellman ford negative cycle" },
-    { id: "knapsack", name: "0/1 Knapsack dynamic programming lab", keywords: "knapsack 0/1 dp table subproblem weight capacity value recurrence" },
-    { id: "edit-distance", name: "Edit distance (Levenshtein) DP lab", keywords: "edit distance levenshtein dp table substitution insertion deletion dynamic programming" },
-    { id: "intervals", name: "Greedy activity selection (intervals)", keywords: "greedy activity selection interval scheduling earliest end time overlap" },
-    { id: "sieve", name: "Sieve of Eratosthenes lab", keywords: "sieve eratosthenes prime numbers number theory marking multiples" },
-    { id: "hash", name: "Hash table with linear probing lab", keywords: "hash table hashing collision bucket probing linear load factor" },
-    { id: "recursion", name: "Recursive Fibonacci call tree", keywords: "recursion call stack fibonacci base case" },
-    { id: "concept-map", name: "Concept map", keywords: "topics connections learning paths discovery" },
-    { id: "patterns", name: "Problem-solving pattern library", keywords: "two pointers window graph greedy dynamic programming prefix binary backtracking pattern recognition" },
-    { id: "correctness", name: "Algorithm correctness and loop invariants", keywords: "correctness proof invariant initialization maintenance termination sum" },
-    { id: "complexity", name: "Complexity and operation growth", keywords: "big o big theta time space quadratic logarithmic analysis" },
-    { id: "contest", name: "Competitive programming starter guide", keywords: "contest bronze silver prefix sums simulation two pointers intern prep series quant devclub iitd problem of the day 40-day" },
-    { id: "prep", name: "SDE Intern Prep Series (vendored)", keywords: "intern prep series devclub iitd 40-day quant interview experiences dsa problem of the day solutions" },
-    { id: "cheatsheets", name: "Cheat Sheets (vendored)", keywords: "cheat sheet cheatsheets shortcuts bash git docker python regex reference quick tools keyboard" },
-    { id: "interview-questions", name: "Interview questions by company (vendored)", keywords: "interview questions companies amazon google microsoft geeksforgeeks bank links sde" },
-    { id: "language-focus", name: "Language-specific features", keywords: "python generator list java interface arraylist c++ template vector javascript closure promise" },
-    { id: "languages", name: "Language essentials", keywords: "python javascript c++ java beginner variables loops conditions arrays" },
-  ].filter((lab) => (lab.name + " " + lab.keywords).toLowerCase().includes(q.toLowerCase().trim()));
   const active =
-    page === "graph" || page === "dp" || page === "tree" || page === "recursion" || page === "shortest" || page === "linkedlist" || page === "queens" || page === "sorting" || page === "segment" || page === "knapsack" || page === "sieve" || page === "hash" || page === "algorithms" || page === "edit-distance" || page === "intervals"
+    page === "studio" ||
+    page === "lab" ||
+    page === "graph" ||
+    page === "dp" ||
+    page === "tree" ||
+    page === "recursion" ||
+    page === "shortest" ||
+    page === "linkedlist" ||
+    page === "queens" ||
+    page === "sorting" ||
+    page === "segment" ||
+    page === "knapsack" ||
+    page === "sieve" ||
+    page === "hash" ||
+    page === "algorithms" ||
+    page === "edit-distance" ||
+    page === "intervals"
       ? 2
-      : page === "lesson" || page === "path" || page === "languages" || page === "language-focus" || page === "contest" || page === "complexity" || page === "correctness" || page === "patterns" || page === "concept-map" || page === "prep" || page === "cheatsheets" || page === "interview-questions"
-      ? 1
-      : page === "solve"
-        ? 3
-        : links.findIndex((k) => k.split("/")[0] === page);
+      : page === "lesson" ||
+          page === "path" ||
+          page === "languages" ||
+          page === "language-focus" ||
+          page === "contest" ||
+          page === "complexity" ||
+          page === "correctness" ||
+          page === "patterns" ||
+          page === "concept-map" ||
+          page === "prep" ||
+          page === "cheatsheets" ||
+          page === "interview-questions"
+        ? 1
+        : page === "solve" || page === "challenge"
+          ? 3
+          : links.findIndex((k) => k.split("/")[0] === page);
   function list(ids: string[], dest = "lesson") {
     return (
       <div className="list">
@@ -333,6 +410,32 @@ export default function App() {
     );
   }
   function player(home = false) {
+    if (!home && replay)
+      return (
+        <section className="panel">
+          <div className="wrap toolbar">
+            <strong>Your code · {x.name}</strong>
+            <span className="grow" />
+            <button className="secondary" onClick={() => display()}>
+              Back to reference
+            </button>
+          </div>
+          <Player
+            run={replay}
+            mode={id}
+            lines={
+              data["code-" + id + "-0"] === undefined && !practice
+                ? pseudo[id]
+                : []
+            }
+            pos={position}
+            move={seek}
+          />
+          <pre className="output">
+            Returned · {JSON.stringify(replay.result) ?? "undefined"}
+          </pre>
+        </section>
+      );
     return (
       <Lab
         save={save}
@@ -367,6 +470,8 @@ export default function App() {
         data={data}
         save={save}
         practice={practice}
+        onRun={display}
+        line={replay?.events[position]?.source ?? 0}
       />
     );
   }
@@ -395,7 +500,6 @@ export default function App() {
             className="search"
             title="Search"
             onClick={() => {
-              query("");
               open(true);
             }}
           >
@@ -461,7 +565,17 @@ export default function App() {
               </a>
             </div>
             {topics()}
-            <p><a className="secondary" href="#concept-map">Explore the concept map →</a></p>
+            <p>
+              <a className="secondary" href="#concept-map">
+                Explore the concept map →
+              </a>
+            </p>
+            <div className="wrap labnav">
+              <a href="#studio/dijkstra">Graph editor ↗</a>
+              <a href="#prep">Internship series</a>
+              <a href="#cheatsheets">Cheat sheets</a>
+              <a href="#interview-questions">Company archive</a>
+            </div>
             <div className="lower">
               <div>
                 <div className="sectionHead row">
@@ -509,7 +623,11 @@ export default function App() {
                 {+slug === 3 && (
                   <>
                     <h2>Contest preparation</h2>
-                    <p><a className="secondary" href="#contest">Open guided contest examples →</a></p>
+                    <p>
+                      <a className="secondary" href="#contest">
+                        Open guided contest examples →
+                      </a>
+                    </p>
                     <p>
                       Bronze: practice counting and simulation. Silver: move
                       from repeated scans to prefix sums and sorted pointers.
@@ -520,8 +638,11 @@ export default function App() {
                       Prefix sum challenge →
                     </a>
                     <p>
-                      For Gold, Platinum and advanced topics, continue with the
-                      independent{" "}
+                      For Gold through advanced exploration, use the{" "}
+                      <a className="link" href="#contest">
+                        internal contest ladder
+                      </a>{" "}
+                      and the independent{" "}
                       <a className="link" href="https://usaco.guide/">
                         USACO Guide ↗
                       </a>
@@ -562,6 +683,14 @@ export default function App() {
                 {group < 0 ? (
                   <>
                     <p>Choose a starting point or follow a guided path.</p>
+                    <div className="wrap labnav">
+                      <a href="#concept-map">Concept map</a>
+                      <a href="#algorithms">Visual Lab</a>
+                      <a href="#contest">Contest ladder</a>
+                      <a href="#cheatsheets">Cheat sheets</a>
+                      <a href="#prep">Internship prep</a>
+                      <a href="#interview-questions">Company archive</a>
+                    </div>
                     {pathList()}
                   </>
                 ) : (
@@ -575,8 +704,23 @@ export default function App() {
                           <small style={{ color: colors[i] }}>0{i}　</small>
                           {g}
                         </h2>
-                        {i === 3 && <p><a className="secondary" href="#patterns">Open pattern library →</a></p>}
-                        {i === 0 && <div className="wrap tracks"><a className="secondary" href="#complexity">Explore complexity growth →</a><a className="secondary" href="#correctness">Explore loop invariants →</a></div>}
+                        {i === 3 && (
+                          <p>
+                            <a className="secondary" href="#patterns">
+                              Open pattern library →
+                            </a>
+                          </p>
+                        )}
+                        {i === 0 && (
+                          <div className="wrap tracks">
+                            <a className="secondary" href="#complexity">
+                              Explore complexity growth →
+                            </a>
+                            <a className="secondary" href="#correctness">
+                              Explore loop invariants →
+                            </a>
+                          </div>
+                        )}
                         {i === 0 && (
                           <div className="wrap tracks">
                             {languages.map((l, j) => (
@@ -612,10 +756,50 @@ export default function App() {
             <h1>Practice</h1>
             <p>
               Write a function, run examples, then check edge cases. Evaluation
-              runs locally in JavaScript.
+              runs locally in JavaScript and through a configured sandbox for
+              Python, C++ and Java.
             </p>
-            <Drill />
+            <details>
+              <summary>Warm up with a pattern drill</summary>
+              <Drill />
+            </details>
+            <div className="wrap labnav">
+              <a href="#patterns">Pattern recognition</a>
+              <a href="#contest">Contest ladder</a>
+              <a href="#interview-questions">
+                Filter historical questions by company
+              </a>
+            </div>
+            <label>
+              Find a problem
+              <input
+                value={problemSearch}
+                placeholder="Topic, algorithm, statement…"
+                onChange={(e) => findProblem(e.target.value)}
+              />
+            </label>
             <div className="wrap tracks">
+              <select
+                aria-label="Learning path"
+                value={pathFilter}
+                onChange={(e) => selectPath(e.target.value)}
+              >
+                <option value="All">All paths</option>
+                {Object.keys(paths).map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Practice language"
+                value={data.lang || "0"}
+                onChange={(e) => save("lang", e.target.value)}
+              >
+                {languages.map((l, i) => (
+                  <option key={l} value={i}>
+                    {l}
+                  </option>
+                ))}
+              </select>
               <select
                 aria-label="Topic"
                 value={filter}
@@ -641,19 +825,117 @@ export default function App() {
               course
                 .filter(
                   (y) =>
+                    (pathFilter === "All" ||
+                      paths[pathFilter]?.includes(y.id)) &&
+                    [y.name, y.problem, y.intro, groups[y.group]]
+                      .join(" ")
+                      .toLowerCase()
+                      .includes(problemSearch.toLowerCase().trim()) &&
                     (filter === "All" || groups[y.group] === filter) &&
                     (level === "All" || level === y.level),
                 )
                 .map((y) => y.id),
               "solve",
             )}
+            <ChallengeList query={problemSearch} data={data} />
             <h2>Preparation paths</h2>
             {pathList()}
           </div>
         ) : personal ? (
           <div className="inside">
             <h1>My Learning</h1>
-            <p>Your notes, code and results are saved for this browser.</p>
+            <div className="wrap">
+              <p>
+                {account
+                  ? "Signed in as @" + account + " · synced workspace"
+                  : "Guest workspace · saved for this browser"}
+              </p>
+              {account ? (
+                <form method="post" action="/api/auth">
+                  <button className="secondary">Sign out</button>
+                </form>
+              ) : auth ? (
+                <a className="secondary" href="/api/auth?login=1">
+                  Sign in with GitHub
+                </a>
+              ) : (
+                <small>Account sync is unavailable on this deployment.</small>
+              )}
+            </div>
+            {auth && (
+              <p className="help">
+                Guest notes stay separate. Sign in on another device with the
+                same GitHub account. Use GitHub recovery if you lose access.
+              </p>
+            )}
+            <p>
+              {saved("done").length} checks passed · {saved("solved").length}{" "}
+              practice problems solved ·{" "}
+              {
+                Object.keys(data).filter(
+                  (k) => k.startsWith("quiz-") && data[k] === "yes",
+                ).length
+              }{" "}
+              language checks passed
+            </p>
+            {history.length > 0 && (
+              <details>
+                <summary>Recent account activity at last sync</summary>
+                {history.map((h, i) => (
+                  <p key={i}>
+                    {new Date(h.created).toLocaleDateString()} · {h.kind} ·{" "}
+                    {h.topic}
+                  </p>
+                ))}
+              </details>
+            )}
+            {[
+              "draft",
+              "passed",
+              "retry",
+              "input",
+              "task",
+              "cleared",
+              "journal",
+              "pin",
+            ].map((k, i) => {
+              const keys = Object.keys(data).filter(
+                (s) => s.startsWith(k + "-") && data[s],
+              );
+              return keys.length ? (
+                <div key={k}>
+                  <h2>
+                    {
+                      [
+                        "Experiment drafts",
+                        "Examples passed",
+                        "Revisit experiments",
+                        "Saved experiments",
+                        "Challenge drafts",
+                        "Challenges passed",
+                        "Lab notes",
+                        "Lab bookmarks",
+                      ][i]
+                    }
+                  </h2>
+                  <div className="wrap">
+                    {keys.map((s) => (
+                      <a
+                        className="link"
+                        key={s}
+                        href={
+                          (k === "task" || k === "cleared"
+                            ? "#challenge/"
+                            : "#studio/") + s.slice(k.length + 1)
+                        }
+                      >
+                        {s.slice(k.length + 1)} →
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ) : null;
+            })}
             <RevisionPanel data={data} save={save} />
             {[
               ["Recent lessons", recent.map((y) => y.id)],
@@ -709,6 +991,14 @@ export default function App() {
               </>
             )}
           </div>
+        ) : page === "studio" || page === "challenge" ? (
+          <Studio
+            key={route}
+            challenge={page === "challenge"}
+            id={slug}
+            save={save}
+            data={data}
+          />
         ) : page === "graph" ? (
           <GraphLab />
         ) : page === "dp" ? (
@@ -736,7 +1026,7 @@ export default function App() {
         ) : page === "queens" ? (
           <QueensLab />
         ) : page === "sorting" ? (
-          <SortingLab />
+          <SortingLab key={slug} start={slug} />
         ) : page === "segment" ? (
           <SegmentLab />
         ) : page === "prep" ? (
@@ -756,9 +1046,19 @@ export default function App() {
         ) : page === "correctness" ? (
           <CorrectnessLab />
         ) : page === "language-focus" ? (
-          <LanguageFocus lang={Number(data.lang || 0)} save={save} />
+          <LanguageFocus
+            key={slug + data.lang}
+            initial={slug}
+            lang={Number(data.lang || 0)}
+            save={save}
+          />
         ) : page === "languages" ? (
-          <LanguageLab lang={Number(data.lang || 0)} save={save} />
+          <LanguageLab
+            key={slug}
+            initial={slug}
+            lang={Number(data.lang || 0)}
+            save={save}
+          />
         ) : (
           <div className="workspace">
             <div className="wrap crumb">
@@ -782,7 +1082,23 @@ export default function App() {
             <div className="wrap heading">
               <h1>{page === "lab" ? "Visual Lab" : x.name}</h1>
               <span className="grow" />
-              {page === "lesson" && <button className="secondary" onClick={() => save("revision-" + id, parseRevision(data["revision-" + id]) ? "" : JSON.stringify({due: Date.now(), stage: 0}))}>{parseRevision(data["revision-" + id]) ? "Remove from revision" : "Add to revision"}</button>}
+              {page === "lesson" && (
+                <button
+                  className="secondary"
+                  onClick={() =>
+                    save(
+                      "revision-" + id,
+                      parseRevision(data["revision-" + id])
+                        ? ""
+                        : JSON.stringify({ due: Date.now(), stage: 0 }),
+                    )
+                  }
+                >
+                  {parseRevision(data["revision-" + id])
+                    ? "Remove from revision"
+                    : "Add to revision"}
+                </button>
+              )}
               {page !== "lesson" && (
                 <a className="secondary" href={"#lesson/" + id}>
                   <BookOpen size={16} />
@@ -829,6 +1145,7 @@ export default function App() {
                       O({x.time}) time · O({x.space}) auxiliary space
                     </p>
                   </details>
+                  {replay && player()}
                   <h2>Try next</h2>
                   {list([next.id], "solve")}
                 </article>
@@ -836,11 +1153,18 @@ export default function App() {
               </div>
             ) : page === "lab" ? (
               <>
-              <div className="graph-link"><span>Explore beyond arrays: trace a graph, build a dynamic programming table, or strike out composites.</span><div className="wrap"><a className="secondary" href="#segment">Segment tree →</a><a className="secondary" href="#sorting">Advanced sorting →</a><a className="secondary" href="#graph">Graph lab →</a><a className="secondary" href="#dp">DP lab →</a><a className="secondary" href="#knapsack">0/1 Knapsack →</a><a className="secondary" href="#edit-distance">Edit distance →</a><a className="secondary" href="#intervals">Activity selection →</a><a className="secondary" href="#tree">Tree lab →</a><a className="secondary" href="#linkedlist">Linked list →</a><a className="secondary" href="#recursion">Recursion lab →</a><a className="secondary" href="#queens">N-Queens →</a><a className="secondary" href="#algorithms">Algorithm index →</a><a className="secondary" href="#shortest">Shortest paths →</a><a className="secondary" href="#sieve">Sieve of Eratosthenes →</a><a className="secondary" href="#hash">Hash table →</a></div></div>
-              <div className={large ? "" : "split labSplit"}>
-                {player()}
-                {!large && editor()}
-              </div>
+                <div className="wrap labnav">
+                  <a href="#algorithms">All visualizations</a>
+                  <a href="#studio/dijkstra">Graph editor</a>
+                  <a href="#sorting">Sort comparison</a>
+                  <a href="#tree">Trees</a>
+                  <a href="#dp">DP tables</a>
+                  <a href="#queens">Backtracking</a>
+                </div>
+                <div className={large ? "" : "split labSplit"}>
+                  {player()}
+                  {!large && editor()}
+                </div>
               </>
             ) : (
               <>
@@ -873,6 +1197,11 @@ export default function App() {
                             respond(i);
                             if (i === x.answer) save("done-" + id, "yes");
                             save("review-" + id, i === x.answer ? "" : "yes");
+                            if (i !== x.answer)
+                              save(
+                                "revision-" + id,
+                                JSON.stringify({ stage: 0, due: Date.now() }),
+                              );
                           }}
                         >
                           {c}
@@ -886,6 +1215,7 @@ export default function App() {
                       )}
                       <h2>Personal notes</h2>
                       <textarea
+                        maxLength={40000}
                         placeholder="Write a note…"
                         value={data["note-" + id] || ""}
                         onChange={(e) => save("note-" + id, e.target.value)}
@@ -908,32 +1238,7 @@ export default function App() {
             if (e.target === e.currentTarget) open(false);
           }}
         >
-          <section className="panel modal" role="dialog" aria-label="Search">
-            <div className="row inset">
-              <Search />
-              <input
-                autoFocus
-                placeholder="Search topics, code, problems…"
-                value={q}
-                onChange={(e) => query(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    if (results[0]) go("lesson/" + results[0].id);
-                    else if (patternResults[0]) go("patterns/" + patternResults[0].id);
-                    else if (labResults[0]) go(labResults[0].id);
-                  }
-                }}
-              />
-              <button title="Close" onClick={() => open(false)}>
-                <X />
-              </button>
-            </div>
-            <div onClick={() => open(false)}>
-              {patternResults.length > 0 && <div className="list">{patternResults.map(p => <a href={"#patterns/" + p.id} key={p.id}><Layers size={19} /><span className="grow">{p.name}</span><small>Pattern</small><ChevronRight size={16} /></a>)}</div>}
-              {labResults.length > 0 && <div className="list">{labResults.map(lab => <a href={"#" + lab.id} key={lab.id}><FlaskConical size={19} /><span className="grow">{lab.name}</span><small>{["languages", "language-focus", "complexity", "correctness"].includes(lab.id) ? "Foundations" : ["contest", "patterns"].includes(lab.id) ? "Learning guide" : "Visual lab"}</small><ChevronRight size={16} /></a>)}</div>}
-              {results.length > 0 ? list(results.map((y) => y.id)) : !labResults.length && !patternResults.length && <p className="inset">No matching lessons, patterns, or labs.</p>}
-            </div>
-          </section>
+          <Finder close={() => open(false)} save={save} go={go} />
         </div>
       )}
     </div>

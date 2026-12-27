@@ -6,7 +6,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test --test-concurrency=2 tests/*.mjs",
+    "test:studio": "node --experimental-strip-types --test tests/studio.mjs tests/sorting-engine.mjs",
+    "test:browser": "node --experimental-strip-types scripts/browser.mjs"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",

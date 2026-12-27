@@ -1,4 +1,5 @@
 "use client";
+import { ReadingBanner } from "./reading";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import {
@@ -15,7 +16,8 @@ const cheatsheetsCollection: Collection = {
   sha: cheatsheetsSha,
   pinned: "2026-12-27",
   org: "Fechin (cheatsheets.zip)",
-  license: "GPL-3.0 — see LICENSE in the vendored tree and THIRD-PARTY-NOTICES.md",
+  license:
+    "GPL-3.0 — see LICENSE in the vendored tree and THIRD-PARTY-NOTICES.md",
   branch: "main",
   upstream: "https://github.com/Fechin/reference",
   files: cheatsheetFiles,
@@ -30,7 +32,9 @@ function Index() {
     () =>
       needle
         ? cheatsheets.filter((s) =>
-            `${s.title} ${s.category} ${s.tags.join(" ")} ${s.slug}`.toLowerCase().includes(needle),
+            `${s.title} ${s.category} ${s.tags.join(" ")} ${s.slug}`
+              .toLowerCase()
+              .includes(needle),
           )
         : cheatsheets,
     [needle],
@@ -46,19 +50,29 @@ function Index() {
   }, [shown]);
   return (
     <div className="workspace prep-page">
-      <div className="crumb"><a href="#path/3">Competitive programming</a> / Cheat Sheets</div>
+      <div className="crumb">
+        <a href="#path/3">Competitive programming</a> / Cheat Sheets
+      </div>
+      <ReadingBanner kind="cheatsheets" title="Cheat Sheets" />
       <div className="graph-intro">
         <div>
-          <small>VENDORED · PINNED {cheatsheetsSha.slice(0, 10)} · GPL-3.0</small>
-          <h1>Cheat Sheets</h1>
+          <small>
+            SNAPSHOT · 27 DEC 2026 · {cheatsheetsSha.slice(0, 10)} · GPL-3.0
+          </small>
+
           <p>
-            {cheatsheets.length} one-page references for developers — keyboard shortcuts,
-            shell and tooling, languages, databases and more — mirrored from
-            cheatsheets.zip (GPL-3.0) at a pinned revision. Every sheet opens inside
-            this workspace.
+            {cheatsheets.length} one-page references for developers — keyboard
+            shortcuts, shell and tooling, languages, databases and more —
+            mirrored from cheatsheets.zip (GPL-3.0) at a pinned revision. Every
+            sheet opens inside this workspace.
           </p>
         </div>
-        <a className="secondary" href="https://github.com/Fechin/reference" target="_blank" rel="noreferrer noopener">
+        <a
+          className="secondary"
+          href="https://github.com/Fechin/reference"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
           Upstream repository <ArrowUpRight size={15} />
         </a>
       </div>
@@ -70,17 +84,23 @@ function Index() {
           placeholder="Filter sheets — try “git”, “shortcut”, “regex”…"
           aria-label="Filter cheat sheets"
         />
-        <small>{shown.length} of {cheatsheets.length}</small>
+        <small>
+          {shown.length} of {cheatsheets.length}
+        </small>
       </label>
       {byCategory.map(([category, sheets]) => (
         <section key={category}>
-          <h2 className="prep-track-title vendor-category">{category} <small>{sheets.length}</small></h2>
+          <h2 className="prep-track-title vendor-category">
+            {category} <small>{sheets.length}</small>
+          </h2>
           <ul className="prep-grid">
             {sheets.map((s) => (
               <li key={s.slug}>
                 <a href={csDoc(s.slug + ".md")}>
                   <span className="prep-org">{s.title}</span>
-                  {s.tags.length > 0 && <small>{s.tags.slice(0, 4).join(" · ")}</small>}
+                  {s.tags.length > 0 && (
+                    <small>{s.tags.slice(0, 4).join(" · ")}</small>
+                  )}
                 </a>
               </li>
             ))}
@@ -89,9 +109,11 @@ function Index() {
       ))}
       {shown.length === 0 && <p>No sheets match “{q.trim()}”.</p>}
       <p className="help">
-        Content from <a href="https://github.com/Fechin/reference">Fechin/reference</a> (cheatsheets.zip),
-        GPL-3.0, pinned at <code>{cheatsheetsSha.slice(0, 10)}</code>. Hexo layout annotations
-        are stripped at render time only; the vendored files on disk are unmodified.
+        Content from{" "}
+        <a href="https://github.com/Fechin/reference">Fechin/reference</a>{" "}
+        (cheatsheets.zip), GPL-3.0, pinned at{" "}
+        <code>{cheatsheetsSha.slice(0, 10)}</code>. Hexo layout annotations are
+        stripped at render time only; the vendored files on disk are unmodified.
         See THIRD-PARTY-NOTICES.md. Content © its contributors.
       </p>
     </div>
@@ -100,5 +122,7 @@ function Index() {
 
 export default function CheatsheetsDoc({ doc }: { doc: string | null }) {
   if (!doc) return <Index />;
-  return <VendoredDocView key={doc} collection={cheatsheetsCollection} path={doc} />;
+  return (
+    <VendoredDocView key={doc} collection={cheatsheetsCollection} path={doc} />
+  );
 }
