@@ -39,6 +39,16 @@ import { program } from "./programs";
 import { patterns } from "./pattern-content";
 import { parseRevision } from "./revision";
 import RevisionPanel from "./revision-panel";
+import { PrepSeriesInterviews, PrepSeriesTrack } from "./prep-series";
+const PrepDoc = dynamic(() => import("./prep-doc"), {
+  loading: () => <p>Loading the Intern Prep Series…</p>,
+});
+const CheatsheetsDoc = dynamic(() => import("./cheatsheets"), {
+  loading: () => <p>Loading cheat sheets…</p>,
+});
+const InterviewQuestionsDoc = dynamic(() => import("./interview-questions"), {
+  loading: () => <p>Loading the interview question bank…</p>,
+});
 const Editor = dynamic(() => import("./editor"), {
   ssr: false,
   loading: () => <p>Loading editor…</p>,
@@ -51,6 +61,12 @@ const LanguageLab = dynamic(() => import("./language-lab"), { loading: () => <p>
 const TreeLab = dynamic(() => import("./tree-lab"), { loading: () => <p>Loading tree lab…</p> });
 const RecursionLab = dynamic(() => import("./recursion-lab"), { loading: () => <p>Loading recursion lab…</p> });
 const ShortestLab = dynamic(() => import("./shortest-lab"), { loading: () => <p>Loading shortest-path lab…</p> });
+const KnapsackLab = dynamic(() => import("./knapsack-lab"), { loading: () => <p>Loading knapsack lab…</p> });
+const SieveLab = dynamic(() => import("./sieve-lab"), { loading: () => <p>Loading sieve lab…</p> });
+const HashLab = dynamic(() => import("./hash-lab"), { loading: () => <p>Loading hash table lab…</p> });
+const AlgorithmIndex = dynamic(() => import("./algorithm-index"), { loading: () => <p>Loading algorithm index…</p> });
+const EditDistanceLab = dynamic(() => import("./edit-distance-lab"), { loading: () => <p>Loading edit distance lab…</p> });
+const IntervalLab = dynamic(() => import("./interval-lab"), { loading: () => <p>Loading activity selection lab…</p> });
 const ListLab = dynamic(() => import("./list-lab"), { loading: () => <p>Loading linked-list lab…</p> });
 const QueensLab = dynamic(() => import("./queens-lab"), { loading: () => <p>Loading backtracking lab…</p> });
 const ContestGuide = dynamic(() => import("./contest-guide"), { loading: () => <p>Loading contest guide…</p> });
@@ -64,6 +80,24 @@ const ConceptMap = dynamic(() => import("./concept-map"), { loading: () => <p>Lo
 const nav = ["Explore", "Curriculum", "Visual Lab", "Practice", "My Learning"],
   links = ["home", "learn", "lab/bubble", "practice", "me"];
 const icons = [Braces, Layers, Network, ChartNoAxesColumn];
+function vendoredPath(slug: string | undefined): string | null {
+  if (!slug) return null;
+  try {
+    const decoded = decodeURIComponent(slug);
+    // The viewers additionally whitelist against the vendored manifests.
+    if (decoded.includes("..") || decoded.includes("\\")) return null;
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+function prepDocPath(slug: string | undefined): string | null {
+  const decoded = vendoredPath(slug);
+  if (!decoded) return null;
+  return decoded.startsWith("Daily Resources/") || decoded.startsWith("Interviews/")
+    ? decoded
+    : null;
+}
 export default function App() {
   const [route, path] = useState("home"),
     [menu, toggle] = useState(false),
@@ -225,27 +259,36 @@ export default function App() {
   );
   const patternResults = q.trim() ? patterns.filter(p => `${p.name} ${p.signal} ${p.mechanism}`.toLowerCase().includes(q.toLowerCase().trim())) : [];
   const labResults = [
+    { id: "algorithms", name: "Algorithm index", keywords: "algorithm registry index reference trace complexity map all" },
     { id: "graph", name: "BFS and DFS graph lab", keywords: "graph breadth first depth first traversal queue stack" },
     { id: "dp", name: "Longest common subsequence lab", keywords: "dynamic programming lcs subsequence table recurrence" },
     { id: "tree", name: "Binary search tree lab", keywords: "bst trees insertion deletion traversal search" },
     { id: "segment", name: "Segment tree range sums", keywords: "segment tree range sum point update query" },
-    { id: "sorting", name: "Merge, quick and heap sort lab", keywords: "sort sorting merge quick heap partition pivot heapify" },
+    { id: "sorting", name: "Merge, quick, heap, shell and counting sort lab", keywords: "sort sorting merge quick heap shell counting partition pivot heapify gap counts" },
     { id: "queens", name: "N-Queens backtracking lab", keywords: "queen queens backtracking recursion chess board" },
     { id: "linkedlist", name: "Singly linked list lab", keywords: "linked list pointers nodes reverse insert delete" },
-    { id: "shortest", name: "Dijkstra shortest paths", keywords: "graph weighted distance shortest path relaxation dijkstra" },
+    { id: "shortest", name: "Dijkstra and Bellman–Ford shortest paths", keywords: "graph weighted distance shortest path relaxation dijkstra bellman ford negative cycle" },
+    { id: "knapsack", name: "0/1 Knapsack dynamic programming lab", keywords: "knapsack 0/1 dp table subproblem weight capacity value recurrence" },
+    { id: "edit-distance", name: "Edit distance (Levenshtein) DP lab", keywords: "edit distance levenshtein dp table substitution insertion deletion dynamic programming" },
+    { id: "intervals", name: "Greedy activity selection (intervals)", keywords: "greedy activity selection interval scheduling earliest end time overlap" },
+    { id: "sieve", name: "Sieve of Eratosthenes lab", keywords: "sieve eratosthenes prime numbers number theory marking multiples" },
+    { id: "hash", name: "Hash table with linear probing lab", keywords: "hash table hashing collision bucket probing linear load factor" },
     { id: "recursion", name: "Recursive Fibonacci call tree", keywords: "recursion call stack fibonacci base case" },
     { id: "concept-map", name: "Concept map", keywords: "topics connections learning paths discovery" },
     { id: "patterns", name: "Problem-solving pattern library", keywords: "two pointers window graph greedy dynamic programming prefix binary backtracking pattern recognition" },
     { id: "correctness", name: "Algorithm correctness and loop invariants", keywords: "correctness proof invariant initialization maintenance termination sum" },
     { id: "complexity", name: "Complexity and operation growth", keywords: "big o big theta time space quadratic logarithmic analysis" },
-    { id: "contest", name: "Competitive programming starter guide", keywords: "contest bronze silver prefix sums simulation two pointers" },
+    { id: "contest", name: "Competitive programming starter guide", keywords: "contest bronze silver prefix sums simulation two pointers intern prep series quant devclub iitd problem of the day 40-day" },
+    { id: "prep", name: "SDE Intern Prep Series (vendored)", keywords: "intern prep series devclub iitd 40-day quant interview experiences dsa problem of the day solutions" },
+    { id: "cheatsheets", name: "Cheat Sheets (vendored)", keywords: "cheat sheet cheatsheets shortcuts bash git docker python regex reference quick tools keyboard" },
+    { id: "interview-questions", name: "Interview questions by company (vendored)", keywords: "interview questions companies amazon google microsoft geeksforgeeks bank links sde" },
     { id: "language-focus", name: "Language-specific features", keywords: "python generator list java interface arraylist c++ template vector javascript closure promise" },
     { id: "languages", name: "Language essentials", keywords: "python javascript c++ java beginner variables loops conditions arrays" },
   ].filter((lab) => (lab.name + " " + lab.keywords).toLowerCase().includes(q.toLowerCase().trim()));
   const active =
-    page === "graph" || page === "dp" || page === "tree" || page === "recursion" || page === "shortest" || page === "linkedlist" || page === "queens" || page === "sorting" || page === "segment"
+    page === "graph" || page === "dp" || page === "tree" || page === "recursion" || page === "shortest" || page === "linkedlist" || page === "queens" || page === "sorting" || page === "segment" || page === "knapsack" || page === "sieve" || page === "hash" || page === "algorithms" || page === "edit-distance" || page === "intervals"
       ? 2
-      : page === "lesson" || page === "path" || page === "languages" || page === "language-focus" || page === "contest" || page === "complexity" || page === "correctness" || page === "patterns" || page === "concept-map"
+      : page === "lesson" || page === "path" || page === "languages" || page === "language-focus" || page === "contest" || page === "complexity" || page === "correctness" || page === "patterns" || page === "concept-map" || page === "prep" || page === "cheatsheets" || page === "interview-questions"
       ? 1
       : page === "solve"
         ? 3
@@ -484,6 +527,7 @@ export default function App() {
                       </a>
                       .
                     </p>
+                    <PrepSeriesTrack />
                   </>
                 )}
                 {+slug === 2 && (
@@ -508,6 +552,7 @@ export default function App() {
                         </a>
                       ))}
                     </div>
+                    <PrepSeriesInterviews />
                   </>
                 )}
               </>
@@ -674,6 +719,18 @@ export default function App() {
           <RecursionLab />
         ) : page === "shortest" ? (
           <ShortestLab />
+        ) : page === "knapsack" ? (
+          <KnapsackLab />
+        ) : page === "edit-distance" ? (
+          <EditDistanceLab />
+        ) : page === "intervals" ? (
+          <IntervalLab />
+        ) : page === "algorithms" ? (
+          <AlgorithmIndex />
+        ) : page === "sieve" ? (
+          <SieveLab />
+        ) : page === "hash" ? (
+          <HashLab />
         ) : page === "linkedlist" ? (
           <ListLab />
         ) : page === "queens" ? (
@@ -682,6 +739,12 @@ export default function App() {
           <SortingLab />
         ) : page === "segment" ? (
           <SegmentLab />
+        ) : page === "prep" ? (
+          <PrepDoc doc={prepDocPath(slug)} />
+        ) : page === "cheatsheets" ? (
+          <CheatsheetsDoc doc={vendoredPath(slug)} />
+        ) : page === "interview-questions" ? (
+          <InterviewQuestionsDoc doc={vendoredPath(slug)} />
         ) : page === "concept-map" ? (
           <ConceptMap />
         ) : page === "patterns" ? (
@@ -773,7 +836,7 @@ export default function App() {
               </div>
             ) : page === "lab" ? (
               <>
-              <div className="graph-link"><span>Explore beyond arrays: trace a graph or build a dynamic programming table.</span><div className="wrap"><a className="secondary" href="#segment">Segment tree →</a><a className="secondary" href="#sorting">Advanced sorting →</a><a className="secondary" href="#graph">Graph lab →</a><a className="secondary" href="#dp">DP lab →</a><a className="secondary" href="#tree">Tree lab →</a><a className="secondary" href="#linkedlist">Linked list →</a><a className="secondary" href="#recursion">Recursion lab →</a><a className="secondary" href="#queens">N-Queens →</a><a className="secondary" href="#shortest">Shortest paths →</a></div></div>
+              <div className="graph-link"><span>Explore beyond arrays: trace a graph, build a dynamic programming table, or strike out composites.</span><div className="wrap"><a className="secondary" href="#segment">Segment tree →</a><a className="secondary" href="#sorting">Advanced sorting →</a><a className="secondary" href="#graph">Graph lab →</a><a className="secondary" href="#dp">DP lab →</a><a className="secondary" href="#knapsack">0/1 Knapsack →</a><a className="secondary" href="#edit-distance">Edit distance →</a><a className="secondary" href="#intervals">Activity selection →</a><a className="secondary" href="#tree">Tree lab →</a><a className="secondary" href="#linkedlist">Linked list →</a><a className="secondary" href="#recursion">Recursion lab →</a><a className="secondary" href="#queens">N-Queens →</a><a className="secondary" href="#algorithms">Algorithm index →</a><a className="secondary" href="#shortest">Shortest paths →</a><a className="secondary" href="#sieve">Sieve of Eratosthenes →</a><a className="secondary" href="#hash">Hash table →</a></div></div>
               <div className={large ? "" : "split labSplit"}>
                 {player()}
                 {!large && editor()}

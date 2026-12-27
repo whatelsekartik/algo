@@ -1,0 +1,202 @@
+"use client";
+/**
+ * Shared machinery for vendored, read-only third-party document collections
+ * (Intern-Prep-Series-25, Cheatsheets, Big-Companies Interview Questions).
+ * Each collection is a directory under `public/` with its own license and
+ * pinned upstream revision — see THIRD-PARTY-NOTICES.md.
+ */
+import { useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { ArrowUpRight, FileCode, FileText } from "lucide-react";
+
+export type Collection = {
+  name: string;
+  route: string;
+  base: string;
+  sha: string;
+  pinned: string;
+  org: string;
+  license: string;
+  branch: string;
+  upstream: string;
+  files: string[];
+};
+
+export const dirOf = (p: string) => p.split("/").slice(0, -1).join("/");
+export const baseOf = (p: string) => p.split("/").pop() ?? p;
+export const extOf = (p: string) => {
+  const m = /\.([a-z0-9]+)$/i.exec(p);
+  return m ? m[1].toUpperCase() : "FILE";
+};
+export const assetUrl = (base: string, p: string) =>
+  base + p.split("/").map(encodeURIComponent).join("/");
+export const upstreamBlob = (c: Collection, p: string) =>
+  `${c.upstream}/blob/${c.branch}/${p.split("/").map(encodeURIComponent).join("/")}`;
+
+/** Normalise a relative path against the directory of the document referencing it. */
+function normalize(fromDir: string, rel: string): string {
+  const out: string[] = [];
+  for (const part of (fromDir ? fromDir.split("/") : []).concat(rel.split("/"))) {
+    if (!part || part === ".") continue;
+    if (part === "..") out.pop();
+    else out.push(part);
+  }
+  return out.join("/");
+}
+
+/** Hexo cheat-sheet layout annotations (`{.row-span-2}`, `{.icon-list}`) are render-time noise; strip them. */
+export const stripHexoAttrs = (text: string) =>
+  text
+    .replace(/^\s*\{[.#][^\n{}]*\}\s*$/gm, "")
+    .replace(/^(#{1,6}\s[^\n{}]*?)\s+\{[.#][^\n{}]*\}\s*$/gm, "$1");
+
+export type Rewritten = { url: string; kind: "doc" | "index" | "external" | "dead" };
+
+/** Rewrite a link found in vendored markdown to an in-app route, or the upstream repository. */
+export function rewriteHref(c: Collection, files: Set<string>, fromPath: string, href: string | undefined): Rewritten {
+  if (!href) return { url: "", kind: "dead" };
+  const upstreamMatch = href.match(
+    /^https?:\/\/github\.com\/[^/]+\/[^/]+\/(?:blob|tree)\/(?:main|master)\/(.+)$/i,
+  );
+  let rest = href;
+  if (upstreamMatch && new RegExp(
+    `^${c.upstream.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/(?:blob|tree)/(?:main|master)/`,
+    "i",
+  ).test(href)) {
+    try {
+      rest = decodeURIComponent(upstreamMatch[1]);
+    } catch {
+      rest = upstreamMatch[1];
+    }
+  } else if (/^https?:\/\//i.test(href)) {
+    return { url: href, kind: "external" };
+  }
+  if (rest.startsWith("#")) return { url: rest, kind: "dead" };
+  let resolved: string;
+  if (upstreamMatch && !/^https?:\/\//i.test(rest)) {
+    // Absolute path from the repository root.
+    resolved = rest.split("#")[0].split("?")[0].replace(/^\.\//, "");
+  } else {
+    const target = rest.split("#")[0].split("?")[0];
+    if (!target) return { url: href, kind: "dead" };
+    resolved = normalize(dirOf(fromPath), target);
+  }
+  if (!resolved) return { url: href, kind: "dead" };
+  if (files.has(resolved)) return { url: `#${c.route}/${encodeURIComponent(resolved)}`, kind: "doc" };
+  const prefix = resolved + "/";
+  for (const p of files) if (p.startsWith(prefix)) return { url: `#${c.route}`, kind: "index" };
+  return { url: upstreamBlob(c, resolved), kind: "external" };
+}
+
+export function Markdown({ collection, files, path, text }: { collection: Collection; files: Set<string>; path: string; text: string }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      components={{
+        a: ({ href, children }) => {
+          const t = rewriteHref(collection, files, path, href);
+          if (t.kind === "doc") return <a href={t.url}>{children}</a>;
+          if (t.kind === "index") return <a href={`#${collection.route}`}>{children}</a>;
+          if (t.kind === "external")
+            return (
+              <a href={t.url} target="_blank" rel="noreferrer noopener">
+                {children} <ArrowUpRight size={12} aria-hidden="true" />
+              </a>
+            );
+          return <span className="prep-dead-link">{children}</span>;
+        },
+        img: ({ src, alt }) => {
+          const s = typeof src === "string" ? src : "";
+          // Only already-public https images render; anything else is dropped.
+          if (/^https:\/\//i.test(s))
+            // eslint-disable-next-line @next/next/no-img-element
+            return <img loading="lazy" src={s} alt={alt ?? ""} />;
+          const resolved = normalize(dirOf(path), s.split("#")[0].split("?")[0]);
+          return files.has(resolved) ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={assetUrl(collection.base, resolved)} alt={alt ?? ""} />
+          ) : (
+            <span className="prep-img-missing">[image unavailable: {alt || s}]</span>
+          );
+        },
+      }}
+    >
+      {stripHexoAttrs(text)}
+    </ReactMarkdown>
+  );
+}
+
+export function useVendoredDoc(collection: Collection, path: string) {
+  const files = new Set(collection.files);
+  const [state, setState] = useState<{ status: "loading" | "done" | "error"; text: string }>(() => ({
+    status: files.has(path) ? "loading" : "error",
+    text: "",
+  }));
+  useEffect(() => {
+    if (!files.has(path)) return;
+    const ctrl = new AbortController();
+    fetch(assetUrl(collection.base, path), { signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.text();
+      })
+      .then((text) => setState({ status: "done", text }))
+      .catch(() => setState((s) => (s.status === "done" ? s : { status: "error", text: "" })));
+    return () => ctrl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path]);
+  return { state, known: files.has(path) };
+}
+
+const MD_RE = /\.(md|markdown)$/i;
+
+export function VendoredDocView({ collection, path }: { collection: Collection; path: string }) {
+  const files = new Set(collection.files);
+  const { state } = useVendoredDoc(collection, path);
+  const markdown = MD_RE.test(path);
+  return (
+    <div className="workspace prep-page">
+      <div className="crumb">
+        <a href={`#${collection.route}`}>{collection.name}</a> / {baseOf(path)}
+      </div>
+      <div className="prep-doc-bar">
+        <span className="prep-pill">
+          {markdown ? <FileText size={12} aria-hidden="true" /> : <FileCode size={12} aria-hidden="true" />}
+          {extOf(path)}
+        </span>
+        <span className="prep-path">{path}</span>
+        <a className="prep-upstream" href={upstreamBlob(collection, path)} target="_blank" rel="noreferrer noopener">
+          Upstream on GitHub <ArrowUpRight size={12} aria-hidden="true" />
+        </a>
+      </div>
+      {state.status === "loading" && <p>Loading {baseOf(path)}…</p>}
+      {state.status === "error" && (
+        <div className="panel prep-error">
+          <h2>This file is not in the vendored snapshot</h2>
+          <p>
+            <code>{path}</code> does not exist at the pinned revision, or the snapshot changed.{" "}
+            <a href={upstreamBlob(collection, path)} target="_blank" rel="noreferrer noopener">
+              View upstream <ArrowUpRight size={12} aria-hidden="true" />
+            </a>
+          </p>
+          <a className="primary" href={`#${collection.route}`}>
+            Back to {collection.name}
+          </a>
+        </div>
+      )}
+      {state.status === "done" &&
+        (markdown ? (
+          <article className="prep-doc">
+            <Markdown collection={collection} files={files} path={path} text={state.text} />
+          </article>
+        ) : (
+          <pre className="prep-code">{state.text}</pre>
+        ))}
+      <p className="help">
+        Vendored from {collection.org} at pinned revision <code>{collection.sha.slice(0, 10)}</code> ·{" "}
+        {collection.license}. See THIRD-PARTY-NOTICES.md; content belongs to its authors.
+      </p>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 # Algoground
 
-An interactive computer science learning workspace. The current release is a **vertical slice**, not a complete language, DSA, interview, or competitive-programming curriculum. See [SCOPE.md](SCOPE.md) for available units and explicit limitations.
+An interactive computer science learning workspace. The current release is a **vertical slice**, not a complete language, DSA, interview, or competitive-programming curriculum. See [SCOPE.md](SCOPE.md) for available units and explicit limitations, [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is put together, and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for vendored content.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ node --experimental-strip-types --test tests/*.mjs
 npm run build
 ```
 
-The graph trace engine generates deterministic, serializable BFS and recursive DFS events; a pure reducer produces the playback states. Language essentials can be opened from Programming Foundations or `#languages`; it covers eighteen shared topics plus four language-specific lessons per language, not complete courses. The graph UI can be reached from Visual Lab or `#graph`; the longest common subsequence DP table is at `#dp`, the binary search tree lab is at `#tree`, recursive Fibonacci is at `#recursion`, Dijkstra’s algorithm is at `#shortest`, and N-Queens backtracking is at `#queens`. The graph editor uses validated text inputs; it is not a drag-and-drop canvas.
+The graph trace engine generates deterministic, serializable BFS and recursive DFS events; a pure reducer produces the playback states. Language essentials can be opened from Programming Foundations or `#languages`; it covers eighteen shared topics plus four language-specific lessons per language, not complete courses. Three third-party collections are vendored at pinned revisions and served read-only in-app (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)): the DevClub IIT Delhi SDE Intern Prep Series 2025 at `#prep` (40-day CS-fundamentals track, DSA problem-of-the-day notes with C++/Python solutions, quant puzzles, interview write-ups; no upstream license), the cheatsheets.zip developer cheat sheets from Fechin/reference at `#cheatsheets` (217 sheets, GPL-3.0), and realabbas's Big Companies Interview Questions bank at `#interview-questions` (365 companies, CC0-1.0). The Interview Preparation and Competitive Programming paths link into them. The graph UI can be reached from Visual Lab or `#graph`; the longest common subsequence DP table is at `#dp`, the 0/1 knapsack table at `#knapsack`, the binary search tree lab is at `#tree`, recursive Fibonacci is at `#recursion`, Dijkstra’s algorithm and Bellman–Ford (negative directed edges, negative-cycle detection) are at `#shortest`, the advanced sorting lab traces merge, quick, heap, shell and counting sort at `#sorting`, the Sieve of Eratosthenes is at `#sieve`, a hash table with linear probing and visible collisions is at `#hash`, an edit-distance (Levenshtein) DP lab is at `#edit-distance`, a greedy activity-selection lab with an interval timeline is at `#intervals`, and an algorithm index cataloging every executable trace with complexity notes is at `#algorithms`. N-Queens backtracking is at `#queens`. The graph editor uses validated text inputs; it is not a drag-and-drop canvas.
 
 ## Deployment
 

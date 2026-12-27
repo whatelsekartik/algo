@@ -1,4 +1,4 @@
-export type SortKind = "merge" | "quick" | "heap";
+export type SortKind = "merge" | "quick" | "heap" | "shell" | "counting";
 export type SortEvent =
   | { type: "focus"; indices: number[]; message: string; aux?: number[] }
   | { type: "compare"; indices: number[]; source: "main" | "aux"; message: string }
@@ -63,8 +63,40 @@ export function sortingEvents(kind: SortKind, input: number[]): SortEvent[] {
       swap(root, largest); root = largest;
     }
   }
+  function shellSort() {
+    for (let gap = Math.floor(a.length / 2); gap > 0; gap = Math.floor(gap / 2)) {
+      events.push({ type: "focus", indices: Array.from({length: a.length}, (_, i) => i), message: `Shell pass with gap ${gap}: sort each interleaved subsequence ${gap} apart.` });
+      for (let i = gap; i < a.length; i++) {
+        let j = i;
+        while (j >= gap) {
+          compare(j - gap, j, `Compare ${a[j - gap]} and ${a[j]} (gap ${gap}).`);
+          if (a[j - gap] <= a[j]) break;
+          swap(j - gap, j);
+          j -= gap;
+        }
+      }
+    }
+  }
+  function countingSort() {
+    if (a.some(v => v < 0)) throw new Error("Counting sort needs nonnegative integers.");
+    const max = a.reduce((m, v) => Math.max(m, v), 0);
+    const counts = new Array(max + 1).fill(0);
+    for (const v of a) counts[v]++;
+    events.push({ type: "focus", indices: [], aux: counts.slice(), message: `Count each value from 0 to ${max}.` });
+    let out = 0;
+    for (let v = 0; v <= max; v++) {
+      for (let k = 0; k < counts[v]; k++) {
+        a[out] = v;
+        events.push({ type: "write", index: out, value: v, message: `Write ${counts[v]} occurrence${counts[v] === 1 ? "" : "s"} of ${v}${counts[v] > 1 ? ` (${k + 1} of ${counts[v]})` : ""} at index ${out}.` });
+        out++;
+      }
+    }
+    events.push({ type: "focus", indices: [], aux: [], message: "Every count is placed; the array is ordered." });
+  }
   if (kind === "merge") mergeSort(0, a.length);
   else if (kind === "quick") quickSort(0, a.length-1);
+  else if (kind === "shell") shellSort();
+  else if (kind === "counting") countingSort();
   else {
     events.push({ type: "focus", indices: [], message: "Build a max heap from the input." });
     for (let i = Math.floor(a.length/2)-1; i >= 0; i--) siftDown(i, a.length);

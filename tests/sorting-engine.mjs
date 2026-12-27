@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sortingEvents, sortingStates } from '../src/app/sorting-engine.ts';
-for (const kind of ['merge','quick','heap']) test(`${kind} sorting events reconstruct correct results`, () => {
+for (const kind of ['merge','quick','heap','shell']) test(`${kind} sorting events reconstruct correct results`, () => {
  const inputs=[[],[1],[3,2,1],[1,2,3],[0,0,0],[-3,2,-1,2],[99,-99,0]];
  let seed=19; for(let k=0;k<30;k++) { const a=[]; for(let i=0;i<k%11;i++){seed=(seed*1664525+1013904223)>>>0;a.push(seed%15-7);} inputs.push(a); }
  for(const input of inputs) {
