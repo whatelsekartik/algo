@@ -18,7 +18,7 @@ export const ThreeDMarquee = ({
   return (
     <div
       className={cn(
-        "mx-auto block h-[clamp(420px,74vh,780px)] overflow-hidden rounded-2xl",
+        "mx-auto block h-[600px] overflow-hidden rounded-2xl max-sm:h-100",
         className,
       )}
     >
