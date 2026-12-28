@@ -64,7 +64,7 @@ export function SvgPathMorphing({
 }: SvgPathMorphingProps) {
   const [internalPlaying, setInternalPlaying] = useState(startPlaying);
   const isPlaying = playing ?? internalPlaying;
-  const target = isPlaying ? PLAY : PAUSE;
+  const target = isPlaying ? PAUSE : PLAY;
 
   const icon = (
     <svg

@@ -87,7 +87,7 @@ export default function BackgroundCubesGridPerspectiveDemo({
         <SvgPathMorphing
           size={18}
           strokeWidth={2.2}
-          playing={paused}
+          playing={!paused}
           onToggle={() => setPaused(!paused)}
           title={paused ? "Resume cube animation" : "Pause cube animation"}
           className="cubeToggle"
