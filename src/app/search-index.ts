@@ -93,6 +93,12 @@ export const destinations = [
       "chinese remainder theorem crt congruences congruential system modulo coprime garner merge bezout extended euclid cp-algorithms",
   },
   {
+    id: "trace-your-code",
+    name: "Trace your own code — Python & JavaScript visualizer",
+    keywords:
+      "trace my own code paste code visualizer settrace breakpoint step through python javascript debug own solution owntrace",
+  },
+  {
     id: "credits",
     name: "Credits / Open Source — Pyodide, Judge0, Algorithm Visualizer, OpenDSA",
     keywords:

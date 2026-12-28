@@ -112,6 +112,9 @@ const PatternRaceLab = dynamic(() => import("./pattern-race-lab"), {
 const CreditsPage = dynamic(() => import("./credits"), {
   loading: () => <MorphLoader label="credits & open source" />,
 });
+const OwnTraceLab = dynamic(() => import("./own-trace-lab"), {
+  loading: () => <MorphLoader label="trace your code" />,
+});
 const HashLab = dynamic(() => import("./hash-lab"), {
   loading: () => <MorphLoader label="hash table lab" />,
 });
@@ -423,6 +426,7 @@ export default function App() {
           page === "prep" ||
           page === "cheatsheets" ||
           page === "interview-questions" ||
+          page === "trace-your-code" ||
           page === "credits" ||
           libraryRoutes.includes(page)
         ? 1
@@ -1020,6 +1024,8 @@ export default function App() {
           <CheatsheetsDoc doc={vendoredPath(slug)} />
         ) : page === "interview-questions" ? (
           <InterviewQuestionsDoc doc={vendoredPath(slug)} />
+        ) : page === "trace-your-code" ? (
+          <OwnTraceLab />
         ) : page === "credits" ? (
           <CreditsPage />
         ) : libraryRoutes.includes(page) ? (
