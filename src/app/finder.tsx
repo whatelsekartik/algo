@@ -8,7 +8,7 @@ import { focusLessons } from "./language-focus-content";
 import { interviewCompanies } from "./interview-questions-data";
 import { cheatsheets } from "./cheatsheets-data";
 import { program } from "./programs";
-import { experiments } from "./studio/registry";
+import { allExperiments as experiments } from "./studio/registry";
 import { destinations } from "./search-index";
 import { prepTrackSections, prepInterviews } from "./prep-series-data";
 type Entry = {

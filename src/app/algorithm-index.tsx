@@ -57,6 +57,7 @@ export default function AlgorithmIndex() {
         <div>
           <small>ALGORITHM INDEX</small>
           <h1>Visual Lab</h1>
+          <a className="link" href="#practice/patterns">Explore the Pattern lab →</a>
           <p>
             Edit a program, step through its decisions, then change the input to
             test your prediction.

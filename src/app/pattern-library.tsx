@@ -32,8 +32,8 @@ export default function PatternLibrary({ initial }: { initial?: string }) {
             fits.
           </p>
         </div>
-        <a className="secondary" href="#practice">
-          Practice library →
+        <a className="secondary" href="#practice/patterns">
+          Pattern lab →
         </a>
       </div>
       <div className="pattern-layout">

@@ -72,3 +72,14 @@ into `public/big-companies-interview-questions/`.
 
 - [Background Cubes Grid perspective demo](https://ui.aceternity.com/registry/background-cubes-grid-perspective-demo.json) and its [grid renderer](https://ui.aceternity.com/registry/background-cubes-grid.json). The homepage uses the perspective shaders and pointer ripples, omits the unused isometric renderer, and replaces the example marketing text with the existing Algoground learning workspace. Rendering is bounded and paused when covered or scrolled away.
 - [Floating Navbar](https://ui.aceternity.com/components/floating-navbar). The supplied demo and UI component live in `src/components`. The UI component imports the scoped React JSX type for React 19. The homepage passes Algoground links separately.
+
+## Pattern lab and comparison tools
+
+The exercise inventory was informed by the topic and concept index in [dipjul/Grokking-the-Coding-Interview-Patterns-for-Coding-Questions](https://github.com/dipjul/Grokking-the-Coding-Interview-Patterns-for-Coding-Questions). The new catalog contains original exercise wording, inputs, results and implementations. Two board exercises reuse Algoground's own existing solvers. The exercises are variants with their own bounds and ordering rules. No external question descriptions, answer code or visualizer assets were imported for this catalog.
+
+- [Algorithm Visualizer](https://github.com/algorithm-visualizer/algorithm-visualizer) and [OpenDSA](https://github.com/soloshun/opendsa) are external comparison resources. Their code is not bundled into the renderer.
+- [Pyodide](https://github.com/pyodide/pyodide) provides the separately hosted Python console linked from the optional exercise template. The learner copies the template manually.
+- [Judge0](https://github.com/judge0/judge0) is the optional remote execution service already supported by the Core skills runner. It is deployed separately. See OPERATIONS.md.
+- Algoground continues to use [CodeMirror](https://codemirror.net/), [quickjs-emscripten](https://github.com/justjake/quickjs-emscripten) and [QuickJS](https://bellard.org/quickjs/) through its existing dependencies.
+
+The notices for pre-existing imported material above remain applicable. Check the individual collections before redistribution.

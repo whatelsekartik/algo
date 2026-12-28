@@ -12,7 +12,7 @@ The base is d504849. Inspection found a later revision than the original 15-unit
 | Visualization | Separate labs and fixed graph examples | 81 editable experiments and a graph editor, with operation controls, table dependencies, calls, memory and boards | Richer layout controls for dense inputs, draggable nodes, broader tree operations and random generators |
 | Sorting | Eight sorts across two engines | Ten sorts and a shared-input metrics comparison | Editable versions for all seven specialist reference sorts, fully comparable event granularity |
 | Content | 17 linked units, 18 shared topics, 16 focused language lessons | Preserved core, 39 focused lessons, interactive examples and 81 new experiment briefs | Full-length treatment and four-language code for all advanced topics, projects and comprehensive assessments |
-| Practice | Basic checks and editable solutions | 17 multi-case problems, 81 JavaScript challenges, hints, separate drafts, test feedback and recognition drills | More independent tests per challenge, custom equivalence rules, hidden grading and verified company tagging |
+| Practice | Basic checks and editable solutions | 17 multi-case problems, 81 experiment challenges, 187 pattern exercises, hints, separate drafts, test feedback and recognition drills | More independent tests per challenge, custom equivalence rules, hidden grading and verified company tagging |
 | Discovery | Existing search, patterns and concept routes | Ranked filterable finder, source examples, prerequisites, 26 pattern applications and a five-tier contest ladder | A complete contest syllabus, timed judge and automatic prerequisite mastery tracking |
 | Imported material | Pinned Markdown and code | Original animated guide variants, switchable traces, headings, reading sizes, copy controls and source links | Permissions review, per-article editorial exercises and automated link checking |
 | Persistence | Anonymous database activity and local fallback | GitHub identity, sessions, indexed account entries, history, guest separation, saved lab inputs and notes | Live provider validation, offline conflict handling, retention jobs and deeper learning analytics |
@@ -28,6 +28,7 @@ The base is d504849. Inspection found a later revision than the original 15-unit
 | #studio/avl, #studio/heap, #studio/dsu | Explore rotations, priority changes and path compression with state snapshots. |
 | #studio/memo, #studio/align, #studio/pack | Follow a cache hit, inspect recorded dependencies and reconstruct a solution. |
 | #sorting | Compare all ten reference runs using counts of key comparisons, main-array swaps, writes and events. Negative keys disable this implementation of counting sort. |
+| #practice/patterns, #studio/p-pair, #challenge/p-pair | Explore 30 groups in five shared views, edit the code or start from scratch. Predict a step, rewind or export a JSON replay. |
 | #practice, #solve/sum, #challenge/coins | Solve with feedback, test against multiple published cases, inspect a failure and retry. |
 | #languages, #language-focus | Switch implementations, predict outputs, edit runnable examples and answer checks. |
 | #patterns, #contest, #concept-map | Identify approaches, move from Bronze through advanced exploration and inspect prerequisite links. |
@@ -52,8 +53,15 @@ JavaScript runs locally. Python, C++ and Java use an optional operator-provided 
 
 Limits favor legibility. Graphs allow 1–10 vertices and 30 distinct edges, without loops. Dense diagrams may need scrolling or a different layout. Some tree experiments rebuild from the insertion sequence before applying a single query. Many programs use small integer and ASCII inputs. Input validation does not prove arbitrary modified code correct. See [Architecture](ARCHITECTURE.md) for trace caps and replay semantics.
 
-Practice results are for private self-study. Core evaluation uses 10 or 12 inputs. The 81 extra challenges use 190 published examples in total, with exact serialized output comparisons and specified reference ordering. Passing does not establish general correctness. Progress history is per account. The revision scheduler covers core lessons, with separate retry lists for experiments.
+Practice results are for private self-study. Core evaluation uses 10 or 12 inputs. The 81 studio challenges use 190 published examples and the 187 Pattern lab entries use 582 examples, with exact serialized output comparisons and specified reference ordering. Passing does not establish general correctness. Progress history is per account. The revision scheduler covers core lessons, with separate retry lists for experiments.
 
 Use the quick access bar to open the concept map, graph editor, internship series, cheat sheets or company archive. The menu opens a larger directory with featured experiments and references. Cheat sheets open on Git by default. Select a sheet, press `/` to search its topics and commands, then copy snippets or print the filtered view. Stars stay in this browser. The original deep links and pinned source links still work.
 
 The three existing snapshots include 217 cheat sheets, 40 prep days, 24 interview reports and 365 company entries, 364 with local files. They are historical materials. Reports do not establish current interview policy or question frequency. The reader's animated exercises are original teaching aids, independent of upstream code. See [Third-party notices](THIRD-PARTY-NOTICES.md) before redistribution.
+
+
+## Pattern lab boundaries
+
+The catalog covers the 28 topic groups in the linked interview index, plus prefix sums and queues. It uses locally written variants with bounded inputs, including substitutes for unnamed challenges. It is not an exact mirror. Repeated topics can share exercises across the wider course. Two of its 187 entries reuse the existing Sudoku and word search solvers. See the specification inside each exercise for tie-breaking, graph direction, and output order. The concurrency exercises illustrate scheduling, not parallel execution.
+
+The code in the editor is executable JavaScript, generated from TypeScript packs. Python practice templates have the same cases and a separate Pyodide console link. Pattern lab grading and synchronized traces are JavaScript only. No hosted Python runtime, external visualizer source, multiplayer, 3D city or AI generation service was added. The agent-authored modules are checked into source control.

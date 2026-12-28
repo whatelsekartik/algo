@@ -1,3 +1,4 @@
+import {checkPatterns} from "./pattern-browser.mjs";
 import assert from "node:assert/strict";
 import { checkAppearance } from "./appearance.mjs";
 import { chromium } from "playwright";
@@ -52,7 +53,7 @@ try {
     await page.keyboard.insertText(text);
     await delay(200);
   };
-  if (process.argv.includes("--appearance")) {
+  if(process.argv.includes("--patterns")) {await checkPatterns(page,url)} else if (process.argv.includes("--appearance")) {
     await checkAppearance(page, url);
   } else {
     await page.goto(url + "/#studio/dijkstra");

@@ -5,7 +5,6 @@ const Studio = dynamic(() => import("./studio/studio"), {
   loading: () => <p>Loading visual lab…</p>,
 });
 const Player = dynamic(() => import("./studio/player").then((m) => m.Player));
-import Drill from "./drill";
 const HomeNavigation = dynamic(() => import("@/components/home-navigation"), {
   ssr: false,
 });
@@ -174,10 +173,6 @@ export default function App() {
   const [route, path] = useState("home"),
     [menu, toggle] = useState(false),
     [search, open] = useState(false),
-    [problemSearch, findProblem] = useState(""),
-    [pathFilter, selectPath] = useState("All"),
-    [filter, filterBy] = useState("All"),
-    [level, difficulty] = useState("All"),
     [large, expand] = useState(false),
     [answer, respond] = useState(-1),
     [demo, pick] = useState("bubble"),
@@ -298,10 +293,6 @@ export default function App() {
       display();
       toggle(false);
       open(false);
-      filterBy("All");
-      findProblem("");
-      selectPath("All");
-      difficulty("All");
       expand(false);
       respond(-1);
       const [section, k] = next.split("/");
@@ -810,95 +801,7 @@ export default function App() {
             )}
           </div>
         ) : page === "practice" ? (
-          <div className="inside">
-            <h1>Practice</h1>
-            <p>
-              Write a function, run examples, then check edge cases. Evaluation
-              runs locally in JavaScript and through a configured sandbox for
-              Python, C++ and Java.
-            </p>
-            <details>
-              <summary>Warm up with a pattern drill</summary>
-              <Drill />
-            </details>
-            <div className="wrap labnav">
-              <a href="#patterns">Pattern recognition</a>
-              <a href="#contest">Contest ladder</a>
-              <a href="#interview-questions">
-                Filter historical questions by company
-              </a>
-            </div>
-            <label>
-              Find a problem
-              <input
-                value={problemSearch}
-                placeholder="Topic, algorithm, statement…"
-                onChange={(e) => findProblem(e.target.value)}
-              />
-            </label>
-            <div className="wrap tracks">
-              <select
-                aria-label="Learning path"
-                value={pathFilter}
-                onChange={(e) => selectPath(e.target.value)}
-              >
-                <option value="All">All paths</option>
-                {Object.keys(paths).map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
-              <select
-                aria-label="Practice language"
-                value={data.lang || "0"}
-                onChange={(e) => save("lang", e.target.value)}
-              >
-                {languages.map((l, i) => (
-                  <option key={l} value={i}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Topic"
-                value={filter}
-                onChange={(e) => filterBy(e.target.value)}
-              >
-                <option value="All">All topics</option>
-                {groups.map((g) => (
-                  <option key={g}>{g}</option>
-                ))}
-              </select>
-              <select
-                aria-label="Difficulty"
-                value={level}
-                onChange={(e) => difficulty(e.target.value)}
-              >
-                <option value="All">All levels</option>
-                {["Beginner", "Easy", "Intermediate"].map((g) => (
-                  <option key={g}>{g}</option>
-                ))}
-              </select>
-            </div>
-            {list(
-              course
-                .filter(
-                  (y) =>
-                    (pathFilter === "All" ||
-                      paths[pathFilter]?.includes(y.id)) &&
-                    [y.name, y.problem, y.intro, groups[y.group]]
-                      .join(" ")
-                      .toLowerCase()
-                      .includes(problemSearch.toLowerCase().trim()) &&
-                    (filter === "All" || groups[y.group] === filter) &&
-                    (level === "All" || level === y.level),
-                )
-                .map((y) => y.id),
-              "solve",
-            )}
-            <ChallengeList query={problemSearch} data={data} />
-            <h2>Preparation paths</h2>
-            {pathList()}
-          </div>
+          <ChallengeList key={route} section={slug} data={data} save={save} />
         ) : personal ? (
           <div className="inside">
             <h1>My Learning</h1>
