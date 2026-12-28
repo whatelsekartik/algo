@@ -2,6 +2,12 @@
 import { useState } from "react";
 import { examples } from "./pattern-examples";
 import { patterns, patternChallenges } from "./pattern-content";
+const arenaFor: Record<string, string> = {
+  "two-pointers": "trap",
+  intervals: "intervals",
+  bfs: "course",
+  dfs: "course",
+};
 export default function PatternLibrary({ initial }: { initial?: string }) {
   const [selected, setSelected] = useState(() =>
       patterns.some((p) => p.id === initial) ? initial! : patterns[0].id,
@@ -84,6 +90,11 @@ export default function PatternLibrary({ initial }: { initial?: string }) {
             {current.lab && (
               <a href={`#${current.lab}`} className="secondary">
                 Open related visual lab
+              </a>
+            )}
+            {arenaFor[current.id] && (
+              <a href={`#arena/${arenaFor[current.id]}`} className="secondary">
+                Pattern Arena: brute vs optimal, Predict &amp; Break-&amp;-Fix
               </a>
             )}
           </div>

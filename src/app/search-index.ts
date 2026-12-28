@@ -71,6 +71,12 @@ export const destinations = [
       "sieve eratosthenes prime numbers number theory marking multiples",
   },
   {
+    id: "arena",
+    name: "Pattern Arena — brute vs optimal, predict & break-and-fix",
+    keywords:
+      "pattern arena brute force vs optimal race predict next step break and fix debugging trapping rain water merge intervals course schedule leetcode interview two pointers topological sort kahn",
+  },
+  {
     id: "crt",
     name: "Chinese Remainder Theorem lab",
     keywords:
