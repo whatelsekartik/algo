@@ -257,7 +257,7 @@ nav > .container {
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: 44fr 51fr;
+  grid-template-columns: 54fr 41fr;
   gap: 5%;
   align-items: center;
   padding: clamp(60px, 5.7vw, 90px) 0 clamp(60px, 5.4vw, 88px);
@@ -1896,6 +1896,8 @@ a:hover svg.lucide-arrow-up-right {
 /* Homepage Aceternity showcase sections */
 .home-showcase {
   margin-top: 76px;
+  scroll-margin-top: 96px;
+  overflow-x: clip;
 }
 .home-showcase h2 {
   font-size: clamp(28px, 4vw, 44px);
