@@ -24,12 +24,16 @@ export const ThreeDMarquee = ({
       style={{ backgroundColor: "#000000" }}
     >
       <div className="flex size-full items-center justify-center">
-        <div className="size-[1720px] shrink-0 scale-50 sm:scale-75 lg:scale-100">
+        {/* Plane centered on the box: the rotated square's projection
+            (2432x1397 at full scale) overshoots the 1200x600 box on every
+            side, so the wall fills it edge to edge at every breakpoint. */}
+        <div className="relative size-[1720px] shrink-0 scale-50 sm:scale-75 lg:scale-100">
           <div
             style={{
-              transform: "rotateX(55deg) rotateY(0deg) rotateZ(-45deg)",
+              transform:
+                "translate(-50%, -50%) rotateX(55deg) rotateY(0deg) rotateZ(-45deg)",
             }}
-            className="relative top-96 right-[50%] grid size-full origin-top-left grid-cols-4 gap-8 transform-3d"
+            className="absolute top-1/2 left-1/2 grid size-full grid-cols-4 gap-8 transform-3d"
           >
             {chunks.map((subarray, colIndex) => (
               <motion.div

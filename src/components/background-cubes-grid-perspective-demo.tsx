@@ -60,7 +60,7 @@ export default function BackgroundCubesGridPerspectiveDemo({
             paused={covered || paused}
             onUnavailable={unavailable}
             variant="perspective"
-            gridSize={36}
+            gridSize={96}
             waveColor="#ff6127"
             baseColor={light ? "#d3d0c8" : "#343433"}
             backgroundColor={light ? "#efeee9" : "#161615"}
