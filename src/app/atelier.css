@@ -79,10 +79,6 @@ body {
   background: none;
   -webkit-text-fill-color: currentColor;
 }
-.app .hero h1 em:after {
-  content: ".";
-  color: var(--brand);
-}
 /* Rotating hero word: fixed box sized by the invisible longest-word
    sizer, every word stacked in the same grid cell — the headline's
    dimensions never change as words swap. */
@@ -97,9 +93,15 @@ body {
 .app .flipWord > * {
   grid-area: 1 / 1;
   min-width: 0;
+  white-space: nowrap;
 }
 .app .flipWordSizer {
   visibility: hidden;
+}
+@media (max-width: 560px) {
+  .app .flipWord {
+    font-size: 0.8em;
+  }
 }
 .app .hero:before {
   display: none;
