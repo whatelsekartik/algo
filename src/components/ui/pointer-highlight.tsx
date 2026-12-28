@@ -3,11 +3,11 @@ import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
 import { useRef, useEffect, useState } from "react";
 
-// Hover highlight (intended Aceternity behavior): the border box and the
-// little cursor only appear while the pointer is over the text (or it
-// has keyboard focus), then fade away on leave. Nothing stays pinned on
-// screen. The box always renders at the full measured text size — it
-// fades/scales in, it never grows from a partial width.
+// Simulates a cursor selecting the text: a border box settles around the
+// full phrase with the little pointer resting at its bottom-right
+// corner, and stays (that's the intended "being selected" look). The
+// box renders at the full measured text size from the first frame — it
+// fades/scales in, never grows from a partial width.
 export function PointerHighlight({
   children,
   rectangleClassName,
@@ -21,7 +21,6 @@ export function PointerHighlight({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
     if (containerRef.current) {
@@ -51,39 +50,40 @@ export function PointerHighlight({
     <div
       className={cn("relative w-fit", containerClassName)}
       ref={containerRef}
-      tabIndex={0}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
     >
       {children}
       {dimensions.width > 0 && dimensions.height > 0 && (
         <motion.div
           className="pointer-events-none absolute inset-0 z-0"
           initial={{ opacity: 0, scale: 0.95, originX: 0, originY: 0 }}
-          animate={
-            hovered
-              ? { opacity: 1, scale: 1 }
-              : { opacity: 0, scale: 0.95 }
-          }
-          transition={{ duration: 0.3, ease: "easeOut" }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
         >
           <motion.div
             className={cn(
               "absolute inset-0 border border-neutral-800 dark:border-neutral-200",
               rectangleClassName,
             )}
-            style={{
+            initial={{
               width: dimensions.width,
               height: dimensions.height,
+              opacity: 0,
+            }}
+            animate={{
+              width: dimensions.width,
+              height: dimensions.height,
+              opacity: 1,
+            }}
+            transition={{
+              duration: 0.5,
+              ease: "easeOut",
             }}
           />
           <motion.div
             className="pointer-events-none absolute"
             initial={{ opacity: 0 }}
-            animate={{
-              opacity: hovered ? 1 : 0,
+            whileInView={{
+              opacity: 1,
               x: dimensions.width + 4,
               y: dimensions.height + 4,
             }}
@@ -91,9 +91,9 @@ export function PointerHighlight({
               rotate: -90,
             }}
             transition={{
-              opacity: { duration: 0.15, ease: "easeInOut" },
-              duration: 0.3,
-              ease: "easeOut",
+              opacity: { duration: 0.1, ease: "easeInOut" },
+              duration: 1,
+              ease: "easeInOut",
             }}
           >
             <Pointer
