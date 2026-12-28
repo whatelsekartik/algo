@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./studio.css";
+import "./reference.css";
+import "./atelier.css";
 
 export const metadata: Metadata = {
   title: "Algoground — Interactive Computer Science",

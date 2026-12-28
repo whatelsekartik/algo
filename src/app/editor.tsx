@@ -1,10 +1,19 @@
 "use client";
-import CodeMirror from "@uiw/react-codemirror";
+import { SandboxStatus } from "./workbench";
+import Source from "./studio/source";
+import type { Run } from "./studio/sandbox";
+import {
+  evaluate,
+  harness,
+  remote,
+  parseResults,
+  testCases,
+} from "./evaluation";
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   WandSparkles,
   Copy,
@@ -14,9 +23,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { languages, get, tips } from "./course";
-import { trace } from "./engine";
+
 import { program } from "./programs";
-import { Input, Chart } from "./lab";
+import type { Input } from "./lab";
 const extensions = [javascript(), python(), cpp(), java()];
 export type Store = {
   data: Record<string, string>;
@@ -26,9 +35,24 @@ export default function Editor({
   id,
   input,
   practice,
+  onRun,
+  line,
   data,
   save,
-}: { id: string; input: Input; practice: boolean } & Store) {
+}: {
+  id: string;
+  input: Input;
+  practice: boolean;
+  onRun: (r?: Run) => void;
+  line: number;
+} & Store) {
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const [a, t] = input,
     lang = Number(data.lang || 0),
     key = `${practice ? "attempt" : "code"}-${id}-${lang}`,
@@ -36,13 +60,12 @@ export default function Editor({
     code = data[key] ?? source;
   const [feedback, msg] = useState(""),
     [busy, wait] = useState(false),
-    [events, show] = useState<[number[], number[]][]>([]),
-    [pos, seek] = useState(0),
     [stdin, setStdin] = useState("");
   const update = (v: string) => {
+    if (!mounted.current) return;
     save(key, v);
     msg("");
-    show([]);
+    onRun();
   };
   async function format() {
     wait(true);
@@ -64,85 +87,76 @@ export default function Editor({
     : `function emit() {} // Optional Algoground trace hook\n${code}\nconsole.log(solve([${a}], ${t}));`;
   async function run(test = false) {
     if (busy) return;
-    if (lang !== 0) {
-      if (test) return;
-      wait(true);
-      msg("Sending program to the configured isolated sandbox…");
-      show([]);
-      try {
-        const response = await fetch("/api/execute", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ language: ["", "python", "cpp", "java"][lang], source: code, stdin }),
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Execution unavailable.");
-        msg([`Status: ${result.status}`, result.stdout ? `Output:\n${result.stdout}` : "Output: (empty)", result.stderr ? `Standard error:\n${result.stderr}` : "", result.compileOutput ? `Compiler output:\n${result.compileOutput}` : "", result.message ? `Sandbox message:\n${result.message}` : ""].filter(Boolean).join("\n\n"));
-      } catch (e) {
-        msg("Execution error: " + String((e as Error)?.message || e).slice(0, 500));
-      } finally { wait(false); }
-      return;
-    }
     wait(true);
+    onRun();
     msg("Starting sandbox…");
-    show([]);
-    seek(0);
     try {
+      if (lang && !test) {
+        const r = await remote(lang, code, stdin);
+        msg("Output · " + (r.stdout || "(empty)") + "\n" + r.stderr);
+        return;
+      }
+      const cases = test ? testCases(id, input) : [input];
+      const results = lang
+        ? parseResults(
+            (await remote(lang, harness(code, lang, cases))).stdout,
+            lang,
+            cases.length,
+          )
+        : [];
       const { execute } = await import("./runner");
-      const cases: Input[] = test
-        ? [
-            input,
-            [[], 0],
-            [[1], 1],
-            [[-5, -3, -2, -1], -3],
-            [[1, 2, 2, 3, 7], 2],
-            [[2, 3, 7, 12], 9],
-            [[1, 4, 6, 8, 9], 14],
-            [[0, 0, 0], 0],
-          ]
-        : [input];
-      let out = "",
-        passed = 0;
-      for (const [b, v] of cases) {
-        const r = await execute(code, b, v);
-        const expected = trace(id, b, v).at(-1)!.result;
-        const ok =
-          id === "binary" && b.includes(v)
-            ? typeof r.result === "number" &&
-              Number.isInteger(r.result) &&
-              b[r.result] === v
-            : JSON.stringify(expected) === JSON.stringify(r.result);
+      let passed = 0,
+        out = "";
+      for (const [i, c] of cases.entries()) {
+        const r = lang
+          ? { result: results[i], log: "", events: [], truncated: false }
+          : await execute(code, ...c);
+        if (!mounted.current) return;
+        const { ok, expected } = evaluate(id, c, r.result);
         if (ok) passed++;
         if (!test) {
-          out = `${String(r.log)}Returned: ${JSON.stringify(r.result)}\nReference: ${JSON.stringify(expected)}${ok ? "  ✓" : ""}`;
-          if (Array.isArray(r.events))
-            show(
-              r.events
-                .filter(
-                  (e) =>
-                    Array.isArray(e) &&
-                    e.length === 2 &&
-                    e.every(
-                      (q) =>
-                        Array.isArray(q) &&
-                        q.length <= 16 &&
-                        q.every(Number.isFinite),
-                    ),
-                )
-                .slice(0, 250),
-            );
-        } else
-          out += `${ok ? "✓" : "×"}  [${b}], ${v} → ${JSON.stringify(r.result)}${ok ? "" : ` (expected ${JSON.stringify(expected)})`}\n`;
+          onRun(r);
+          out =
+            r.log +
+            "Returned: " +
+            JSON.stringify(r.result) +
+            "\nReference: " +
+            JSON.stringify(expected) +
+            (ok ? " ✓" : "");
+          if (!r.events.length)
+            out += "\nOutput only. Add emit(array, index) to trace your code.";
+        } else {
+          out +=
+            (ok ? "✓" : "×") +
+            " Case " +
+            (i + 1) +
+            " · [" +
+            c[0] +
+            "], " +
+            c[1] +
+            " → " +
+            JSON.stringify(r.result) +
+            (ok ? "" : " (expected " + JSON.stringify(expected) + ")") +
+            "\n";
+        }
       }
-      if (test && passed === cases.length) save("solved-" + id, "yes");
-      msg(
-        (test ? `${passed} / ${cases.length} tests passed\n` : "") +
-          out.slice(0, 5000),
-      );
+      if (test) {
+        if (passed === cases.length) save("solved-" + id, "yes");
+        else {
+          save("review-" + id, "yes");
+          save("revision-" + id, JSON.stringify({ stage: 0, due: Date.now() }));
+        }
+        out =
+          passed +
+          " / " +
+          cases.length +
+          " passed\n" +
+          (passed === cases.length ? "" : get(id).mistake + "\n") +
+          out;
+      }
+      msg(out.slice(0, 6000));
     } catch (e) {
-      msg(
-        "Execution error: " + String((e as Error)?.message || e).slice(0, 500),
-      );
+      msg("Execution error · " + String(e).slice(0, 1000));
     } finally {
       wait(false);
     }
@@ -165,7 +179,7 @@ export default function Editor({
           onChange={(e) => {
             save("lang", e.target.value);
             msg("");
-            show([]);
+            onRun();
           }}
         >
           {languages.map((s, i) => (
@@ -211,21 +225,22 @@ export default function Editor({
           <Download size={17} />
         </a>
       </header>
-      <CodeMirror
+      <Source
         value={code}
-        theme="dark"
-        height="335px"
-        extensions={[extensions[lang]]}
+        line={line}
+        light={data.theme === "light"}
+        height={360}
+        language={extensions[lang]}
         onChange={update}
-        editable={!busy}
+        disabled={busy}
       />
       <div className="inset">
         {lang === 0 ? (
           <>
             <p>
               Local JS sandbox · solve([{a.join(", ")}], {t})<br />
-              Use console.log or emit(array, index) for your own trace. The main
-              visualizer runs the reference.
+              Use console.log for output or emit(array, index) for playback.
+              Only recorded operations appear.
             </p>
             <div className="wrap">
               <button
@@ -250,41 +265,50 @@ export default function Editor({
           </>
         ) : (
           <>
-            <p>{languages[lang]} runs only when an isolated remote sandbox is configured. Your source and standard input are sent to that service. The source includes its own example input; restore it to load the current example. The main visualization remains a reference trace.</p>
-            <label className="remote-stdin">Standard input (optional)<textarea value={stdin} onChange={(e) => setStdin(e.target.value)} maxLength={8192} rows={3} placeholder="Input for your program" /></label>
-            <button className="primary" title="Ctrl + Enter" disabled={busy} onClick={() => run()}><Play size={15} /> Run code</button>
-            {practice && <p className="help">Automated multi-case evaluation is currently available only for JavaScript. A successful run does not mark this problem solved.</p>}
+            <SandboxStatus />
+            <p>
+              {languages[lang]} runs only when an isolated remote sandbox is
+              configured. Your source and standard input are sent to that
+              service. The source includes its own example input; restore it to
+              load the current example. The main visualization remains a
+              reference trace.
+            </p>
+            <label className="remote-stdin">
+              Standard input (optional)
+              <textarea
+                value={stdin}
+                onChange={(e) => setStdin(e.target.value)}
+                maxLength={8192}
+                rows={3}
+                placeholder="Input for your program"
+              />
+            </label>
+            <button
+              className="primary"
+              title="Ctrl + Enter"
+              disabled={busy}
+              onClick={() => run()}
+            >
+              <Play size={15} /> Run code
+            </button>
+            {practice && (
+              <>
+                <button
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => run(true)}
+                >
+                  Evaluate
+                </button>
+                <p>
+                  Keep the example entry point. Evaluation replaces it with the
+                  published test harness.
+                </p>
+              </>
+            )}
           </>
         )}
-        {feedback && <pre>{feedback}</pre>}
-        {events.length > 0 && (
-          <>
-            <small>
-              YOUR TRACE · {pos + 1} / {events.length}
-            </small>
-            <Chart
-              mini
-              f={{
-                a: events[pos][0],
-                active: events[pos][1],
-                fixed: [],
-                message: "",
-                line: 0,
-                checks: 0,
-                swaps: 0,
-                vars: "",
-              }}
-            />
-            <input
-              type="range"
-              aria-label="Your trace"
-              min={0}
-              max={events.length - 1}
-              value={pos}
-              onChange={(e) => seek(+e.target.value)}
-            />
-          </>
-        )}
+        {feedback && <pre role="status">{feedback}</pre>}
         {practice && (
           <details>
             <summary>Reveal reference solution</summary>

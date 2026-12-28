@@ -122,8 +122,8 @@ export function Art({ i }: { i: number }) {
 export function Logo() {
   return (
     <svg width="32" height="32" viewBox="0 0 34 34" fill="none">
-      <path d="M1 29 14 5q3-5 6 0l13 24h-8L17 13 9 29Z" fill="#488cff" />
-      <path d="m12 29 5-10 5 10Z" fill="#8ebaff" />
+      <path d="M1 29 14 5q3-5 6 0l13 24h-8L17 13 9 29Z" fill="#ff602c" />
+      <path d="m12 29 5-10 5 10Z" fill="currentColor" />
     </svg>
   );
 }

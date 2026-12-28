@@ -1,4 +1,5 @@
 "use client";
+import { ReadingBanner } from "./reading";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import {
@@ -16,13 +17,15 @@ const interviewQuestionsCollection: Collection = {
   sha: interviewQuestionsSha,
   pinned: "2026-12-27",
   org: "realabbas (big-companies-interview-questions)",
-  license: "CC0-1.0 — see LICENSE in the vendored tree and THIRD-PARTY-NOTICES.md",
+  license:
+    "CC0-1.0 — see LICENSE in the vendored tree and THIRD-PARTY-NOTICES.md",
   branch: "master",
   upstream: "https://github.com/realabbas/big-companies-interview-questions",
   files: interviewQuestionFiles,
 };
 
-const iqDoc = (path: string) => `#interview-questions/${encodeURIComponent(path)}`;
+const iqDoc = (path: string) =>
+  `#interview-questions/${encodeURIComponent(path)}`;
 
 function Index() {
   const [q, setQ] = useState("");
@@ -30,24 +33,43 @@ function Index() {
   const shown = useMemo(
     () =>
       needle
-        ? interviewCompanies.filter((c) => c.name.toLowerCase().includes(needle) || c.slug.includes(needle))
+        ? interviewCompanies.filter(
+            (c) =>
+              c.name.toLowerCase().includes(needle) || c.slug.includes(needle),
+          )
         : interviewCompanies,
     [needle],
   );
   return (
     <div className="workspace prep-page">
-      <div className="crumb"><a href="#path/2">Interview Preparation</a> / Interview questions</div>
+      <div className="crumb">
+        <a href="#path/2">Interview Preparation</a> / Interview questions
+      </div>
+      <ReadingBanner
+        kind="interview-questions"
+        title="Interview questions by company"
+      />
       <div className="graph-intro">
         <div>
-          <small>VENDORED · PINNED {interviewQuestionsSha.slice(0, 10)} · CC0-1.0</small>
-          <h1>Interview questions by company</h1>
+          <small>
+            SNAPSHOT · 27 DEC 2026 · {interviewQuestionsSha.slice(0, 10)} ·
+            CC0-1.0
+          </small>
+
           <p>
-            {interviewCompanies.length} companies with {interviewQuestionTotal.toLocaleString()} curated
-            GeeksforGeeks, LeetCode and interview-experience links, collected by realabbas —
-            mirrored into this workspace at a pinned revision under CC0-1.0 (public domain).
+            {interviewCompanies.length} companies with{" "}
+            {interviewQuestionTotal.toLocaleString()} curated GeeksforGeeks,
+            LeetCode and interview-experience links, collected by realabbas —
+            shared under CC0-1.0. These historical reports do not predict future
+            interviews.
           </p>
         </div>
-        <a className="secondary" href="https://github.com/realabbas/big-companies-interview-questions" target="_blank" rel="noreferrer noopener">
+        <a
+          className="secondary"
+          href="https://github.com/realabbas/big-companies-interview-questions"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
           Upstream repository <ArrowUpRight size={15} />
         </a>
       </div>
@@ -59,7 +81,9 @@ function Index() {
           placeholder="Filter companies — try “amazon”, “goldman”, “tcs”…"
           aria-label="Filter companies"
         />
-        <small>{shown.length} of {interviewCompanies.length}</small>
+        <small>
+          {shown.length} of {interviewCompanies.length}
+        </small>
       </label>
       <div className="prep-specials">
         {shown.map((c) => (
@@ -68,7 +92,11 @@ function Index() {
               {c.path ? (
                 <a href={iqDoc(c.path)}>{c.name}</a>
               ) : (
-                <a href={c.externalUrl} target="_blank" rel="noreferrer noopener">
+                <a
+                  href={c.externalUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
                   {c.name} <ArrowUpRight size={12} aria-hidden="true" />
                 </a>
               )}
@@ -79,11 +107,15 @@ function Index() {
         {shown.length === 0 && <p>No companies match “{q.trim()}”.</p>}
       </div>
       <p className="help">
-        Content from <a href="https://github.com/realabbas/big-companies-interview-questions">realabbas/big-companies-interview-questions</a>,
-        CC0-1.0, pinned at <code>{interviewQuestionsSha.slice(0, 10)}</code>. Link counts are the
-        list items present in each vendored file; the upstream README&rsquo;s larger numbers count
-        GeeksforGeeks tag pages, not file contents. Links open external sites.
-        See THIRD-PARTY-NOTICES.md.
+        Content from{" "}
+        <a href="https://github.com/realabbas/big-companies-interview-questions">
+          realabbas/big-companies-interview-questions
+        </a>
+        , CC0-1.0, pinned at <code>{interviewQuestionsSha.slice(0, 10)}</code>.
+        Link counts are the list items present in each vendored file; the
+        upstream README&rsquo;s larger numbers count GeeksforGeeks tag pages,
+        not file contents. Links open external sites. See
+        THIRD-PARTY-NOTICES.md.
       </p>
     </div>
   );
@@ -91,5 +123,11 @@ function Index() {
 
 export default function InterviewQuestionsDoc({ doc }: { doc: string | null }) {
   if (!doc) return <Index />;
-  return <VendoredDocView key={doc} collection={interviewQuestionsCollection} path={doc} />;
+  return (
+    <VendoredDocView
+      key={doc}
+      collection={interviewQuestionsCollection}
+      path={doc}
+    />
+  );
 }

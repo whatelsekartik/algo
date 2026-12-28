@@ -1,4 +1,5 @@
 "use client";
+import { ReadingBanner } from "./reading";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import {
   prepSeriesMeta,
@@ -13,9 +14,11 @@ import {
 function Source() {
   return (
     <p className="help">
-      Vendored snapshot of <a href={prepSeriesMeta.repo}>{prepSeriesMeta.name}</a> by{" "}
-      {prepSeriesMeta.org}, pinned at <code>{prepSeriesMeta.sha.slice(0, 10)}</code>{" "}
-      (see THIRD-PARTY-NOTICES.md). {prepSeriesMeta.note}{" "}
+      Vendored snapshot of{" "}
+      <a href={prepSeriesMeta.repo}>{prepSeriesMeta.name}</a> by{" "}
+      {prepSeriesMeta.org}, pinned at{" "}
+      <code>{prepSeriesMeta.sha.slice(0, 10)}</code> (see
+      THIRD-PARTY-NOTICES.md). {prepSeriesMeta.note}{" "}
       <a href="#prep">Browse the full series in-app →</a>
     </p>
   );
@@ -25,14 +28,16 @@ function Source() {
 export function PrepSeriesInterviews() {
   return (
     <div className="prep">
+      <ReadingBanner kind="interview-questions" title="Interview experiences" />
       <h2>
-        Interview experiences <small>SDE Intern Prep Series · DevClub, IIT Delhi</small>
+        Interview experiences{" "}
+        <small>SDE Intern Prep Series · DevClub, IIT Delhi</small>
       </h2>
       <p>
         DevClub, IIT Delhi collected first-hand internship interview write-ups
-        across quantitative trading, big tech, consulting and core sector
-        roles. Quant firms are heavily represented. The links below open the
-        vendored copies in this workspace, attributed to their authors.
+        across quantitative trading, big tech, consulting and core sector roles.
+        Quant firms are heavily represented. The links below open the vendored
+        copies in this workspace, attributed to their authors.
       </p>
       <ul className="prep-grid">
         {prepInterviews.map((entry) => (
@@ -62,14 +67,15 @@ export function PrepSeriesInterviews() {
 export function PrepSeriesTrack() {
   return (
     <div className="prep">
+      <ReadingBanner kind="prep" title="40 days of practice" />
       <h2>
         SDE Intern Prep Series 2025 <small>40 days · DevClub, IIT Delhi</small>
       </h2>
       <p>
         A public summer series pairing a short daily CS-fundamentals reading
-        with a DSA problem of the day and a quant puzzle. This workspace
-        carries the full series as a pinned vendored snapshot — every reading,
-        puzzle and solution opens in-app.
+        with a DSA problem of the day and a quant puzzle. This workspace carries
+        the full series as a pinned vendored snapshot — every reading, puzzle
+        and solution opens in-app.
       </p>
 
       <h3>DSA problem-of-the-day track</h3>
@@ -84,7 +90,10 @@ export function PrepSeriesTrack() {
             {s.solutions.length > 0 ? (
               <details className="prep-solutions-details">
                 <summary>
-                  Solutions{s.solvedProblems ? ` (${s.solvedProblems} problems, C++ & Python)` : ""}
+                  Solutions
+                  {s.solvedProblems
+                    ? ` (${s.solvedProblems} problems, C++ & Python)`
+                    : ""}
                 </summary>
                 <ul>
                   {s.solutions.map((f) => (
@@ -104,7 +113,8 @@ export function PrepSeriesTrack() {
       <h3>CS fundamentals: the 40-day track</h3>
       <details className="prep-details">
         <summary>
-          Browse the 40-day index (9 sections) <ChevronRight size={14} aria-hidden="true" />
+          Browse the 40-day index (9 sections){" "}
+          <ChevronRight size={14} aria-hidden="true" />
         </summary>
         <p className="help">
           Topic labels match the upstream day index; each link opens the
@@ -131,13 +141,19 @@ export function PrepSeriesTrack() {
 
       <h3>Quant puzzles</h3>
       <p>
-        {prepQuant.blurb} <a className="link" href="#prep">Browse the vendored days →</a>
+        {prepQuant.blurb}{" "}
+        <a className="link" href="#prep">
+          Browse the vendored days →
+        </a>
       </p>
 
       <h3>Cheat sheets</h3>
       <p>
-        217 one-page developer references vendored from cheatsheets.zip (GPL-3.0) — shell,
-        Git, Docker, languages, shortcuts — <a className="link" href="#cheatsheets">browse them in-app →</a>
+        217 one-page developer references vendored from cheatsheets.zip
+        (GPL-3.0) — shell, Git, Docker, languages, shortcuts —{" "}
+        <a className="link" href="#cheatsheets">
+          browse them in-app →
+        </a>
       </p>
 
       <h3>Curated sources</h3>

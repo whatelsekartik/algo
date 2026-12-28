@@ -67,3 +67,8 @@ into `public/big-companies-interview-questions/`.
   README's (larger, GeeksforGeeks tag-based) counts.
 - **License:** CC0-1.0 (public domain dedication). Attribution is kept
   voluntarily: content © realabbas and the underlying authors of linked pages.
+
+## Aceternity UI
+
+- [Background Cubes Grid perspective demo](https://ui.aceternity.com/registry/background-cubes-grid-perspective-demo.json) and its [grid renderer](https://ui.aceternity.com/registry/background-cubes-grid.json). The homepage uses the perspective shaders and pointer ripples, omits the unused isometric renderer, and replaces the example marketing text with the existing Algoground learning workspace. Rendering is bounded and paused when covered or scrolled away.
+- [Floating Navbar](https://ui.aceternity.com/components/floating-navbar). The supplied demo and UI component live in `src/components`. The UI component imports the scoped React JSX type for React 19. The homepage passes Algoground links separately.

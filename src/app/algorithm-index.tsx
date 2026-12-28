@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { experiments } from "./studio/registry";
 import { algorithms, type AlgorithmFamily } from "./algorithms";
 
 const familyNames: Record<AlgorithmFamily, string> = {
@@ -20,13 +21,17 @@ const familyNames: Record<AlgorithmFamily, string> = {
 
 export default function AlgorithmIndex() {
   const [query, setQuery] = useState("");
-  const [family, setFamily] = useState<AlgorithmFamily | "all">("all");
+  const [family, setFamily] = useState("All");
   const q = query.trim().toLowerCase();
-  const filtered = algorithms.filter(a =>
-    (family === "all" || a.family === family) &&
-    (!q || `${a.name} ${a.summary} ${familyNames[a.family]} ${a.time} ${a.space}`.toLowerCase().includes(q)),
+  const filtered = algorithms.filter(
+    (a) =>
+      (family === "All" || familyNames[a.family] === family) &&
+      (!q ||
+        `${a.name} ${a.summary} ${familyNames[a.family]} ${a.time} ${a.space}`
+          .toLowerCase()
+          .includes(q)),
   );
-  const groups = useMemo(() => {
+  const groups = (() => {
     const map = new Map<AlgorithmFamily, typeof filtered>();
     for (const a of filtered) {
       const list = map.get(a.family) ?? [];
@@ -34,32 +39,216 @@ export default function AlgorithmIndex() {
       map.set(a.family, list);
     }
     return [...map.entries()];
-  }, [filtered]);
+  })();
+  const interactive = experiments.filter(
+    (x) =>
+      (family === "All" || x.category === family) &&
+      [x.name, x.category, x.description, x.complexity.time]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+  );
   return (
     <div className="workspace algorithms-page">
-      <div className="crumb"><a href="#lab/bubble">Visual Lab</a> / Algorithm index</div>
-      <div className="graph-intro"><div><small>ALGORITHM INDEX</small><h1>Every executable algorithm, with receipts</h1><p>Each entry ships a deterministic reference trace in this app — its route opens the lab that actually runs it. Time and space describe the implementation that ships here, not a theoretical ideal.</p></div></div>
-      <div className="vendor-filter"><input aria-label="Filter algorithms" placeholder="Filter by name, family, or complexity…" value={query} onChange={e => setQuery(e.target.value)} /><small>{filtered.length} of {algorithms.length}</small></div>
-      <div className="wrap" role="group" aria-label="Algorithm family">
-        <button className={family === "all" ? "primary" : "secondary"} aria-pressed={family === "all"} onClick={() => setFamily("all")}>All</button>
-        {(Object.keys(familyNames) as AlgorithmFamily[]).map(f => algorithms.some(a => a.family === f) && <button key={f} className={family === f ? "primary" : "secondary"} aria-pressed={family === f} onClick={() => setFamily(f)}>{familyNames[f]}</button>)}
+      <div className="crumb">
+        <a href="#lab/bubble">Visual Lab</a> / Algorithm index
       </div>
+      <div className="graph-intro">
+        <div>
+          <small>ALGORITHM INDEX</small>
+          <h1>Visual Lab</h1>
+          <p>
+            Edit a program, step through its decisions, then change the input to
+            test your prediction.
+          </p>
+        </div>
+      </div>
+      <div className="vendor-filter">
+        <input
+          aria-label="Filter algorithms"
+          placeholder="Filter by name, family, or complexity…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <small>{filtered.length + interactive.length} matches</small>
+      </div>
+      <div
+        className="wrap catalogFilter"
+        role="group"
+        aria-label="Algorithm family"
+      >
+        {[
+          "All",
+          ...new Set([
+            ...experiments.map((x) => x.category),
+            ...Object.values(familyNames),
+          ]),
+        ].map((f) => (
+          <button
+            key={f}
+            className={family === f ? "primary" : "secondary"}
+            aria-pressed={family === f}
+            onClick={() => setFamily(f)}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+      {family === "All" && !q && (
+        <div className="featured">
+          {["dijkstra", "coins", "avl"].map((id, i) => (
+            <a key={id} href={"#studio/" + id}>
+              <svg viewBox="0 0 240 98" aria-hidden="true">
+                {i === 1 ? (
+                  Array.from({ length: 18 }, (_, j) => (
+                    <rect
+                      key={j}
+                      x={18 + 34 * (j % 6)}
+                      y={9 + 29 * Math.floor(j / 6)}
+                      width={28}
+                      height={23}
+                      rx={4}
+                      fill={
+                        [0, 2, 7, 10, 15].includes(j)
+                          ? "var(--accent)"
+                          : j === 16
+                            ? "var(--blue)"
+                            : "var(--line2)"
+                      }
+                    />
+                  ))
+                ) : (
+                  <>
+                    <path
+                      d={
+                        i
+                          ? "M60 50L120 16L180 50M30 83L60 50L90 83M150 83L180 50L210 83"
+                          : "M20 50L92 16L148 77L20 50M92 16L211 50L148 77"
+                      }
+                      stroke="var(--line2)"
+                      strokeWidth={3}
+                      fill="none"
+                    />
+                    {(i
+                      ? [
+                          [120, 16],
+                          [60, 50],
+                          [180, 50],
+                          [30, 83],
+                          [90, 83],
+                          [150, 83],
+                          [210, 83],
+                        ]
+                      : [
+                          [20, 50],
+                          [92, 16],
+                          [148, 77],
+                          [211, 50],
+                        ]
+                    ).map(([cx, cy], j) => (
+                      <circle
+                        key={j}
+                        cx={cx}
+                        cy={cy}
+                        r="10"
+                        fill={j % 3 ? "var(--blue)" : "var(--accent)"}
+                      />
+                    ))}
+                  </>
+                )}
+              </svg>
+              <small>
+                0{i + 1}　/　{["GRAPHS", "DYNAMIC PROGRAMMING", "TREES"][i]}
+              </small>
+              <strong>
+                {
+                  [
+                    "Edit a weighted graph",
+                    "Trace a dependency",
+                    "Rotate an AVL tree",
+                  ][i]
+                }{" "}
+                ↗
+              </strong>
+            </a>
+          ))}
+        </div>
+      )}
+      {interactive.length > 0 && (
+        <section className="experimentList">
+          <h2>Editable experiments</h2>
+          {[...new Set(interactive.map((x) => x.category))].map((c) => (
+            <details
+              key={c}
+              className="challengeGroup"
+              open={!!q || family !== "All"}
+            >
+              <summary>
+                {c} · {interactive.filter((x) => x.category === c).length}
+              </summary>
+              <div className="list">
+                {interactive
+                  .filter((x) => x.category === c)
+                  .map((x) => (
+                    <a key={x.id} href={"#studio/" + x.id}>
+                      <span className="grow">
+                        {x.name}
+                        <small>{x.description}</small>
+                      </span>
+                      <code>{x.complexity.time}</code> →
+                    </a>
+                  ))}
+              </div>
+            </details>
+          ))}
+        </section>
+      )}
+      {groups.length > 0 && <h2>Guided labs</h2>}
       {groups.map(([f, list]) => (
         <section key={f}>
-          <h2 className="vendor-category">{familyNames[f]} <small>{list.length}</small></h2>
+          <h2 className="vendor-category">
+            {familyNames[f]} <small>{list.length}</small>
+          </h2>
           <div className="algorithm-grid">
-            {list.map(a => (
-              <a key={a.id} href={a.route} className="algorithm-card">
-                <div className="algorithm-card-head"><strong>{a.name}</strong><code>{a.time}</code></div>
+            {list.map((a) => (
+              <a
+                key={a.id}
+                href={a.route === "#sorting" ? a.route + "/" + a.id : a.route}
+                className="algorithm-card"
+              >
+                <div className="algorithm-card-head">
+                  <strong>{a.name}</strong>
+                  <code>{a.time}</code>
+                </div>
                 <p>{a.summary}</p>
-                <div className="algorithm-card-foot"><small>{a.space} space{a.stable === undefined ? "" : a.stable ? " · stable" : " · not stable"}{a.inPlace === undefined ? "" : a.inPlace ? " · in place" : ""}</small><small>reference trace →</small></div>
+                <div className="algorithm-card-foot">
+                  <small>
+                    {a.space} space
+                    {a.stable === undefined
+                      ? ""
+                      : a.stable
+                        ? " · stable"
+                        : " · not stable"}
+                    {a.inPlace === undefined
+                      ? ""
+                      : a.inPlace
+                        ? " · in place"
+                        : ""}
+                  </small>
+                  <small>reference trace →</small>
+                </div>
               </a>
             ))}
           </div>
         </section>
       ))}
-      {!filtered.length && <p className="help">No algorithms match “{query}”.</p>}
-      <article className="graph-explain"><h2>What “reference trace” honestly means</h2><p>Every visualization in this index executes a small deterministic engine written for the lab and steps through its events. None of these are traces of code you edited in the browser. The distinction matters: when you change the algorithm’s logic you change which engine runs, not the code inside an opaque interpreter. User-code tracing would require instrumentation of arbitrary programs; only JavaScript could ever support it through the QuickJS sandbox, and that path is not implemented.</p></article>
+      {!filtered.length && !interactive.length && (
+        <p className="help">No algorithms match “{query}”.</p>
+      )}
+      <p>
+        Reference labs play built-in traces. In editable experiments, JavaScript
+        hooks record the run you select.
+      </p>
     </div>
   );
 }

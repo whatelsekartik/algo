@@ -1,5 +1,5 @@
 import type { execute as evaluate } from "./isolate";
-export const execute: typeof evaluate = (code, a, t) =>
+export const execute: typeof evaluate = (code, a, t, script = false) =>
   new Promise((resolve, reject) => {
     const worker = new Worker(new URL("./isolate.ts", import.meta.url));
     const timer = setTimeout(() => {
@@ -19,5 +19,5 @@ export const execute: typeof evaluate = (code, a, t) =>
       if (e.data.error) reject(new Error(e.data.error));
       else resolve(e.data.result);
     };
-    worker.postMessage([code, a, t]);
+    worker.postMessage([code, a, t, script]);
   });

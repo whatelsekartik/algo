@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+@custom-variant dark (&:where(.dark, .dark *, .app:not(.light), .app:not(.light) *));
+/* The demo uses Aceternity's grid utilities with arbitrary alpha modifiers. */
+@utility bg-grid-* {
+  --grid-color: --value(--color-*);
+  --grid-opacity: --modifier([number]);
+  --grid-stroke: rgb(from var(--grid-color) r g b / var(--grid-opacity, 1));
+  background-image: linear-gradient(to right, var(--grid-stroke) 1px, transparent 1px),linear-gradient(to bottom, var(--grid-stroke) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
 * {
   box-sizing: border-box;
 }
@@ -44,85 +53,88 @@ body {
   --shadow: #20357210;
   color-scheme: light;
 }
-a,
-button,
-select,
-summary {
-  cursor: pointer;
-  transition:
-    color 0.18s,
-    background-color 0.18s,
-    border-color 0.18s,
-    transform 0.18s;
-}
-button:disabled {
-  cursor: default;
-  opacity: 0.4;
-}
-button,
-a {
-  touch-action: manipulation;
-}
-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-}
-button:hover:not(:disabled),
-a:hover {
-  color: var(--ink);
-}
-button:focus-visible,
-a:focus-visible,
-summary:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 4px;
-}
-button svg,
-.crumb svg,
-.back svg {
-  width: 18px;
-  height: 18px;
-}
-svg {
-  flex-shrink: 0;
-}
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-}
-h1,
-h2,
-h3,
-strong {
-  font-weight: 620;
-}
-h1 {
-  font-size: 42px;
-  letter-spacing: -1.8px;
-  line-height: 1.13;
-}
-h2 {
-  font-size: 25px;
-  letter-spacing: -0.85px;
-  line-height: 1.35;
-}
-h3 {
-  font-size: 19px;
-  letter-spacing: -0.54px;
-}
-p {
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.75;
-  margin: 14px 0 22px;
-}
-small {
-  font-size: 12px;
-  color: var(--dim);
+/* Keep element defaults below registry utilities in the cascade. */
+@layer base {
+  a,
+  button,
+  select,
+  summary {
+    cursor: pointer;
+    transition:
+      color 0.18s,
+      background-color 0.18s,
+      border-color 0.18s,
+      transform 0.18s;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+  button,
+  a {
+    touch-action: manipulation;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+  }
+  button:hover:not(:disabled),
+  a:hover {
+    color: var(--ink);
+  }
+  button:focus-visible,
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 4px;
+  }
+  button svg,
+  .crumb svg,
+  .back svg {
+    width: 18px;
+    height: 18px;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h1,
+  h2,
+  h3,
+  strong {
+    font-weight: 620;
+  }
+  h1 {
+    font-size: 42px;
+    letter-spacing: -1.8px;
+    line-height: 1.13;
+  }
+  h2 {
+    font-size: 25px;
+    letter-spacing: -0.85px;
+    line-height: 1.35;
+  }
+  h3 {
+    font-size: 19px;
+    letter-spacing: -0.54px;
+  }
+  p {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.75;
+    margin: 14px 0 22px;
+  }
+  small {
+    font-size: 12px;
+    color: var(--dim);
+  }
 }
 .container {
   width: min(87.6%, 1216px);

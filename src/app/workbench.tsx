@@ -1,0 +1,114 @@
+"use client";
+import { useState, useEffect } from "react";
+import { python } from "@codemirror/lang-python";
+import { cpp } from "@codemirror/lang-cpp";
+import { java } from "@codemirror/lang-java";
+import { execute } from "./runner";
+import { remote } from "./evaluation";
+import Source from "./studio/source";
+const extensions = [undefined, python(), cpp(), java()];
+export function SandboxStatus() {
+  const [status, setStatus] = useState("Checking sandbox configuration…");
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/execute", { signal: controller.signal, cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) =>
+        setStatus(
+          d.configured
+            ? "Remote sandbox configured"
+            : "Remote execution is not configured. Run retries the service.",
+        ),
+      )
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setStatus("Cannot check remote execution. Try Run again.");
+      });
+    return () => controller.abort();
+  }, []);
+  return <small role="status">{status}</small>;
+}
+
+export function Workbench({
+  lang,
+  example,
+  expected,
+}: {
+  lang: number;
+  example: string;
+  expected: string;
+}) {
+  const [source, edit] = useState(example),
+    [log, print] = useState(""),
+    [busy, wait] = useState(false),
+    [stdin, input] = useState("");
+  async function run() {
+    wait(true);
+    print("");
+    try {
+      const text = lang
+        ? (await remote(lang, source, stdin)).stdout
+        : (await execute(source, [], 0, true)).log;
+      print(
+        (text.trim() === expected
+          ? "Matches the reference output"
+          : "Output differs from the reference") +
+          "\n" +
+          (text || "(empty)"),
+      );
+    } catch (e) {
+      print(String(e).slice(0, 1200));
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="panel editor">
+      <Source
+        language={extensions[lang]}
+        value={source}
+        onChange={(s) => {
+          edit(s);
+          print("");
+        }}
+        disabled={busy}
+        height={245}
+      />
+      <div className="inset">
+        {lang !== 0 && (
+          <>
+            <SandboxStatus />
+            <p>
+              Source and input are sent to the configured remote sandbox when
+              you run.
+            </p>
+            <textarea
+              aria-label="Standard input"
+              placeholder="Optional stdin"
+              value={stdin}
+              maxLength={8192}
+              onChange={(e) => input(e.target.value)}
+            />
+          </>
+        )}
+        <div className="wrap">
+          <button className="primary" disabled={busy} onClick={run}>
+            {busy ? "Running…" : "Run example"}
+          </button>
+          <button
+            className="secondary"
+            disabled={busy}
+            onClick={() => {
+              edit(example);
+              print("");
+              input("");
+            }}
+          >
+            Reset
+          </button>
+        </div>
+        {log && <pre role="status">{log}</pre>}
+      </div>
+    </div>
+  );
+}

@@ -2,30 +2,99 @@ import { course } from "../../course";
 import { parseRevision } from "../../revision";
 import { cookies } from "next/headers";
 import { getDb } from "@/db";
-import { activity } from "@/db/schema";
-import { eq, asc } from "drizzle-orm";
+import { activity, entries, history } from "@/db/schema";
+import { eq, asc, desc } from "drizzle-orm";
+import { session, flags, configured, sessionName } from "@/db/session";
+import { experiment } from "../../studio/registry";
+import { parseInput } from "../../studio/model";
+import { languageTopics, languageNames } from "../../language-content";
+import { focusLessons } from "../../language-focus-content";
+import type { NextRequest } from "next/server";
+const quizIds = new Set(
+  languageNames.flatMap((l, i) => [
+    ...languageTopics.map((t) => i + "-s-" + t.id),
+    ...focusLessons[l].map((t) => i + "-f-" + t.id),
+  ]),
+);
+const guest = (v?: string) => (v && /^[a-f0-9-]{36}$/i.test(v) ? v : null);
 export async function GET() {
-  if (!process.env.DATABASE_URL) {
-    return Response.json({ error: "Database not configured" }, { status: 503 });
-  }
   const jar = await cookies();
-  const learner = jar.get("workspace")?.value || crypto.randomUUID();
-  jar.set("workspace", learner, {
-    sameSite: "lax",
-    httpOnly: true,
-    maxAge: 31536000,
-    path: "/",
-  });
-  const rows = await getDb()
-    .select()
-    .from(activity)
-    .where(eq(activity.learner, learner))
-    .orderBy(asc(activity.updated));
-  return Response.json(Object.fromEntries(rows.map((r) => [r.item, r.value])));
+  if (!process.env.DATABASE_URL) return Response.json({ local: true });
+  try {
+    const user = await session();
+    if (!user && jar.has(sessionName))
+      jar.set(sessionName, "", { ...flags, maxAge: 0 });
+    const headers = { "Cache-Control": "private, no-store" };
+    if (user) {
+      const rows = await getDb()
+        .select()
+        .from(entries)
+        .where(eq(entries.owner, user.owner))
+        .orderBy(asc(entries.updated));
+      const events = await getDb()
+        .select({
+          kind: history.kind,
+          topic: history.topic,
+          created: history.created,
+        })
+        .from(history)
+        .where(eq(history.owner, user.owner))
+        .orderBy(desc(history.created))
+        .limit(30);
+      return Response.json(
+        {
+          account: user.login,
+          events,
+          data: Object.fromEntries(
+            rows.map((r) => [
+              [r.kind, r.topic, r.variant].filter(Boolean).join("-"),
+              r.value,
+            ]),
+          ),
+        },
+        { headers },
+      );
+    }
+    const learner = guest(jar.get("workspace")?.value) || crypto.randomUUID();
+    jar.set("workspace", learner, { ...flags, maxAge: 31536000 });
+    const rows = await getDb()
+      .select()
+      .from(activity)
+      .where(eq(activity.learner, learner))
+      .orderBy(asc(activity.updated));
+    return Response.json(
+      {
+        account: "",
+        auth: configured(),
+        data: Object.fromEntries(rows.map((r) => [r.item, r.value])),
+      },
+      { headers },
+    );
+  } catch {
+    return Response.json({ error: "Workspace unavailable" }, { status: 503 });
+  }
 }
 function valid(item: string, value: string) {
   if (item === "theme") return ["dark", "light"].includes(value);
   if (item === "lang") return /^[0-3]$/.test(value);
+  if (/^(draft|input|retry|passed|task|cleared|journal|pin)-/.test(item)) {
+    const [prefix, ...parts] = item.split("-"),
+      unit = experiment(parts.join("-"));
+    if (!unit) return false;
+    if (prefix === "draft" || prefix === "task" || prefix === "journal")
+      return true;
+    if (prefix === "input") {
+      try {
+        parseInput(unit, value);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    return value === "" || value === "yes";
+  }
+  if (item.startsWith("quiz-"))
+    return (value === "yes" || value === "retry") && quizIds.has(item.slice(5));
   const [kind, id, lang, ...rest] = item.split("-");
   if (rest.length || !course.some((x) => x.id === id)) return false;
   if (kind === "code" || kind === "attempt")
@@ -48,19 +117,42 @@ function valid(item: string, value: string) {
       return false;
     }
   }
-  return ["visit", "review", "done", "solved", "note", "mark"].includes(kind);
+  if (kind === "visit") return /^\d{1,16}$/.test(value);
+  return (
+    kind === "note" ||
+    (["review", "done", "solved", "mark"].includes(kind) &&
+      (value === "" || value === "yes"))
+  );
 }
-export async function POST(req: Request) {
-  if (!process.env.DATABASE_URL) {
-    return Response.json({ error: "Database not configured" }, { status: 503 });
-  }
-  const learner = (await cookies()).get("workspace")?.value;
+
+export async function POST(req: NextRequest) {
+  if (!process.env.DATABASE_URL) return new Response(null, { status: 503 });
   if (
-    !learner ||
-    !req.headers.get("content-type")?.startsWith("application/json")
+    !req.headers.get("content-type")?.startsWith("application/json") ||
+    req.headers.get("origin") !== (process.env.APP_ORIGIN || req.nextUrl.origin)
   )
     return new Response(null, { status: 403 });
-  const { item, value } = (await req.json().catch(() => null)) ?? {};
+  const reader = req.body?.getReader();
+  if (!reader) return new Response(null, { status: 400 });
+  let size = 0;
+  const parts: Uint8Array[] = [];
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 170000) {
+      await reader.cancel();
+      return new Response(null, { status: 413 });
+    }
+    parts.push(value);
+  }
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.concat(parts).toString());
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  const { item, value, account } = payload ?? {};
   if (
     typeof item !== "string" ||
     !/^\w[\w-]{0,79}$/.test(item) ||
@@ -69,12 +161,49 @@ export async function POST(req: Request) {
     !valid(item, value)
   )
     return new Response(null, { status: 400 });
-  await getDb()
-    .insert(activity)
-    .values({ learner, item, value })
-    .onConflictDoUpdate({
-      target: [activity.learner, activity.item],
-      set: { value, updated: new Date() },
+  const user = await session();
+  const jar = await cookies();
+  if ((!user && jar.has(sessionName)) || account !== (user?.login ?? ""))
+    return new Response(null, { status: 409 });
+  if (user) {
+    const [kind, ...rest] = item.split("-");
+    const variant = kind === "attempt" || kind === "code" ? rest.pop()! : "";
+    const topic = rest.join("-"),
+      owner = user.owner;
+    await getDb().transaction(async (tx) => {
+      await tx
+        .insert(entries)
+        .values({ owner, kind, topic, variant, value })
+        .onConflictDoUpdate({
+          target: [entries.owner, entries.kind, entries.topic, entries.variant],
+          set: { value, updated: new Date() },
+        });
+      if (
+        value &&
+        [
+          "done",
+          "solved",
+          "passed",
+          "cleared",
+          "quiz",
+          "revision",
+          "retry",
+        ].includes(kind)
+      )
+        await tx
+          .insert(history)
+          .values({ id: crypto.randomUUID(), owner, kind, topic });
     });
+  } else {
+    const learner = guest(jar.get("workspace")?.value);
+    if (!learner) return new Response(null, { status: 403 });
+    await getDb()
+      .insert(activity)
+      .values({ learner, item, value })
+      .onConflictDoUpdate({
+        target: [activity.learner, activity.item],
+        set: { value, updated: new Date() },
+      });
+  }
   return Response.json({ saved: true });
 }
