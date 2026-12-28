@@ -77,11 +77,20 @@ export function Workbench({
       <div className="inset">
         {lang !== 0 && (
           <>
-            <SandboxStatus />
-            <p>
-              Source and input are sent to the configured remote sandbox when
-              you run.
-            </p>
+            {lang === 1 ? (
+              <p>
+                Python runs locally in your browser (Pyodide, MPL-2.0) — your
+                code is not sent to a server.
+              </p>
+            ) : (
+              <>
+                <SandboxStatus />
+                <p>
+                  Source and input are sent to the configured remote sandbox
+                  when you run.
+                </p>
+              </>
+            )}
             <textarea
               aria-label="Standard input"
               placeholder="Optional stdin"

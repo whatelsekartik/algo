@@ -22,8 +22,8 @@ const TOOLS: Tool[] = [
     live: "https://pyodide.org/en/stable/console.html",
     license: "MPL-2.0",
     licenseClass: "mpl",
-    role: "In-browser Python runtime (hosted console)",
-    how: "Every pattern-pack exercise offers a copyable Python starter + tests that opens in the hosted Pyodide console. No Pyodide code is bundled into Algoground; the console runs separately in the learner's browser and does not send results back.",
+    role: "In-browser Python runtime (CDN worker)",
+    how: "Actually embedded: Python pack exercises and the Python runner execute locally in a Web Worker via Pyodide loaded from the jsDelivr CDN (pinned version, MPL-2.0) — learner code never leaves the browser. No Pyodide code is bundled into Algoground's own build; if the CDN is unreachable, runs fall back to the remote Judge0 service or a copy-paste starter for the hosted console.",
   },
   {
     name: "Judge0",
@@ -31,8 +31,8 @@ const TOOLS: Tool[] = [
     live: "https://judge0.com",
     license: "GPL-3.0 · separate service",
     licenseClass: "gpl",
-    role: "Remote code execution for Python / C++ / Java",
-    how: "Algoground's non-JavaScript runner calls an operator-deployed Judge0 CE service over HTTP (/api/execute, JUDGE0_URL). Judge0's GPL code runs on the operator's infrastructure at arm's length — it is not distributed as part of Algoground. Without it, editing/export still work and Run explains the missing service.",
+    role: "Remote code execution for C++ / Java",
+    how: "Algoground's C++/Java runner calls an operator-deployed Judge0 CE service over HTTP (/api/execute, JUDGE0_URL); Python runs locally via Pyodide instead. Judge0's GPL code runs on the operator's infrastructure at arm's length — it is not distributed as part of Algoground. The route is unit-tested against the Judge0 CE API contract; without a configured service, editing/export still work and Run explains what is missing. Self-host quickstart: OPERATIONS.md.",
   },
   {
     name: "Algorithm Visualizer",
@@ -40,8 +40,8 @@ const TOOLS: Tool[] = [
     live: "https://algorithm-visualizer.org/",
     license: "MIT",
     licenseClass: "mit",
-    role: "Comparison visualizer (linked, not bundled)",
-    how: "Pack exercises link here so learners can compare how the same operation is framed elsewhere, and ask what state a trace must save to support undo. No code from this project is included in Algoground.",
+    role: "Comparison visualizer (curated links, not bundled)",
+    how: "Pack exercises link here so learners can compare how the same operation is framed elsewhere, and ask what state a trace must save to support undo. Where Algorithm Visualizer has a matching animation (knapsack, N-Queens, subsets, job scheduling, divide-and-conquer), exercises deep-link its MIT algorithms-repository folder. No code from this project is included in Algoground.",
   },
   {
     name: "OpenDSA",
@@ -49,16 +49,16 @@ const TOOLS: Tool[] = [
     live: "https://opendsa.vercel.app",
     license: "MIT",
     licenseClass: "mit",
-    role: "Comparison textbook/visualisations (linked, not bundled)",
-    how: "Linked from pack exercises as a second opinion on data-structure representation. No code or content from this project is included in Algoground.",
+    role: "Comparison platform (linked, not bundled)",
+    how: "Linked from pack exercises as a second opinion on data-structure representation. This OpenDSA deployment is a single-page app without per-topic URLs, so we link its root rather than deep-linking. No code or content from this project is included in Algoground.",
   },
   {
     name: "Grokking the Coding Interview Patterns (dipjul index)",
     repo: "https://github.com/dipjul/Grokking-the-Coding-Interview-Patterns-for-Coding-Questions",
     license: "MIT · index only",
     licenseClass: "mit",
-    role: "Pattern curriculum index",
-    how: "The 28-pattern topic index informed which exercise families Algoground covers (all 28, plus Prefix sums and Queue). Every exercise prompt, input, expected result and implementation in the packs is original Algoground writing — no problem statements or solutions were copied. See THIRD-PARTY-NOTICES.md.",
+    role: "Pattern index + reference problems",
+    how: "The 28-pattern topic index informed which exercise families Algoground covers (all 28, plus Prefix sums and Queue), and each pack exercise now lists that pattern's reference problems from the index (names linked to LeetCode). Every exercise prompt, input, expected result and implementation in the packs is original Algoground writing — no problem statements or solutions were copied. See THIRD-PARTY-NOTICES.md.",
   },
 ];
 
@@ -122,8 +122,9 @@ export default function CreditsPage() {
       <h2 className="vendor-category">External tools we use or link</h2>
       <p className="help">
         Nothing below is vendored into <code>public/</code> except where the{" "}
-        <a href="#library">Reference Library</a> says so. GPL/MPL components run
-        as separate services or hosted pages (arm&apos;s-length use); MIT
+        <a href="#library">Reference Library</a> says so. Pyodide (MPL-2.0)
+        loads from CDN into a browser worker at runtime; Judge0 (GPL-3.0)
+        runs as a separate operator service (arm&apos;s-length use); MIT
         projects are linked for comparison with full attribution.
       </p>
       <ul className="prep-grid library-grid">

@@ -33,6 +33,12 @@ test("credits page names the five external tools with honest license handling", 
   assert.match(credits, /not distributed as part of Algoground/);
   assert.match(credits, /No code from this project is included/);
   assert.match(credits, /prompts, code and tests|Every exercise prompt/);
+  // current, accurate scopes (not the older overclaims)
+  assert.match(credits, /In-browser Python runtime \(CDN worker\)/);
+  assert.match(credits, /loads from CDN into a browser worker/);
+  assert.match(credits, /Remote code execution for C\+\+ \/ Java/);
+  assert.match(credits, /reference problems from the index/);
+  assert.doesNotMatch(credits, /hosted console\. No Pyodide code is bundled into Algoground; the console runs separately/);
   // the litmus test: own differentiators, borrowed infrastructure
   assert.match(credits, /trace schema/);
   assert.match(credits, /five renderers|Five reusable renderers/);
@@ -48,7 +54,7 @@ test("credits page derives renderer coverage from the real pack catalog", async 
 
 test("practice credits footer carries licenses and points at #credits + main notices", async () => {
   const res = await read("src/app/studio/packs/resources.tsx");
-  assert.match(res, /MPL-2\.0 · hosted console/);
+  assert.match(res, /MPL-2\.0 · in-browser Python runtime/);
   assert.match(res, /GPL-3\.0 · separate operator-deployed service/);
   assert.match(res, /href="#credits"/);
   assert.match(res, /blob\/main\/THIRD-PARTY-NOTICES\.md/);
@@ -60,4 +66,27 @@ test("notices record the #credits surface and arm's-length wiring", async () => 
   assert.match(notices, /Credits \/ Open Source` page at `#credits`/);
   assert.match(notices, /`\/api\/execute`/);
   assert.match(notices, /not distributed with Algoground/);
+  assert.match(notices, /loads a pinned build from the jsDelivr CDN/);
+  assert.match(notices, /docker-compose quickstart/);
+  // exactly one credits surface bullet (no duplicated appends)
+  assert.equal(notices.split("User-facing surface:").length - 1, 1);
+});
+
+test("python is genuinely wired: pyodide worker, evaluation fallback, pack UI", async () => {
+  const runner = await read("src/app/pyodide-run.ts");
+  assert.match(runner, /PYODIDE_VERSION/);
+  assert.match(runner, /cdn\.jsdelivr\.net\/npm\/pyodide@/);
+  assert.match(runner, /new Worker\(/);
+  assert.match(runner, /PyodideLoadError/);
+  assert.match(runner, /PyodideRunError/);
+
+  const evaluation = await read("src/app/evaluation.ts");
+  assert.match(evaluation, /runPython\(source, stdin\)/);
+  assert.match(evaluation, /instanceof PyodideLoadError/);
+
+  const res = await read("src/app/studio/packs/resources.tsx");
+  assert.match(res, /runPython\(draft/);
+  assert.match(res, /REFERENCE_PROBLEMS\[item\.category\]/);
+  const refs = await read("src/app/studio/packs/references.ts");
+  assert.match(refs, /leetcode\.com\/problems\//);
 });

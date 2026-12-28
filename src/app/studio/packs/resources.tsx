@@ -1,5 +1,7 @@
 import type { Experiment } from "../model";
 import { useState } from "react";
+import { PyodideRunError, runPython } from "../../pyodide-run.ts";
+import { CROSS_LINKS, REFERENCE_PROBLEMS } from "./references";
 const projects = [
   [
     "Algorithm Visualizer",
@@ -14,17 +16,17 @@ const projects = [
   [
     "Pyodide",
     "pyodide/pyodide",
-    "MPL-2.0 · hosted console linked from pack exercises, no code bundled. Use the Python practice template inside a Pattern lab exercise in the separate browser console.",
+    "MPL-2.0 · in-browser Python runtime loaded from CDN in a worker (pack exercises + Python runner); no code bundled. Run the Python practice template right inside a Pattern lab exercise.",
   ],
   [
     "Judge0",
     "judge0/judge0",
-    "GPL-3.0 · separate operator-deployed service called over HTTP, not distributed with Algoground. The optional remote runner for Python, C++ and Java in Core skills. Requires an operator-configured sandbox.",
+    "GPL-3.0 · separate operator-deployed service called over HTTP, not distributed with Algoground. The remote runner for C++ and Java in Core skills (Python runs locally via Pyodide). Requires an operator-configured sandbox.",
   ],
   [
     "Interview patterns",
     "dipjul/Grokking-the-Coding-Interview-Patterns-for-Coding-Questions",
-    "MIT · pattern index only. The topic index informed the exercise selection. Prompts, code and tests were written for Algoground.",
+    "MIT · pattern index + per-family reference problems. The topic index informed the exercise selection and reference lists. Prompts, code and tests were written for Algoground; statements stay on LeetCode.",
   ],
 ];
 export function Credits() {
@@ -62,7 +64,11 @@ export function Credits() {
 
 export function CompareTools({ item }: { item: Experiment }) {
   const [copied, report] = useState("");
-  const script = [
+  const [phase, setPhase] = useState<
+    "idle" | "loading" | "running" | "done" | "error"
+  >("idle");
+  const [output, setOutput] = useState("");
+  const starter = [
     "import json",
     "def solve(data):",
     "    # " + item.description,
@@ -75,39 +81,122 @@ export function CompareTools({ item }: { item: Experiment }) {
     "    assert actual == case['expected'], number",
     "print('All examples passed')",
   ].join("\n");
+  const [draft, setDraft] = useState(starter);
+  const references = REFERENCE_PROBLEMS[item.category] ?? [];
+  const crossLinks = CROSS_LINKS[item.category] ?? [];
+  async function runHere() {
+    setPhase("loading");
+    setOutput("");
+    try {
+      const r = await runPython(draft, "", {
+        onProgress: (stage) => {
+          if (stage === "ready") setPhase("running");
+        },
+      });
+      setOutput((r.stdout + r.stderr).trim() || "(no output)");
+      setPhase("done");
+    } catch (error) {
+      const detail =
+        error instanceof PyodideRunError
+          ? (error.stdout ? error.stdout + "\n" + error.message : error.message)
+          : String((error as Error)?.message || error) +
+            "\n\nThe in-browser runtime could not load. Copy the starter into the hosted Pyodide console below instead.";
+      setOutput(detail.slice(0, 4000));
+      setPhase("error");
+    }
+  }
   return (
     <details className="crossCheck">
-      <summary>Try in Python or compare visualizations</summary>
+      <summary>Try in Python, reference problems &amp; compare visualizations</summary>
       <p>
-        Copy the starter and its {item.examples.length} tests into the{" "}
+        Run Python right here: the {item.examples.length} tests execute locally
+        in your browser via{" "}
         <a
           className="link"
-          href="https://pyodide.org/en/stable/console.html"
+          href="https://github.com/pyodide/pyodide"
           target="_blank"
           rel="noreferrer"
         >
-          Pyodide console ↗
-        </a>
-        . Replace the exception with your solution. This separate console does
-        not send results back to Algoground.
+          Pyodide
+        </a>{" "}
+        (MPL-2.0, loaded from CDN in a worker — nothing is sent to a server).
+        Edit <code>solve</code> below (the starter raises{" "}
+        <code>NotImplementedError</code> on purpose), then run.
       </p>
-      <pre>{script}</pre>
-      <button
-        className="secondary"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(script);
-            report("Copied");
-          } catch {
-            report("Select the code above and copy manually.");
-          }
-        }}
-      >
-        Copy Python starter
-      </button>{" "}
-      <small role="status">{copied}</small>
+      <textarea
+        aria-label="Python starter (editable)"
+        rows={11}
+        spellCheck={false}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+      />
+      <div className="wrap">
+        <button
+          className="primary"
+          disabled={phase === "loading" || phase === "running"}
+          onClick={runHere}
+        >
+          {phase === "loading"
+            ? "Loading Python runtime…"
+            : phase === "running"
+              ? "Running…"
+              : "Run Python here"}
+        </button>{" "}
+        <button
+          className="secondary"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(draft);
+              report("Copied");
+            } catch {
+              report("Select the code above and copy manually.");
+            }
+          }}
+        >
+          Copy Python starter
+        </button>{" "}
+        <small role="status">{copied}</small>
+      </div>
+      {output && <pre role="status">{output}</pre>}
+      {references.length > 0 && (
+        <>
+          <p>
+            <strong>Reference problems for this pattern</strong> (from the{" "}
+            <a
+              className="link"
+              href="https://github.com/dipjul/Grokking-the-Coding-Interview-Patterns-for-Coding-Questions"
+              target="_blank"
+              rel="noreferrer"
+            >
+              dipjul index
+            </a>
+            ) — read the statements on LeetCode, then solve the Algoground
+            variant above:
+          </p>
+          <p className="crt-system">
+            {references.map((r) => (
+              <a
+                key={r.url}
+                className="crt-chip"
+                href={r.url}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                {r.name}
+              </a>
+            ))}
+          </p>
+        </>
+      )}
       <p>
-        Compare the way{" "}
+        Compare representations:{" "}
+        {crossLinks.map((l) => (
+          <span key={l.url}>
+            <a className="link" href={l.url} target="_blank" rel="noreferrer">
+              {l.label} ↗
+            </a>{" "}
+          </span>
+        ))}
         <a
           className="link"
           href="https://algorithm-visualizer.org/"
@@ -119,14 +208,24 @@ export function CompareTools({ item }: { item: Experiment }) {
         and{" "}
         <a
           className="link"
-          href="https://github.com/soloshun/opendsa"
+          href="https://opendsa.vercel.app"
           target="_blank"
           rel="noreferrer"
         >
           OpenDSA ↗
         </a>{" "}
-        represent a similar operation. Which state would you need to save to
-        undo it?
+        frame the same operations differently. Which state would you need to
+        save to undo it? If the in-browser runtime cannot load, paste the
+        starter into the hosted{" "}
+        <a
+          className="link"
+          href="https://pyodide.org/en/stable/console.html"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Pyodide console ↗
+        </a>
+        .
       </p>
     </details>
   );
