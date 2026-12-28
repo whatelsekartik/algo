@@ -1,4 +1,6 @@
 "use client";
+import { MotionConfig } from "motion/react";
+import { PointerHighlight } from "@/components/ui/pointer-highlight";
 import { Guide, Warmup } from "./reading";
 import { useMemo, useState, useRef, useEffect } from "react";
 import {
@@ -291,9 +293,14 @@ function Reader({
       <div className="sheetHead">
         <Badge s={sheet} />
         <div className="sheetName">
-          <h1>
-            {sheet.title} <span>cheat sheet</span>
-          </h1>
+          <MotionConfig reducedMotion="user">
+            <h1>
+              {sheet.title}{" "}
+              <PointerHighlight containerClassName="inline-block align-baseline">
+                <span>cheat sheet</span>
+              </PointerHighlight>
+            </h1>
+          </MotionConfig>
           <small>
             {sheet.category} <span> / </span> {blocks.length} topics
           </small>

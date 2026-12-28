@@ -2,7 +2,7 @@
 import type { Run } from "./studio/sandbox";
 import { pseudo } from "./engine";
 const Studio = dynamic(() => import("./studio/studio"), {
-  loading: () => <p>Loading visual lab…</p>,
+  loading: () => <MorphLoader label="visual lab" />,
 });
 const Player = dynamic(() => import("./studio/player").then((m) => m.Player));
 import Drill from "./drill";
@@ -11,14 +11,15 @@ const HomeNavigation = dynamic(() => import("@/components/home-navigation"), {
 });
 import BackgroundCubesGridPerspectiveDemo from "@/components/background-cubes-grid-perspective-demo";
 import { SiteMenu } from "./site-menu";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
+import { MorphLoader } from "@/components/morph-loader";
+import { CountUp } from "@/components/count-up";
+import { PointerHighlight } from "@/components/ui/pointer-highlight";
+import { FeyCards } from "@/components/ui/fey-cards";
+import ThreeDMarqueeDemo from "@/components/3d-marquee-demo";
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
-  Sun,
-  Moon,
-  Search,
-  Menu,
-  X,
   ArrowRight,
   ArrowUpRight,
   FlaskConical,
@@ -33,12 +34,8 @@ import {
   Braces,
   ChartNoAxesColumn,
   GraduationCap,
-  Map as MapIcon,
-  Building2,
-  PanelsTopLeft,
-  Workflow,
 } from "lucide-react";
-import { Art, Logo, colors } from "./art";
+import { Art, colors } from "./art";
 import Lab, { Input } from "./lab";
 import {
   course,
@@ -57,94 +54,121 @@ import { parseRevision } from "./revision";
 import RevisionPanel from "./revision-panel";
 import { PrepSeriesInterviews, PrepSeriesTrack } from "./prep-series";
 const PrepDoc = dynamic(() => import("./prep-doc"), {
-  loading: () => <p>Loading the Intern Prep Series…</p>,
+  loading: () => <MorphLoader label="the Intern Prep Series" />,
 });
 const CheatsheetsDoc = dynamic(() => import("./cheatsheets"), {
-  loading: () => <p>Loading cheat sheets…</p>,
+  loading: () => <MorphLoader label="cheat sheets" />,
 });
 const InterviewQuestionsDoc = dynamic(() => import("./interview-questions"), {
-  loading: () => <p>Loading the interview question bank…</p>,
+  loading: () => <MorphLoader label="the interview question bank" />,
 });
 const Editor = dynamic(() => import("./editor"), {
   ssr: false,
-  loading: () => <p>Loading editor…</p>,
+  loading: () => <MorphLoader label="editor" />,
 });
 const GraphLab = dynamic(() => import("./graph-lab"), {
-  loading: () => <p>Loading graph lab…</p>,
+  loading: () => <MorphLoader label="graph lab" />,
 });
 const DpLab = dynamic(() => import("./dp-lab"), {
-  loading: () => <p>Loading dynamic programming lab…</p>,
+  loading: () => <MorphLoader label="dynamic programming lab" />,
 });
 const LanguageLab = dynamic(() => import("./language-lab"), {
-  loading: () => <p>Loading language essentials…</p>,
+  loading: () => <MorphLoader label="language essentials" />,
 });
 const TreeLab = dynamic(() => import("./tree-lab"), {
-  loading: () => <p>Loading tree lab…</p>,
+  loading: () => <MorphLoader label="tree lab" />,
 });
 const RecursionLab = dynamic(() => import("./recursion-lab"), {
-  loading: () => <p>Loading recursion lab…</p>,
+  loading: () => <MorphLoader label="recursion lab" />,
 });
 const ShortestLab = dynamic(() => import("./shortest-lab"), {
-  loading: () => <p>Loading shortest-path lab…</p>,
+  loading: () => <MorphLoader label="shortest-path lab" />,
 });
 const KnapsackLab = dynamic(() => import("./knapsack-lab"), {
-  loading: () => <p>Loading knapsack lab…</p>,
+  loading: () => <MorphLoader label="knapsack lab" />,
 });
 const SieveLab = dynamic(() => import("./sieve-lab"), {
-  loading: () => <p>Loading sieve lab…</p>,
+  loading: () => <MorphLoader label="sieve lab" />,
 });
 const HashLab = dynamic(() => import("./hash-lab"), {
-  loading: () => <p>Loading hash table lab…</p>,
+  loading: () => <MorphLoader label="hash table lab" />,
 });
 const AlgorithmIndex = dynamic(() => import("./algorithm-index"), {
-  loading: () => <p>Loading algorithm index…</p>,
+  loading: () => <MorphLoader label="algorithm index" />,
 });
 const EditDistanceLab = dynamic(() => import("./edit-distance-lab"), {
-  loading: () => <p>Loading edit distance lab…</p>,
+  loading: () => <MorphLoader label="edit distance lab" />,
 });
 const IntervalLab = dynamic(() => import("./interval-lab"), {
-  loading: () => <p>Loading activity selection lab…</p>,
+  loading: () => <MorphLoader label="activity selection lab" />,
 });
 const ListLab = dynamic(() => import("./list-lab"), {
-  loading: () => <p>Loading linked-list lab…</p>,
+  loading: () => <MorphLoader label="linked-list lab" />,
 });
 const QueensLab = dynamic(() => import("./queens-lab"), {
-  loading: () => <p>Loading backtracking lab…</p>,
+  loading: () => <MorphLoader label="backtracking lab" />,
 });
 const ContestGuide = dynamic(() => import("./contest-guide"), {
-  loading: () => <p>Loading contest guide…</p>,
+  loading: () => <MorphLoader label="contest guide" />,
 });
 const LanguageFocus = dynamic(() => import("./language-focus"), {
-  loading: () => <p>Loading language topics…</p>,
+  loading: () => <MorphLoader label="language topics" />,
 });
 const ComplexityLab = dynamic(() => import("./complexity-lab"), {
-  loading: () => <p>Loading complexity exploration…</p>,
+  loading: () => <MorphLoader label="complexity exploration" />,
 });
 const CorrectnessLab = dynamic(() => import("./correctness-lab"), {
-  loading: () => <p>Loading correctness lesson…</p>,
+  loading: () => <MorphLoader label="correctness lesson" />,
 });
 const PatternLibrary = dynamic(() => import("./pattern-library"), {
-  loading: () => <p>Loading pattern library…</p>,
+  loading: () => <MorphLoader label="pattern library" />,
 });
 const SortingLab = dynamic(() => import("./sorting-lab"), {
-  loading: () => <p>Loading sorting lab…</p>,
+  loading: () => <MorphLoader label="sorting lab" />,
 });
 const SegmentLab = dynamic(() => import("./segment-lab"), {
-  loading: () => <p>Loading segment tree…</p>,
+  loading: () => <MorphLoader label="segment tree" />,
 });
 const ConceptMap = dynamic(() => import("./concept-map"), {
-  loading: () => <p>Loading concept map…</p>,
+  loading: () => <MorphLoader label="concept map" />,
 });
 const nav = ["Explore", "Curriculum", "Visual Lab", "Practice", "My Learning"],
   links = ["home", "learn", "algorithms", "practice", "me"];
-const tools = [
-  ["concept-map", "Concept Map", "Map", MapIcon],
-  ["studio/dijkstra", "Graph Editor", "Graph", Workflow],
-  ["prep", "Internship Series", "Prep", GraduationCap],
-  ["cheatsheets", "Cheat Sheets", "Sheets", PanelsTopLeft],
-  ["interview-questions", "Company Archive", "Companies", Building2],
-] as const;
 const icons = [Braces, Layers, Network, ChartNoAxesColumn];
+const heroWords = [
+  "made visual",
+  "made interactive",
+  "made hands-on",
+  "made unforgettable",
+];
+function FlipWord() {
+  const reduce = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (reduce) return;
+    const timer = setInterval(
+      () => setIndex((v) => (v + 1) % heroWords.length),
+      2800,
+    );
+    return () => clearInterval(timer);
+  }, [reduce]);
+  return (
+    <span className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={heroWords[index]}
+          className="inline-block"
+          initial={reduce ? false : { y: "60%", opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: "-60%", opacity: 0 }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+        >
+          {heroWords[index]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
 function vendoredPath(slug: string | undefined): string | null {
   if (!slug) return null;
   try {
@@ -414,16 +438,26 @@ export default function App() {
   }
   function topics() {
     return (
-      <div className="topics">
+      <MotionConfig reducedMotion="user">
+        <div className="topics">
         {groups.map((g, i) => (
-          <a href={"#learn/" + i} key={g} className={"topic art" + i}>
+          <motion.a
+            href={"#learn/" + i}
+            key={g}
+            className={"topic art" + i}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: i * 0.07, ease: "easeOut" }}
+          >
             <ArrowUpRight size={19} />
             <Art i={i} />
             <h3>{i === 0 ? "Programming" : i === 3 ? "Patterns" : g}</h3>
             <p>{summaries[i]}</p>
-          </a>
+          </motion.a>
         ))}
-      </div>
+        </div>
+      </MotionConfig>
     );
   }
   function player(home = false) {
@@ -500,61 +534,7 @@ export default function App() {
         (page === "cheatsheets" ? " sheetMode" : "")
       }
     >
-      <nav aria-label="Main">
-        <div className="container row">
-          <a className="brand row" href="#home">
-            <Logo />
-            Algoground
-          </a>
-          <div className="navlinks">
-            {nav.map((s, i) => (
-              <a
-                key={s}
-                className={i === active ? "current" : ""}
-                href={"#" + links[i]}
-                onClick={() => toggle(false)}
-              >
-                {s}
-              </a>
-            ))}
-          </div>
-          <span className="grow" />
-          <button
-            className="search"
-            title="Search"
-            onClick={() => {
-              open(true);
-            }}
-          >
-            <Search size={17} />
-            <span>Search...</span>
-            <kbd>⌘ K</kbd>
-          </button>
-          <button
-            className="theme"
-            title="Toggle theme"
-            onClick={() => save("theme", light ? "dark" : "light")}
-          >
-            {light ? <Moon /> : <Sun />}
-          </button>
-          <a href="#me" title="My Learning" className="avatar">
-            <svg viewBox="0 0 36 36">
-              <circle cx="24" cy="11" r="5" fill="#ffe8bc" />
-              <path d="M0 28L12 9 30 30H0" fill="#4766ab" />
-              <path d="M0 26L11 19 16 24 31 13 38 18V36H0" fill="#234881" />
-              <path d="M0 34L21 24 28 26 36 21V36H0" fill="#12294f" />
-            </svg>
-          </a>
-          <button
-            className="hamb"
-            aria-expanded={menu}
-            title="Menu"
-            onClick={() => toggle(!menu)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </div>
-      </nav>
+      <div aria-hidden="true" className="h-[74px]" />
       {menu && (
         <SiteMenu
           active={active}
@@ -562,37 +542,18 @@ export default function App() {
           items={nav.map((title, i) => ({ title, url: "#" + links[i] }))}
         />
       )}
-      <nav className="toolrail" aria-label="Quick access">
-        <div className="toolinner">
-          {tools.map(([href, name, short, Icon]) => {
-            const here = route === href || route.startsWith(href + "/");
-            return (
-              <a
-                key={href}
-                href={"#" + href}
-                title={name}
-                aria-label={name}
-                aria-current={here ? "page" : undefined}
-                onClick={() => toggle(false)}
-              >
-                <Icon size={16} />
-                <span>{name}</span>
-                <b>{short}</b>
-              </a>
-            );
-          })}
-          {status.startsWith("Preview mode") && (
-            <small title={status}>Local preview</small>
-          )}
-        </div>
-      </nav>
       {status && !status.startsWith("Preview mode") && (
         <div role="status" className="syncAlert">
           {status}
         </div>
       )}
-      {page === "home" && !menu && !search && !large && !account && (
-        <HomeNavigation />
+      {!menu && !search && !large && !account && (
+        <HomeNavigation
+          light={light}
+          onToggleTheme={() => save("theme", light ? "dark" : "light")}
+          onSearch={() => open(true)}
+          onOpenMenu={() => toggle(true)}
+        />
       )}
       <main className="container">
         {page === "home" ? (
@@ -605,7 +566,7 @@ export default function App() {
                 <h1>
                   Algorithms,
                   <br />
-                  <em>made visual</em>
+                  <em><FlipWord /></em>
                 </h1>
                 <p>
                   Master data structures and algorithms through interactive
@@ -634,6 +595,24 @@ export default function App() {
               </a>
             </div>
             {topics()}
+            <MotionConfig reducedMotion="user">
+              <section
+                className="home-showcase"
+                aria-labelledby="home-marquee-heading"
+              >
+                <h2 id="home-marquee-heading">
+                  Every concept,{" "}
+                  <PointerHighlight containerClassName="inline-block align-baseline">
+                    <span>made visual</span>
+                  </PointerHighlight>
+                </h2>
+                <p className="help">
+                  A living wall from the Visual Lab — the tilted marquee
+                  drifts on its own; hover any card to lift it.
+                </p>
+                <ThreeDMarqueeDemo />
+              </section>
+            </MotionConfig>
             <div className="lower">
               <div>
                 <div className="sectionHead row">
@@ -660,6 +639,23 @@ export default function App() {
                 {pathList()}
               </div>
             </div>
+            <MotionConfig reducedMotion="user">
+              <section
+                className="home-showcase"
+                aria-labelledby="home-fey-heading"
+              >
+                <h2 id="home-fey-heading">
+                  Built from the{" "}
+                  <PointerHighlight containerClassName="inline-block align-baseline">
+                    <span>best pieces</span>
+                  </PointerHighlight>
+                  , tuned for you
+                </h2>
+                <div className="home-fey">
+                  <FeyCards />
+                </div>
+              </section>
+            </MotionConfig>
           </>
         ) : page === "learn" || page === "path" ? (
           <div className="inside">
@@ -927,13 +923,9 @@ export default function App() {
               </p>
             )}
             <p>
-              {saved("done").length} checks passed · {saved("solved").length}{" "}
+              <CountUp value={saved("done").length} /> checks passed · <CountUp value={saved("solved").length} />{" "}
               practice problems solved ·{" "}
-              {
-                Object.keys(data).filter(
-                  (k) => k.startsWith("quiz-") && data[k] === "yes",
-                ).length
-              }{" "}
+              <CountUp value={Object.keys(data).filter((k) => k.startsWith("quiz-") && data[k] === "yes").length} />{" "}
               language checks passed
             </p>
             {history.length > 0 && (
@@ -1134,7 +1126,14 @@ export default function App() {
                   save("mark-" + id, data["mark-" + id] ? "" : "yes")
                 }
               >
-                <Bookmark fill={data["mark-" + id] ? "currentColor" : "none"} />
+                <span
+                  key={data["mark-" + id] ? "on" : "off"}
+                  className="bookmark-pop"
+                >
+                  <Bookmark
+                    fill={data["mark-" + id] ? "currentColor" : "none"}
+                  />
+                </span>
               </button>
             </div>
             <div className="wrap heading">

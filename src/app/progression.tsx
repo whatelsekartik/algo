@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { experiment, experiments } from "./studio/registry";
 import { get } from "./course";
+import { MotionConfig, motion, type Variants } from "motion/react";
 
 const titles: Record<string, string> = {
   graph: "Graph traversal",
@@ -34,7 +35,20 @@ export function Dependencies() {
     : experiments
         .filter((x) => x.category === item.category && x !== item)
         .slice(0, 4);
+  const chainContainer: Variants = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.12 } },
+  };
+  const chainItem: Variants = {
+    hidden: { opacity: 0, y: 18 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.45, ease: "easeOut" },
+    },
+  };
   return (
+    <MotionConfig reducedMotion="user">
     <section className="panel inset">
       <div className="wrap">
         <strong>Concept dependencies</strong>
@@ -50,24 +64,31 @@ export function Dependencies() {
           ))}
         </select>
       </div>
-      <div className="mapchain">
-        <div>
+      <motion.div
+          key={id}
+          className="mapchain"
+          variants={chainContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+        >
+        <motion.div variants={chainItem}>
           <small>BUILD ON</small>
           {item.prerequisites.map((h) => (
             <a className="secondary" key={h} href={h}>
               {title(h)}
             </a>
           ))}
-        </div>
-        <b>→</b>
-        <div>
+        </motion.div>
+        <motion.b variants={chainItem}>→</motion.b>
+        <motion.div variants={chainItem}>
           <a className="primary" href={"#studio/" + id}>
             {item.name} ↗
           </a>
           <p>{item.description}</p>
-        </div>
-        <b>→</b>
-        <div>
+        </motion.div>
+        <motion.b variants={chainItem}>→</motion.b>
+        <motion.div variants={chainItem}>
           <small>{targets.length ? "UNLOCKS" : "EXPLORE ALONGSIDE"}</small>
           {options.map((x) => (
             <button
@@ -78,9 +99,10 @@ export function Dependencies() {
               {x.name}
             </button>
           ))}
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </section>
+    </MotionConfig>
   );
 }
 const tiers = [

@@ -5,14 +5,13 @@ import {
   ChevronDown,
   Shuffle,
   Maximize,
-  Pause,
-  Play,
   StepBack,
   StepForward,
   RotateCcw,
   Minimize,
   Settings2,
 } from "lucide-react";
+import { SvgPathMorphing } from "@/components/ui/svg-path-morphing";
 import { labs, sample, get } from "./course";
 import { trace, pseudo, Frame } from "./engine";
 export type Input = [number[], number];
@@ -401,20 +400,17 @@ export default function Lab({
         <button title="Previous step" disabled={!p} onClick={() => seek(p - 1)}>
           <StepBack />
         </button>
-        <button
-          className="round"
-          title={playing ? "Pause" : "Play"}
-          onClick={() => {
+        <SvgPathMorphing
+          size={20}
+          strokeWidth={2.2}
+          playing={playing}
+          onToggle={() => {
             if (p === last) set(0);
             play(!playing);
           }}
-        >
-          {playing ? (
-            <Pause fill="currentColor" />
-          ) : (
-            <Play fill="currentColor" />
-          )}
-        </button>
+          title={playing ? "Pause" : "Play"}
+          className="round"
+        />
         <button
           title="Next step"
           disabled={p === last}

@@ -1,7 +1,10 @@
 "use client";
+import { MotionConfig } from "motion/react";
+import { PointerHighlight } from "@/components/ui/pointer-highlight";
 import { useState } from "react";
 import { experiments } from "./studio/registry";
 import { algorithms, type AlgorithmFamily } from "./algorithms";
+import { motion } from "motion/react";
 
 const familyNames: Record<AlgorithmFamily, string> = {
   array: "Arrays & aggregation",
@@ -56,7 +59,7 @@ export default function AlgorithmIndex() {
       <div className="graph-intro">
         <div>
           <small>ALGORITHM INDEX</small>
-          <h1>Visual Lab</h1>
+          <MotionConfig reducedMotion="user"><h1>Visual <PointerHighlight containerClassName="inline-block align-baseline"><span>Lab</span></PointerHighlight></h1></MotionConfig>
           <p>
             Edit a program, step through its decisions, then change the input to
             test your prediction.
@@ -97,11 +100,18 @@ export default function AlgorithmIndex() {
       {family === "All" && !q && (
         <div className="featured">
           {["dijkstra", "coins", "avl"].map((id, i) => (
-            <a key={id} href={"#studio/" + id}>
+            <motion.a
+              key={id}
+              href={"#studio/" + id}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.5, delay: i * 0.08, ease: "easeOut" }}
+            >
               <svg viewBox="0 0 240 98" aria-hidden="true">
                 {i === 1 ? (
                   Array.from({ length: 18 }, (_, j) => (
-                    <rect
+                    <motion.rect
                       key={j}
                       x={18 + 34 * (j % 6)}
                       y={9 + 29 * Math.floor(j / 6)}
@@ -115,11 +125,15 @@ export default function AlgorithmIndex() {
                             ? "var(--blue)"
                             : "var(--line2)"
                       }
+                      initial={{ opacity: 0 }}
+                      whileInView={{ opacity: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.3, delay: j * 0.03 }}
                     />
                   ))
                 ) : (
                   <>
-                    <path
+                    <motion.path
                       d={
                         i
                           ? "M60 50L120 16L180 50M30 83L60 50L90 83M150 83L180 50L210 83"
@@ -128,6 +142,10 @@ export default function AlgorithmIndex() {
                       stroke="var(--line2)"
                       strokeWidth={3}
                       fill="none"
+                      initial={{ pathLength: 0 }}
+                      whileInView={{ pathLength: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1.1, delay: 0.15, ease: "easeInOut" }}
                     />
                     {(i
                       ? [
@@ -146,12 +164,16 @@ export default function AlgorithmIndex() {
                           [211, 50],
                         ]
                     ).map(([cx, cy], j) => (
-                      <circle
+                      <motion.circle
                         key={j}
                         cx={cx}
                         cy={cy}
                         r="10"
                         fill={j % 3 ? "var(--blue)" : "var(--accent)"}
+                        initial={{ opacity: 0 }}
+                        whileInView={{ opacity: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.3, delay: 0.45 + j * 0.07 }}
                       />
                     ))}
                   </>
@@ -170,7 +192,7 @@ export default function AlgorithmIndex() {
                 }{" "}
                 ↗
               </strong>
-            </a>
+            </motion.a>
           ))}
         </div>
       )}

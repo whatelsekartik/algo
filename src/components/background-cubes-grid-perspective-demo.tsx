@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { Pause, Play } from "lucide-react";
+import { SvgPathMorphing } from "@/components/ui/svg-path-morphing";
 
 const BackgroundCubesGrid = dynamic(
   () =>
@@ -26,6 +26,7 @@ export default function BackgroundCubesGridPerspectiveDemo({
   const [animated, setAnimated] = useState(false);
   const unavailable = useCallback(() => setAnimated(false), []);
   const [paused, setPaused] = useState(false);
+  const glowRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     function sync() {
@@ -36,7 +37,19 @@ export default function BackgroundCubesGridPerspectiveDemo({
     return () => preference.removeEventListener("change", sync);
   }, []);
   return (
-    <div className="hero cubeHero">
+    <div
+      className="hero cubeHero"
+      onPointerMove={(e) => {
+        const glow = glowRef.current;
+        if (!glow) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        glow.style.transform = `translate(${e.clientX - rect.left - 128}px, ${e.clientY - rect.top - 128}px)`;
+        glow.style.opacity = "1";
+      }}
+      onPointerLeave={() => {
+        if (glowRef.current) glowRef.current.style.opacity = "0";
+      }}
+    >
       <div
         className="cubeField pointer-events-none absolute inset-y-0 -z-10 overflow-hidden"
         aria-hidden="true"
@@ -57,17 +70,28 @@ export default function BackgroundCubesGridPerspectiveDemo({
         )}
         <div className="cubeShade absolute inset-0" />
       </div>
+      {animated && (
+        <div
+          ref={glowRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 size-64 rounded-full opacity-0 blur-3xl transition-[opacity,transform] duration-200 ease-out"
+          style={{
+            background: light
+              ? "rgba(255, 97, 39, 0.16)"
+              : "rgba(255, 97, 39, 0.22)",
+          }}
+        />
+      )}
       {children}
       {animated && (
-        <button
-          type="button"
-          className="cubeToggle"
-          onClick={() => setPaused(!paused)}
-          aria-label={paused ? "Resume cube animation" : "Pause cube animation"}
+        <SvgPathMorphing
+          size={18}
+          strokeWidth={2.2}
+          playing={paused}
+          onToggle={() => setPaused(!paused)}
           title={paused ? "Resume cube animation" : "Pause cube animation"}
-        >
-          {paused ? <Play /> : <Pause />}
-        </button>
+          className="cubeToggle"
+        />
       )}
     </div>
   );

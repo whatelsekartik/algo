@@ -174,7 +174,12 @@ function Workshop({
             save("pin-" + item.id, data["pin-" + item.id] ? "" : "yes")
           }
         >
-          <Bookmark fill={data["pin-" + item.id] ? "var(--blue)" : "none"} />
+          <span
+            key={data["pin-" + item.id] ? "on" : "off"}
+            className="bookmark-pop"
+          >
+            <Bookmark fill={data["pin-" + item.id] ? "var(--blue)" : "none"} />
+          </span>
         </button>
         <span className="grow" />
         <a

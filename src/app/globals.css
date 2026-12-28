@@ -1734,3 +1734,118 @@ details p,
 .edit-ops li.op-insert code { color:var(--green, #35cdb2); }
 .edit-ops li.op-delete code { color:var(--red, #f87171); }
 @media(max-width:640px) { .interval-board svg { min-width:520px; } }
+
+/* Motion utilities (Batch 1+2): bookmark pop, art float, chevron nudge, arrow hover */
+@keyframes bookmark-pop {
+  0% { transform: scale(0.55); }
+  55% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+.bookmark-pop {
+  display: inline-flex;
+  animation: bookmark-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes art-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+svg.art {
+  animation: art-float 7s ease-in-out infinite;
+}
+svg.lucide-chevron-down {
+  transition: transform 0.2s ease;
+}
+label:hover svg.lucide-chevron-down,
+button:hover svg.lucide-chevron-down {
+  transform: translateY(2px);
+}
+svg.lucide-arrow-right,
+svg.lucide-arrow-up-right {
+  transition: transform 0.2s ease;
+}
+a:hover svg.lucide-arrow-right {
+  transform: translateX(3px);
+}
+a:hover svg.lucide-arrow-up-right {
+  transform: translate(2px, -2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bookmark-pop,
+  svg.art {
+    animation: none;
+  }
+  svg.lucide-chevron-down,
+  svg.lucide-arrow-right,
+  svg.lucide-arrow-up-right {
+    transition: none;
+  }
+  label:hover svg.lucide-chevron-down,
+  button:hover svg.lucide-chevron-down,
+  a:hover svg.lucide-arrow-right,
+  a:hover svg.lucide-arrow-up-right {
+    transform: none;
+  }
+}
+
+/* Batch 3: per-lab SVG transitions + transport squash + menu brand */
+.graph-canvas svg :is(path, line, circle, rect),
+.tree-svg-scroll svg :is(path, line, circle, rect),
+.network svg :is(path, line, circle, rect),
+.interval-board svg :is(path, line, circle, rect) {
+  transition: opacity 0.35s ease, stroke 0.35s ease, fill 0.35s ease;
+}
+.controls button,
+.dp-controls button,
+.cubeToggle,
+.warmup button {
+  transition: transform 0.15s ease;
+}
+.controls button:active,
+.dp-controls button:active,
+.cubeToggle:active,
+.warmup button:active {
+  transform: scale(0.94);
+}
+.menuBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .graph-canvas svg :is(path, line, circle, rect),
+  .tree-svg-scroll svg :is(path, line, circle, rect),
+  .network svg :is(path, line, circle, rect),
+  .interval-board svg :is(path, line, circle, rect) {
+    transition: none;
+  }
+  .controls button,
+  .dp-controls button,
+  .cubeToggle,
+  .warmup button {
+    transition: none;
+  }
+  .controls button:active,
+  .dp-controls button:active,
+  .cubeToggle:active,
+  .warmup button:active {
+    transform: none;
+  }
+}
+
+/* Homepage Aceternity showcase sections */
+.home-showcase {
+  margin-top: 76px;
+}
+.home-showcase h2 {
+  font-size: clamp(28px, 4vw, 44px);
+  letter-spacing: -1.2px;
+  margin: 0 0 10px;
+}
+.home-fey {
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid var(--line);
+}

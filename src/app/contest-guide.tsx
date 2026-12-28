@@ -1,4 +1,6 @@
 "use client";
+import { MotionConfig } from "motion/react";
+import { PointerHighlight } from "@/components/ui/pointer-highlight";
 import { Ladder } from "./progression";
 import { useState } from "react";
 import { contestModules } from "./contest-content";
@@ -14,7 +16,7 @@ export default function ContestGuide() {
       <div className="graph-intro">
         <div>
           <small>COMPETITIVE PROGRAMMING / CONTEST LADDER</small>
-          <h1>From statement to strategy.</h1>
+          <MotionConfig reducedMotion="user"><h1>From statement to <PointerHighlight containerClassName="inline-block align-baseline"><span>strategy.</span></PointerHighlight></h1></MotionConfig>
           <p>
             Choose a level and work through its example, labs and coding
             checkpoint.

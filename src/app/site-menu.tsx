@@ -9,6 +9,7 @@ import {
   Braces,
   Boxes,
 } from "lucide-react";
+import { Logo } from "./art";
 
 const picks = [
   [
@@ -89,6 +90,10 @@ export function SiteMenu({
       </div>
       <section className="menuPane">
         <div className="menuTop">
+          <span className="menuBrand">
+            <Logo />
+            <strong>Algoground</strong>
+          </span>
           <ArrowRight size={20} />
           <button title="Close menu" onClick={close}>
             <X />

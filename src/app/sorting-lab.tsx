@@ -1,4 +1,5 @@
 "use client";
+import { SvgPathMorphing } from "@/components/ui/svg-path-morphing";
 import { useEffect, useMemo, useState } from "react";
 import { trace } from "./engine";
 import { initial, type Link } from "./studio/events";
@@ -196,7 +197,7 @@ function Playback({ kind, input }: { kind: SortKind; input: number[] }) {
               setPlaying(!playing);
             }}
           >
-            {playing ? "Pause" : "Play"}
+            <span className="flex items-center gap-2"><SvgPathMorphing bare size={15} strokeWidth={2.4} playing={playing} />{playing ? "Pause" : "Play"}</span>
           </button>
           <button
             className="secondary"
