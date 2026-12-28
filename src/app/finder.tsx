@@ -6,17 +6,10 @@ import { course, paths, groups } from "./course";
 import { languageTopics, languageNames } from "./language-content";
 import { focusLessons } from "./language-focus-content";
 import { interviewCompanies } from "./interview-questions-data";
-import { cheatsheets } from "./cheatsheets-data";
 import { program } from "./programs";
 import { allExperiments as experiments } from "./studio/registry";
 import { destinations } from "./search-index";
-import { prepTrackSections, prepInterviews } from "./prep-series-data";
-import {
-  cpArticles,
-  doocsProblems,
-  neetcodeProblems,
-  trekhlebTopics,
-} from "./collections-data";
+import { neetcodeProblems, trekhlebTopics } from "./collections-data";
 type Entry = {
   name: string;
   kind: string;
@@ -79,13 +72,6 @@ languageNames.forEach((l, i) =>
     ),
   ),
 );
-for (const sheet of cheatsheets)
-  add(
-    "Reference",
-    sheet.title,
-    "cheatsheets/" + encodeURIComponent(sheet.slug + ".md"),
-    sheet.tags.join(" "),
-  );
 for (const company of interviewCompanies)
   if (company.path)
     add(
@@ -93,18 +79,6 @@ for (const company of interviewCompanies)
       company.name,
       "interview-questions/" + encodeURIComponent(company.path),
     );
-for (const section of prepTrackSections)
-  for (const d of section.days)
-    add("Reading", d.topic, d.href.slice(1), section.title);
-for (const i of prepInterviews)
-  add("Reading", i.org + " · " + i.role, i.href.slice(1), i.author);
-for (const a of cpArticles)
-  add(
-    "Article",
-    a.title,
-    "cp-algorithms/" + encodeURIComponent(a.path),
-    a.section,
-  );
 for (const t of trekhlebTopics)
   add(
     "Article",
@@ -118,13 +92,6 @@ for (const p of neetcodeProblems)
     p.code.slice(0, 4) + " " + p.title,
     "neetcode",
     p.pattern + " " + p.difficulty + " neetcode leetcode solution",
-  );
-for (const p of doocsProblems)
-  add(
-    "Solution",
-    String(p.num).padStart(4, "0") + " " + p.title,
-    "doocs",
-    "doocs leetcode solution cc-by-sa",
   );
 export default function Finder({
   close,

@@ -143,18 +143,6 @@ export const destinations = [
       "contest bronze silver prefix sums simulation two pointers intern prep series quant devclub iitd problem of the day 40-day",
   },
   {
-    id: "prep",
-    name: "SDE Intern Prep Series (vendored)",
-    keywords:
-      "intern prep series devclub iitd 40-day quant interview experiences dsa problem of the day solutions",
-  },
-  {
-    id: "cheatsheets",
-    name: "Cheat Sheets (vendored)",
-    keywords:
-      "cheat sheet cheatsheets shortcuts bash git docker python regex reference quick tools keyboard",
-  },
-  {
     id: "interview-questions",
     name: "Interview questions by company (vendored)",
     keywords:

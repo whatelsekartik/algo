@@ -348,7 +348,18 @@ function Workshop({
                 pos={pos}
                 move={move}
                 lines={replay.code === item.code ? item.pseudocode : []}
+                onPredict={(hit) =>
+                  save("prediction-" + item.id, hit ? "hit" : "miss")
+                }
               />
+              {data["prediction-" + item.id] === "miss" && (
+                <p className="help" role="status">
+                  Your last prediction on this lab missed — it is saved to
+                  your history so the pattern comes back in revision. Step
+                  through Prediction mode again and call the next operation
+                  before revealing it.
+                </p>
+              )}
               {(!locked || pos >= replay.run.events.length - 1) && (
                 <pre className="output">
                   {replay.run.log}Returned　{print(replay.run.result)}

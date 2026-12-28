@@ -16,12 +16,9 @@ const pub = (name) => path.join(root, "public", name);
 export const pins = {
   "ta-python": "9059f70e80e3be3c987b9e7c20d63f5053b0d440",
   "ta-typescript": "19b4ced86c99815f142d4a46a028f55487b8038a",
-  "ta-javascript": "5c39e87a9a31f279c60f830ad74a845e4788a517",
   "ta-website": "2a422fdcdbbb743da6bbaab9e5c343e7456b574d",
   trekhleb: "85293e3e2b88f4d2ce330d956b139cf628aa1e82",
-  "cp-algorithms": "1de899be96f85c365e67e221bd9d964524eeb5b5",
   neetcode: "709fb846caf9e23538ebbff41f78549b596cb753",
-  doocs: "3bac10ed2d7f42c636401c8853812fd519c025c4",
 };
 
 const walkRel = (dir, base = dir, out = []) => {
@@ -49,20 +46,6 @@ const firstHeading = (text) => {
 };
 const prettify = (s) =>
   s.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim();
-const cpArticles = files["cp-algorithms"]
-  .filter((f) => f.startsWith("src/") && f.endsWith(".md"))
-  .map((f) => {
-    const text = readFileSync(path.join(pub("cp-algorithms"), f), "utf8");
-    const base = f.split("/").pop().replace(/\.md$/, "");
-    const sectionRaw = f.split("/")[1];
-    return {
-      path: f,
-      title: firstHeading(text) ?? prettify(base),
-      section: sectionRaw === "src" || !f.includes("/", 4) ? "General" : prettify(sectionRaw),
-    };
-  })
-  .sort((a, b) => a.section.localeCompare(b.section) || a.title.localeCompare(b.title));
-
 /* ---------- trekhleb: topics with an English README ---------- */
 const trekhlebTopics = [];
 for (const f of files.trekhleb) {
@@ -117,42 +100,6 @@ const neetcodeProblems = neetData
   .filter((p) => Object.keys(p.solutions).length > 0)
   .sort((a, b) => a.code.localeCompare(b.code));
 
-/* ---------- doocs: code-only slice, number/title from directory names ---------- */
-const doocsLangs = [
-  ["python", "Solution.py"],
-  ["java", "Solution.java"],
-  ["cpp", "Solution.cpp"],
-  ["javascript", "Solution.js"],
-];
-const doocsProblems = [];
-for (const rel of files.doocs) {
-  const m = rel.match(/^solution\/(\d{4}-\d{4})\/(\d{4})\.(.+)\/Solution\.(\w+)$/);
-  if (!m) continue;
-}
-const byProb = new Map();
-for (const range of ["0000-0099", "0100-0199"]) {
-  const base = path.join(pub("doocs"), "solution", range);
-  if (!existsSync(base)) continue;
-  for (const dir of readdirSync(base)) {
-    const m = dir.match(/^(\d{4})\.(.+)$/);
-    if (!m) continue;
-    const solutions = {};
-    for (const [key, fname] of doocsLangs) {
-      const rel = `solution/${range}/${dir}/${fname}`;
-      if (files.doocs.includes(rel)) solutions[key] = rel;
-    }
-    if (Object.keys(solutions).length)
-      byProb.set(`${range}/${dir}`, {
-        num: Number(m[1]),
-        title: m[2],
-        range,
-        solutions,
-      });
-  }
-}
-doocsProblems.push(...[...byProb.values()].sort((a, b) => a.num - b.num));
-const doocsBasic = files.doocs.filter((f) => f.startsWith("basic/") && f.endsWith(".md"));
-
 /* ---------- emit ---------- */
 const header = `/** Generated from the vendored snapshots — pinned upstream revisions in
  * collectionPins. Do not edit by hand. Regenerate with:
@@ -162,16 +109,11 @@ const header = `/** Generated from the vendored snapshots — pinned upstream re
 `;
 const body = `${header}export const collectionPins = ${JSON.stringify(pins, null, 1)} as Record<string, string>;
 export const collectionFiles = ${JSON.stringify(files)} as Record<string, string[]>;
-export type CpArticle = { path: string; title: string; section: string };
-export const cpArticles: CpArticle[] = ${JSON.stringify(cpArticles)};
 export type TrekhlebTopic = { dir: string; title: string; area: string; readme: string; code: string[]; tests: string[] };
 export const trekhlebTopics: TrekhlebTopic[] = ${JSON.stringify(trekhlebTopics)};
 export type LangSolutions = Partial<Record<"python" | "javascript" | "java" | "cpp", string>>;
 export type NeetcodeProblem = { code: string; title: string; pattern: string; difficulty: string; link: string; neetcode150: boolean; blind75: boolean; solutions: LangSolutions };
 export const neetcodeProblems: NeetcodeProblem[] = ${JSON.stringify(neetcodeProblems)};
-export type DoocsProblem = { num: number; title: string; range: string; solutions: LangSolutions };
-export const doocsProblems: DoocsProblem[] = ${JSON.stringify(doocsProblems)};
-export const doocsBasicArticles: string[] = ${JSON.stringify(doocsBasic)};
 `;
 writeFileSync(path.join(root, "src", "app", "collections-data.ts"), body);
 console.log(
@@ -180,5 +122,5 @@ console.log(
     .join(" · "),
 );
 console.log(
-  `cp articles ${cpArticles.length} · trekhleb topics ${trekhlebTopics.length} · neetcode problems ${neetcodeProblems.length} · doocs slice ${doocsProblems.length} · doocs basic ${doocsBasic.length}`,
+  `trekhleb topics ${trekhlebTopics.length} · neetcode problems ${neetcodeProblems.length}`,
 );

@@ -5,9 +5,8 @@ import { StepForward, Copy, Check } from "lucide-react";
 import { SvgPathMorphing } from "@/components/ui/svg-path-morphing";
 
 export function Guide({ kind }: { kind: string }) {
-  const prep = kind === "prep",
-    sheet = kind === "cheatsheets";
-  const color = prep ? "#ffb376" : sheet ? "#84dccc" : "#b7a4ff";
+  const sheet = false;
+  const color = "#b7a4ff";
   return (
     <svg
       viewBox="0 0 260 152"
@@ -56,13 +55,7 @@ export function Guide({ kind }: { kind: string }) {
           </g>
         </g>
         <path d="M124 83q6 8 13-1M105 48l10-3m20 0l10 3" />
-        {prep ? (
-          <path d="M69 26l54-19 56 19-56 18Z M175 28v27" fill="#6e88ff" />
-        ) : sheet ? (
-          <path d="M108 33V16h28v17" fill="#fff" />
-        ) : (
-          <path d="M96 114l14-7-14-7Zm28 0-14-7 14-7Z" fill="#ff8a72" />
-        )}
+        <path d="M96 114l14-7-14-7Zm28 0-14-7 14-7Z" fill="#ff8a72" />
         <g className="wavebook">
           {sheet ? (
             <path d="M187 83l-4-13 19-39 11 6-20 39Z" fill="#ffd672" />
@@ -100,7 +93,6 @@ const collectionKinds = [
   "library",
   "ta-python",
   "ta-typescript",
-  "ta-javascript",
   "ta-website",
   "trekhleb",
   "cp-algorithms",
@@ -137,34 +129,23 @@ export function ReadingBanner({
   path?: string;
   text?: string;
 }) {
-  const related =
-    kind === "cheatsheets"
-      ? matches.filter(
-          ([, name]) =>
-            name === "Language workshop" &&
-            /javascript|python|java|cpp/.test(path),
-        )
-      : matches
-          .filter(([r]) => r.test(path + " " + text.slice(0, 8000)))
-          .slice(0, 3);
+  const related = matches
+    .filter(([r]) => r.test(path + " " + text.slice(0, 8000)))
+    .slice(0, 3);
   const initial =
     topics.find(([r]) => r.test(path + " " + text.slice(0, 1800)))?.[1] ??
-    (kind === "prep" ? "bubble" : kind === "cheatsheets" ? "prefix" : "binary");
+    "binary";
   return (
     <header className="readhero">
       <Guide kind={kind} />
       <div>
         <small>
           {path ? "READING ROOM" : "REFERENCE LIBRARY"}　/　
-          {kind === "prep"
-            ? "01"
-            : kind === "cheatsheets"
-              ? "02"
-              : kind === "interview-questions"
-                ? "03"
-                : collectionKinds.includes(kind)
-                  ? "04"
-                  : "03"}
+          {kind === "interview-questions"
+            ? "03"
+            : collectionKinds.includes(kind)
+              ? "04"
+              : "03"}
         </small>
         <h1>{title}</h1>
         <div className="wrap">
@@ -175,8 +156,6 @@ export function ReadingBanner({
           ))}
           {!path && (
             <>
-              <a href="#prep">Intern prep</a>
-              <a href="#cheatsheets">Cheat sheets</a>
               <a href="#interview-questions">Companies</a>
               <a href="#library">Reference library</a>
             </>

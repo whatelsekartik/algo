@@ -33,7 +33,7 @@ The base is d504849. Inspection found a later revision than the original 15-unit
 | #languages, #language-focus | Switch implementations, predict outputs, edit runnable examples and answer checks. |
 | #patterns, #contest, #concept-map | Identify approaches, move from Bronze through advanced exploration and inspect prerequisite links. |
 | #prep, #cheatsheets, #interview-questions | Read historical sources with attribution and work through a short interactive warm-up. |
-| #library, #ta-python, #ta-typescript, #ta-javascript, #ta-website, #trekhleb, #cp-algorithms, #neetcode, #doocs | Browse eight pinned vendored libraries (TheAlgorithms Python/TypeScript/JavaScript/website, trekhleb, cp-algorithms, NeetCode and doocs solutions) with per-collection license handling; LeetCode statements are excluded throughout |
+| #library, #ta-python, #ta-typescript, #ta-website, #trekhleb, #cp-algorithms, #neetcode, #doocs | Browse five pinned MIT vendored libraries in-app (TheAlgorithms Python/TypeScript/website, trekhleb, NeetCode solutions) plus attribution cards linking cp-algorithms and doocs upstream (CC-BY-SA-4.0, not vendored); GPL-3.0 and unlicensed trees were removed before launch; LeetCode statements are excluded throughout |
 | #me | Reopen notes, bookmarks, examples and drafts, inspect check results and review due core lessons. |
 
 ## Coverage

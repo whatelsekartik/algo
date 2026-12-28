@@ -1,6 +1,7 @@
 import {
   pgTable,
   index,
+  uniqueIndex,
   text,
   primaryKey,
   timestamp,
@@ -62,3 +63,27 @@ export const history = pgTable(
   },
   (t) => [index("history_recent").on(t.owner, t.created)],
 );
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    provider: text().notNull(),
+    providerSubId: text().notNull(),
+    planCode: text().notNull(),
+    status: text().notNull(),
+    currentPeriodEnd: timestamp({ withTimezone: true }),
+    updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("subscriptions_provider_sub").on(t.providerSubId),
+    index("subscriptions_user").on(t.userId, t.updatedAt),
+  ],
+);
+export const webhookEvents = pgTable("webhook_events", {
+  eventId: text().primaryKey(),
+  provider: text().notNull(),
+  processedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+});

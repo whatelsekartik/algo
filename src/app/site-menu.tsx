@@ -13,14 +13,6 @@ import { Logo } from "./art";
 
 const picks = [
   [
-    "Git",
-    "Version control",
-    "Find commands for branches, commits and recovery.",
-    "cheatsheets/git.md",
-    "Cheat sheet",
-    GitBranch,
-  ],
-  [
     "Dijkstra",
     "Graphs",
     "Edit a network and trace the cheapest route.",
@@ -116,8 +108,6 @@ export function SiteMenu({
           <small>Resources</small>
           {[
             ["concept-map", "Concept Map"],
-            ["prep", "Internship Series"],
-            ["cheatsheets", "Cheat Sheets"],
             ["interview-questions", "Company Archive"],
             ["library", "Reference Library"],
             ["trace-your-code", "Trace Your Code"],

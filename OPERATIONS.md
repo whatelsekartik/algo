@@ -50,6 +50,31 @@ Judge0 CE quickstart (operator machine): clone https://github.com/judge0/judge0 
 
 The route requests 2 CPU seconds, 5 wall seconds, 256 MiB of memory, 64 KiB file size and no network. Request, source, stdin and upstream response limits are 56, 40, 8 and 128 KiB. Each decoded output stream is clipped after 10,000 characters. Use a hosting plan that permits the 30-second API budget. A successful student-side evaluation is feedback only. Never use workspace progress as a trusted grade.
 
+## Billing (Razorpay INR, optional Dodo USD)
+
+Paid plans are defined in `src/app/billing-plans.ts` (Free ₹0, Sprint ₹499
+one-time/45 days, Annual ₹1,999/year subscription, Founding Lifetime ₹3,999
+one-time). Public pages: `/pricing`, `/terms`, `/privacy`, `/refund-policy`,
+`/contact`; checkout UI: `/payments`. Apply `migrations/0002_billing.sql`
+(`subscriptions`, `webhook_events`) before enabling.
+
+| Env var | Purpose |
+| --- | --- |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay API keys (test keys first). Without them `/api/checkout` answers `{configured:false}` / 503 and the UI shows the launch-soon notice. |
+| `RAZORPAY_WEBHOOK_SECRET` | Secret for the webhook at `/api/webhooks/razorpay` (subscribe it to subscription + payment events). |
+| `RAZORPAY_PLAN_ANNUAL` | Razorpay subscription plan id for the Annual plan, created in the dashboard. One-time plans use orders, so they need no plan ids. |
+| `DODO_API_KEY`, `DODO_WEBHOOK_SECRET` | Only when USD checkout is enabled; webhook at `/api/webhooks/dodo`. |
+| `DODO_PRODUCT_SPRINT`, `DODO_PRODUCT_ANNUAL`, `DODO_PRODUCT_LIFETIME` | Dodo product ids per plan. |
+
+Flow: signed-in user → `POST /api/checkout` → Razorpay hosted modal →
+`POST /api/razorpay/verify` (HMAC-checked) activates the row; the webhook
+reconciles renewals/cancellations idempotently via `webhook_events`.
+Redelivered webhooks are no-ops. Never log secrets; rotate the webhook
+secret if it leaks. Verify with `GET /api/checkout` returning
+`{"razorpay":true,...}` and a test-mode payment end to end before setting
+live keys. `tests/billing.mjs` covers signature verification and fail-closed
+behaviour without a live provider.
+
 ## Verification
 
 Install Python 3, g++ with C++17 support and a full JDK with java and javac on PATH for native fixture checks. Tests compile trusted repository examples only. Review skipped tests, especially when a toolchain is missing.

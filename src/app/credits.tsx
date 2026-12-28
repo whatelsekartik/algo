@@ -209,7 +209,7 @@ export default function CreditsPage() {
         <li>
           <a href="#crt">
             <span className="prep-day">CRT</span>
-            <span>Chinese Remainder Theorem merge visualiser, embedded in the cp-algorithms article</span>
+            <span>Chinese Remainder Theorem merge visualiser (standalone lab)</span>
           </a>
         </li>
         <li>
@@ -221,7 +221,7 @@ export default function CreditsPage() {
         <li>
           <a href="#library">
             <span className="prep-day">Library</span>
-            <span>Vendored reference readers with per-collection license handling (GPL/CC-BY-SA isolated)</span>
+            <span>MIT reference readers vendored in-app; CC-BY-SA libraries linked upstream; GPL/unlicensed content removed before launch</span>
           </a>
         </li>
       </ul>

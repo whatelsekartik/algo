@@ -1,55 +1,33 @@
 # Third-party content
 
-## devclub-iitd/Intern-Prep-Series-25 — SDE Intern Prep Series 2025
+## Removed before launch — GPL / unlicensed content
 
-This repository vendors a snapshot of the public repository
-[`devclub-iitd/Intern-Prep-Series-25`](https://github.com/devclub-iitd/Intern-Prep-Series-25),
-published by **DevClub, IIT Delhi**, into `public/intern-prep-series-25/`.
+The following snapshots were previously vendored and have been **removed
+from the commercial bundle** because their licenses are incompatible with
+selling Algoground as closed-source software. Do not re-vendor them without
+a license change upstream or separate legal review:
 
-- **Pinned revision:** `b43cf4e4b51afc91ce58b867f277264208d9b869` (branch `main`, pinned 2026-12-27)
-- **What is included:** the `Daily Resources/` tree (40-day CS-fundamentals
-  notes, DSA problem-of-the-day notes and C++/Python solutions, daily quant
-  puzzle notes) and the `Interviews/` tree (first-hand internship interview
-  write-ups, attributed to their authors).
-- **What is excluded:** the upstream `README.md` (its WhatsApp group invite is
-  not reproduced) and the upstream `.gitignore`.
-- **Modifications:** eleven DSA notes contained a personal phone number in a
-  "doubts/issues" footer; those lines were removed. No other text was altered.
-- **Attribution:** all content belongs to DevClub, IIT Delhi and the individual
-  authors named inside the interview write-ups. Algoground links every page
-  back to this notice and shows the source link prominently.
-
-### License status — read before redistributing
-
-The upstream repository is **public but carries no LICENSE file**. It is not,
-strictly speaking, open source; under default copyright rules the authors
-retain all rights. The content is vendored here because the maintainer of this
-repository directed its integration into this project. If you fork, republish
-or reuse `public/intern-prep-series-25/`, you do so on your own assessment of
-that risk, and we ask that you keep this notice and the in-app attribution
-in place and respect any upstream licensing terms should they change.
-
-Note that upstream `main` may contain fixes or additions that post-date the
-pinned revision. To re-vendor, diff upstream against this snapshot rather than
-copying over it blindly.
+- **`devclub-iitd/Intern-Prep-Series-25`** (was `public/intern-prep-series-25/`,
+  pinned `b43cf4e4b51afc91ce58b867f277264208d9b869`): the upstream repository
+  is public but carries **no LICENSE file**, so default copyright applies and
+  there is no permission to redistribute. Removed entirely, including its
+  generated indexes. Link upstream instead if needed.
+- **`Fechin/reference`** cheat sheets (was `public/cheatsheets/`, pinned
+  `2e22f6e56a0bb6c26d526fc08eeb6592374c30e8`): **GPL-3.0**. Removed from the
+  bundle; the reader and generated index were deleted with it. cheatsheets.zip
+  remains available upstream under GPL-3.0.
+- **`TheAlgorithms/JavaScript`** (was `public/ta-javascript/`, pinned
+  `5c39e87a9a31f279c60f830ad74a845e4788a517`): **GPL-3.0**, unlike its MIT
+  Python/TypeScript siblings. Removed from the bundle rather than kept as an
+  isolated tree, so no GPL code ships inside a paid product. The MIT
+  Python/TypeScript trees below stay.
 
 ## Fechin/reference — Cheat Sheets for Developers (cheatsheets.zip)
 
-This repository vendors the cheat-sheet content of the public repository
-[`Fechin/reference`](https://github.com/Fechin/reference), the source of
-[cheatsheets.zip](https://cheatsheets.zip/), into `public/cheatsheets/`.
-
-- **Pinned revision:** `2e22f6e56a0bb6c26d526fc08eeb6592374c30e8` (branch `main`, pinned 2026-12-27)
-- **What is included:** the 217 cheat sheets from `source/_posts/`, unmodified, and the
-  upstream `LICENSE` (GPL-3.0). Titles, categories and tags are mirrored in
-  generated `src/app/cheatsheets-data.ts` for indexing.
-- **What is excluded:** the rest of the upstream site source (Hexo/nginx/Docker
-  tooling, 39 MB of site image assets in `source/assets/`, analytics, themes).
-- **Modifications:** none on disk. Hexo layout annotations (`{.row-span-2}` and
-  similar) are stripped only at render time by the in-app reader.
-- **License:** GPL-3.0. The vendored copies and the in-app reader's display of
-  them remain GPL-3.0; keep the LICENSE file and this notice when redistributing.
-  Algoground's own source is not a derivative work of the cheat sheets.
+Removed before launch — see "Removed before launch" above. The content is
+GPL-3.0 upstream at [`Fechin/reference`](https://github.com/Fechin/reference)
+(pinned `2e22f6e56a0bb6c26d526fc08eeb6592374c30e8`); it is no longer vendored
+or displayed in Algoground.
 
 ## realabbas/big-companies-interview-questions
 
@@ -76,13 +54,14 @@ into `public/big-companies-interview-questions/`.
 
 ## Reference Library collections (pinned 2026-12-28)
 
-The eight collections below are vendored as read-only pinned snapshots under
+Five collections below are vendored as read-only pinned snapshots under
 `public/<slug>/`, browsed in-app at `#library` (and `#<slug>/…` per file)
-through the shared vendored-doc reader. Indexes are generated into
-`src/app/collections-data.ts` by `scripts/gen-collections.mjs` — regenerate
-after re-vendoring; keep the SHAs below, the generator pins and this file in
-sync. No vendored file content is modified; front matter is stripped and
-LaTeX is rendered only at display time.
+through the shared vendored-doc reader. Two more (cp-algorithms, doocs) are
+**linked upstream** instead of vendored — see their entries. Indexes are
+generated into `src/app/collections-data.ts` by `scripts/gen-collections.mjs`
+— regenerate after re-vendoring; keep the SHAs below, the generator pins and
+this file in sync. No vendored file content is modified; front matter is
+stripped and LaTeX is rendered only at display time.
 
 ### TheAlgorithms/Python — MIT
 
@@ -105,21 +84,12 @@ LaTeX is rendered only at display time.
 - **Excluded:** `.github/` and formatter/babel configuration files.
 - **License:** MIT.
 
-### TheAlgorithms/JavaScript — GPL-3.0 (isolated tree — read this)
+### TheAlgorithms/JavaScript — GPL-3.0 (removed)
 
-- **Upstream:** [`TheAlgorithms/JavaScript`](https://github.com/TheAlgorithms/JavaScript), branch `master`
-- **Pinned revision:** `5c39e87a9a31f279c60f830ad74a845e4788a517`
-- **Included:** 732 files — all `.js` implementation and test files, top-level
-  Markdown and the upstream `LICENSE` (GPL-3.0).
-- **Excluded:** `.github/`, `.husky/` and formatter configuration files.
-- **License isolation:** unlike the MIT Python/TypeScript trees above, this
-  collection is GPL-3.0. It is vendored as a separate, read-only tree under
-  `public/ta-javascript/`, served as static text for browsing. It is not
-  imported, compiled, linked or merged into Algoground's own source, and no
-  Algoground code is a derivative work of it. Do not copy code from this tree
-  into Algoground (or into any non-GPL-3.0 work) without accepting GPL-3.0 for
-  the result. Redistributing this tree requires keeping its LICENSE and this
-  notice, and GPL-3.0 applies to the tree itself.
+Removed before launch — see "Removed before launch" above. Upstream:
+[`TheAlgorithms/JavaScript`](https://github.com/TheAlgorithms/JavaScript),
+previously pinned `5c39e87a9a31f279c60f830ad74a845e4788a517`. GPL-3.0 code does
+not ship inside the paid product; use the MIT Python/TypeScript trees above.
 
 ### TheAlgorithms/website — MIT (source snapshot)
 
@@ -152,19 +122,17 @@ LaTeX is rendered only at display time.
 - **License:** MIT (© Oleksii Trekhleb). Keep the LICENSE file when
   redistributing.
 
-### cp-algorithms — CC-BY-SA-4.0
+### cp-algorithms — CC-BY-SA-4.0 (linked upstream, not vendored)
 
 - **Upstream:** [`cp-algorithms/cp-algorithms`](https://github.com/cp-algorithms/cp-algorithms), branch `main`
-- **Pinned revision:** `1de899be96f85c365e67e221bd9d964524eeb5b5`
-- **Included:** 241 files — 170 articles under `src/` (`.md`, unmodified,
-  including front matter), their diagram PNGs, standalone `.cpp`/`.py`/`.h`
-  files under `src/`, and the upstream `LICENSE` and `README.md`.
-- **Excluded:** `test/`, `scripts/`, `preview/`, and site-build assets under
-  `src/` (HTML/CSS/JS overrides, favicons).
-- **License:** CC-BY-SA-4.0. Credit the cp-algorithms authors, link the
-  license (vendored `LICENSE`), and release any edited or adapted version of
-  this text under CC-BY-SA-4.0. The vendored copies are verbatim; Algoground's
-  own lessons are independent writing, not adaptations of these articles.
+- **Previously pinned revision:** `1de899be96f85c365e67e221bd9d964524eeb5b5`
+- **Status:** linked upstream, not vendored. Algoground shows an attribution
+  card at `#cp-algorithms` linking to the upstream articles; no article text
+  is reproduced, so no share-alike obligation attaches to Algoground's own
+  writing. (The CRT visualiser that was embedded in the vendored article now
+  lives standalone at `#crt`.)
+- **License (upstream):** CC-BY-SA-4.0. Credit the cp-algorithms authors and
+  follow CC-BY-SA-4.0 for anything taken from upstream.
 
 ### neetcode-gh/leetcode — MIT (solutions only; no problem statements)
 
@@ -184,27 +152,17 @@ LaTeX is rendered only at display time.
   statements are LeetCode's copyrighted material and are **not** reproduced
   here; the in-app index links each problem upstream for its statement.
 
-### doocs/leetcode — CC-BY-SA-4.0 (code-only slice; no problem statements)
+### doocs/leetcode — CC-BY-SA-4.0 (linked upstream, not vendored; no problem statements)
 
 - **Upstream:** [`doocs/leetcode`](https://github.com/doocs/leetcode), branch `main`
-- **Pinned revision:** `3bac10ed2d7f42c636401c8853812fd519c025c4`
-- **Included:** 693 files — `Solution.py`, `Solution.java`, `Solution.cpp`
-  and `Solution.js` for problems 1–199 (`solution/0000-0099/` and
-  `solution/0100-0199/`; 195 problems have at least one of these four
-  languages), the theory articles under `basic/` (13 Markdown files), the
-  upstream `LICENSE`, `README.md` and `README_EN.md` indexes.
-- **Excluded:** everything else — the remaining problem ranges (200–4154),
-  the LCCI/LCOF/LCOF2/LCP/LCS books, all other languages, `images/`,
-  `scripts/` and tooling, and — critically — every per-problem `README.md`.
-  Those upstream READMEs reproduce LeetCode problem statements (in Chinese
-  and English), which the CC-BY-SA license for doocs' own writing does not
-  cover; only problem numbers/titles (from directory names) and solution
-  code are vendored. Full solutions with statements remain upstream.
-- **License:** CC-BY-SA-4.0 for the vendored code and articles. Credit the
-  doocs contributors, link the license (vendored `LICENSE`), and release
-  adaptations of the vendored material under CC-BY-SA-4.0. Upstream also
-  asks those reprinting commercially to contact `@yanglbme`; the vendored
-  tree keeps attribution in-app regardless.
+- **Previously pinned revision:** `3bac10ed2d7f42c636401c8853812fd519c025c4`
+- **Status:** linked upstream, not vendored. Algoground shows an attribution
+  card at `#doocs` linking to the upstream bank; no solution code or article
+  text is reproduced, so CC-BY-SA-4.0 stays upstream. LeetCode problem
+  statements are never reproduced anywhere in Algoground.
+- **License (upstream):** CC-BY-SA-4.0 for doocs contributors' own writing.
+  Upstream also asks those reprinting commercially to contact `@yanglbme`;
+  Algoground links with attribution instead of reprinting.
 
 ## Pattern lab and comparison tools
 

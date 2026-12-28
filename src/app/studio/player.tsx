@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   SkipBack,
   SkipForward,
@@ -260,6 +260,7 @@ export function Player({
   pick,
   pos,
   move,
+  onPredict,
 }: {
   run: Run;
   mode: string;
@@ -270,10 +271,13 @@ export function Player({
   pick?: (i: number) => void;
   pos: number;
   move: (p: number) => void;
+  /** Fired once per step position with the first prediction's outcome. */
+  onPredict?: (hit: boolean) => void;
 }) {
   const track = useMemo(() => timeline(run.events), [run]);
   const [prediction, predict] = useState(""),
     [verdict, answer] = useState("");
+  const attempted = useRef<Set<number>>(new Set());
   const [speed, setSpeed] = useState(1),
     [playing, play] = useState(false);
   const last = track.events.length - 1;
@@ -418,6 +422,10 @@ export function Player({
                     className="secondary"
                     onClick={() => {
                       predict(String(p));
+                      if (!attempted.current.has(p)) {
+                        attempted.current.add(p);
+                        onPredict?.(type === track.events[p + 1].type);
+                      }
                       if (locked) {
                         if (type === track.events[p + 1].type) {
                           move(p + 1);

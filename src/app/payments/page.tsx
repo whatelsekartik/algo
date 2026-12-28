@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { PointerHighlight } from "@/components/ui/pointer-highlight";
@@ -9,188 +10,191 @@ import ThreeDMarqueeDemo from "@/components/3d-marquee-demo";
 import { FeyCards } from "@/components/ui/fey-cards";
 import { SvgPathMorphing } from "@/components/ui/svg-path-morphing";
 import { Logo } from "../art";
+import { PLANS, inr, planByCode, type PlanCode } from "../billing-plans";
 
-type BillingPeriod = "monthly" | "yearly";
-type PaymentMethod = "card" | "upi" | "bank";
-type CheckoutStatus = "idle" | "processing" | "success";
+type CheckoutStatus = "idle" | "processing" | "success" | "error";
 
-type Plan = {
-  id: string;
-  name: string;
-  description: string;
-  monthly: number;
-  yearlyMonthly: number;
-  yearlyTotal: number;
-  badge?: string;
-  features: string[];
+type RazorpayResponse = {
+  razorpay_payment_id: string;
+  razorpay_subscription_id?: string;
+  razorpay_order_id?: string;
+  razorpay_signature: string;
 };
+type RazorpayModal = {
+  open: () => void;
+  on: (event: string, cb: () => void) => void;
+};
+type RazorpayCtor = new (options: Record<string, unknown>) => RazorpayModal;
 
-const plans: Plan[] = [
-  {
-    id: "starter",
-    name: "Starter",
-    description: "For trying the workspace and learning the ropes.",
-    monthly: 0,
-    yearlyMonthly: 0,
-    yearlyTotal: 0,
-    features: ["Core algorithm visualisations", "Community progress tracking", "1 workspace"],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    description: "For focused interview prep and daily practice.",
-    monthly: 499,
-    yearlyMonthly: 399,
-    yearlyTotal: 4788,
-    badge: "Most popular",
-    features: [
-      "Everything in Starter",
-      "Unlimited workspaces and drills",
-      "Advanced labs, revision and analytics",
-      "Priority new-problem drops",
-    ],
-  },
-  {
-    id: "team",
-    name: "Team",
-    description: "For classes, bootcamps and study groups.",
-    monthly: 1499,
-    yearlyMonthly: 1199,
-    yearlyTotal: 14388,
-    features: [
-      "Everything in Pro",
-      "Shared team boards and rooms",
-      "Admin controls and member invites",
-      "Team progress reports",
-    ],
-  },
-];
-
-const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank"];
-const money = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
-
-const inputClass =
-  "w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-950 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900 dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-white/60";
-const labelClass = "block text-sm font-medium text-neutral-800 dark:text-neutral-100";
-const helperClass = "mt-1.5 text-xs text-neutral-500 dark:text-neutral-400";
-const errorClass = "mt-1.5 text-xs font-medium text-red-600 dark:text-red-400";
-
-function formatCardNumber(value: string) {
-  return value
-    .replace(/\D/g, "")
-    .slice(0, 16)
-    .replace(/(\d{4})(?=\d)/g, "$1 ");
+let razorpayScript: Promise<boolean> | undefined;
+function loadRazorpay(): Promise<boolean> {
+  if (!razorpayScript) {
+    razorpayScript = new Promise((resolve) => {
+      if ((window as unknown as { Razorpay?: RazorpayCtor }).Razorpay)
+        return resolve(true);
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  }
+  return razorpayScript;
 }
 
-function formatExpiry(value: string) {
-  const digits = value.replace(/\D/g, "").slice(0, 4);
-  return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
-}
-
-export default function PaymentsPage() {
+function PaymentsInner() {
+  const params = useSearchParams();
+  const initialPlan = planByCode(params.get("plan") ?? "")?.code ?? "annual";
   const [light, setLight] = useState(false);
-  const [period, setPeriod] = useState<BillingPeriod>("monthly");
-  const [selectedPlanId, setSelectedPlanId] = useState("pro");
-  const [method, setMethod] = useState<PaymentMethod>("card");
+  const [selectedPlanId, setSelectedPlanId] = useState<PlanCode>(initialPlan);
   const [status, setStatus] = useState<CheckoutStatus>("idle");
-  const [orderId, setOrderId] = useState("");
+  const [notice, setNotice] = useState("");
+  const [paidRef, setPaidRef] = useState("");
   const [openFaq, setOpenFaq] = useState(0);
-  const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    cardNumber: "",
-    expiry: "",
-    cvc: "",
-    upiId: "",
-    bank: banks[0],
-  });
 
-  const selectedPlan = plans.find((plan) => plan.id === selectedPlanId) ?? plans[1];
-  const subtotal = period === "monthly" ? selectedPlan.monthly : selectedPlan.yearlyTotal;
-  const tax = Math.round(subtotal * 0.18);
-  const total = subtotal + tax;
-  const cardLast4 = form.cardNumber.replace(/\D/g, "").slice(-4);
+  const selectedPlan =
+    PLANS.find((plan) => plan.code === selectedPlanId) ?? PLANS[2];
+  const total = selectedPlan.inr;
 
-  const paymentDetail = useMemo(() => {
-    if (method === "upi") return form.upiId || "UPI";
-    if (method === "bank") return form.bank;
-    return cardLast4 ? `Card ending ${cardLast4}` : "Card";
-  }, [cardLast4, form.bank, form.upiId, method]);
+  const planSummary =
+    selectedPlan.kind === "free"
+      ? "Free forever"
+      : selectedPlan.kind === "subscription"
+        ? `${inr(selectedPlan.inr)} / year · renews until cancelled`
+        : `${inr(selectedPlan.inr)} one-time`;
 
-  function updateField(field: keyof typeof form, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined }));
-    if (status === "success") setStatus("idle");
-  }
-
-  function validate() {
-    const nextErrors: Partial<Record<string, string>> = {};
-
-    if (form.name.trim().length < 2) nextErrors.name = "Enter the name shown on the payment account.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      nextErrors.email = "Enter a valid email address for receipts and account access.";
-    }
-
-    if (total > 0 && method === "card") {
-      const digits = form.cardNumber.replace(/\D/g, "");
-      if (digits.length < 15 || digits.length > 16) nextErrors.cardNumber = "Enter a valid 15 or 16 digit card number.";
-      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(form.expiry)) {
-        nextErrors.expiry = "Use MM/YY format.";
-      } else {
-        const [month, year] = form.expiry.split("/").map(Number);
-        const expires = new Date(2000 + year, month, 0, 23, 59, 59);
-        if (expires < new Date()) nextErrors.expiry = "This card has expired.";
-      }
-      if (!/^\d{3,4}$/.test(form.cvc)) nextErrors.cvc = "Enter the 3 or 4 digit security code.";
-    }
-
-    if (total > 0 && method === "upi" && !/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(form.upiId.trim())) {
-      nextErrors.upiId = "Enter a valid UPI ID, for example name@okbank.";
-    }
-    if (total > 0 && method === "bank" && !form.bank) nextErrors.bank = "Choose your bank to continue.";
-
-    setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
-  }
-
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (status === "processing" || !validate()) return;
-
-    setStatus("processing");
-    window.setTimeout(() => {
-      setOrderId(`AG-${Math.random().toString(36).slice(2, 8).toUpperCase()}`);
+  async function handleCheckout() {
+    if (status === "processing") return;
+    setNotice("");
+    if (selectedPlan.kind === "free") {
+      setPaidRef("");
       setStatus("success");
-    }, 900);
-  }
-
-  function resetDemo() {
-    setStatus("idle");
-    setOrderId("");
-    setErrors({});
+      return;
+    }
+    setStatus("processing");
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: selectedPlan.code, currency: "INR" }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        configured?: boolean;
+        provider?: string;
+        keyId?: string;
+        subscriptionId?: string;
+        orderId?: string;
+        amount?: number;
+        currency?: string;
+        checkoutUrl?: string;
+        error?: string;
+      } | null;
+      if (!res.ok || !data) {
+        setStatus("error");
+        setNotice(
+          data?.configured === false
+            ? "Payments are launching very soon — the Sprint and Annual plans open shortly. Email us via /contact to be first in line."
+            : res.status === 401
+              ? "Sign in with GitHub from the workspace first, then come back to check out."
+              : (data?.error ?? "Checkout could not start. Please try again."),
+        );
+        return;
+      }
+      if (data.provider === "dodo" && data.checkoutUrl) {
+        window.location.assign(data.checkoutUrl);
+        return;
+      }
+      if (!(await loadRazorpay())) {
+        setStatus("error");
+        setNotice(
+          "Could not load Razorpay's secure checkout — check your connection or disable blockers, then try again.",
+        );
+        return;
+      }
+      const Razorpay = (window as unknown as { Razorpay: RazorpayCtor })
+        .Razorpay;
+      const modal = new Razorpay({
+        key: data.keyId,
+        subscription_id: data.subscriptionId,
+        order_id: data.orderId,
+        amount: data.amount,
+        currency: data.currency ?? "INR",
+        name: "Algoground",
+        description: `${selectedPlan.name} — ${inr(selectedPlan.inr)}`,
+        notes: { plan_code: selectedPlan.code },
+        theme: { color: "#111827" },
+        handler: async (response: RazorpayResponse) => {
+          const verify = await fetch("/api/razorpay/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(response),
+          });
+          const result = (await verify.json().catch(() => null)) as {
+            ok?: boolean;
+            error?: string;
+          } | null;
+          if (verify.ok && result?.ok) {
+            setPaidRef(
+              response.razorpay_payment_id ||
+                response.razorpay_subscription_id ||
+                "",
+            );
+            setStatus("success");
+          } else {
+            setStatus("error");
+            setNotice(
+              result?.error ??
+                "Payment received but verification is pending — if access does not appear in a minute, email us with your payment id.",
+            );
+          }
+        },
+      });
+      modal.on("payment.failed", () => {
+        setStatus("error");
+        setNotice(
+          "The payment did not go through. No charge was completed — try another method.",
+        );
+      });
+      setStatus("idle");
+      modal.open();
+    } catch {
+      setStatus("error");
+      setNotice("Something went wrong starting checkout. Please try again.");
+    }
   }
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className={light ? "app light" : "app dark"} style={{ overflow: "clip" }}>
+      <main
+        className={light ? "app light" : "app dark"}
+        style={{ overflow: "clip" }}
+      >
         <div className="min-h-screen bg-neutral-50 pt-16 text-neutral-950 dark:bg-black dark:text-white">
           <header className="fixed inset-x-0 top-0 z-[100] border-b border-neutral-200/80 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-black/85">
             <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-              <Link href="/" className="flex items-center gap-2.5 text-base font-bold tracking-tight text-neutral-950 dark:text-white">
-                <span className="inline-flex [&_svg]:size-7" aria-hidden="true">
-                  <Logo />
+              <Link
+                href="/"
+                className="flex items-center gap-2.5 text-base font-bold tracking-tight text-neutral-950 dark:text-white"
+              >
+                <Logo />
+                Algoground{" "}
+                <span className="font-medium text-neutral-500 dark:text-neutral-400">
+                  / Payments
                 </span>
-                Algoground <span className="font-medium text-neutral-500 dark:text-neutral-400">/ Payments</span>
               </Link>
               <div className="flex items-center gap-3">
-                <a href="#checkout" className="hidden text-sm font-medium text-neutral-600 transition hover:text-neutral-950 sm:inline-flex dark:text-neutral-300 dark:hover:text-white">
+                <a
+                  href="#checkout"
+                  className="hidden text-sm font-medium text-neutral-600 transition hover:text-neutral-950 sm:inline-flex dark:text-neutral-300 dark:hover:text-white"
+                >
                   Checkout
                 </a>
+                <Link
+                  href="/pricing"
+                  className="hidden text-sm font-medium text-neutral-600 transition hover:text-neutral-950 sm:inline-flex dark:text-neutral-300 dark:hover:text-white"
+                >
+                  Pricing
+                </Link>
                 <button
                   type="button"
                   onClick={() => setLight((current) => !current)}
@@ -217,29 +221,49 @@ export default function PaymentsPage() {
                   </PointerHighlight>
                 </h1>
                 <p className="mt-6 max-w-xl text-lg leading-8 text-neutral-600 dark:text-neutral-300">
-                  Upgrade your workspace, invite your team and keep every receipt in one place. This demo checkout uses the
-                  tilted 3D-marquee look, morphing personalised SVG controls and fanning Fey cards from Aceternity UI.
+                  Upgrade your workspace and keep every receipt in one place.
+                  Cards, UPI and net banking run on Razorpay&rsquo;s hosted
+                  checkout — your payment details never touch our servers, and
+                  access activates the moment the payment verifies.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <a href="#checkout" className="inline-flex items-center justify-center rounded-full bg-neutral-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200">
+                  <a
+                    href="#checkout"
+                    className="inline-flex items-center justify-center rounded-full bg-neutral-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200"
+                  >
                     Start checkout
                   </a>
-                  <a href="#plans" className="inline-flex items-center justify-center rounded-full border border-neutral-300 bg-white/70 px-6 py-3 text-sm font-semibold text-neutral-900 transition hover:border-neutral-950 dark:border-white/20 dark:bg-transparent dark:text-white dark:hover:border-white">
+                  <Link
+                    href="/pricing"
+                    className="inline-flex items-center justify-center rounded-full border border-neutral-300 bg-white/70 px-6 py-3 text-sm font-semibold text-neutral-900 transition hover:border-neutral-950 dark:border-white/20 dark:bg-transparent dark:text-white dark:hover:border-white"
+                  >
                     Compare plans
-                  </a>
+                  </Link>
                 </div>
                 <dl className="mt-10 grid max-w-xl grid-cols-3 gap-4 text-sm">
                   <div>
-                    <dt className="text-neutral-500 dark:text-neutral-400">Uptime</dt>
-                    <dd className="mt-1 font-semibold text-neutral-950 dark:text-white">99.99%</dd>
+                    <dt className="text-neutral-500 dark:text-neutral-400">
+                      Refunds
+                    </dt>
+                    <dd className="mt-1 font-semibold text-neutral-950 dark:text-white">
+                      7-day cooling-off
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-neutral-500 dark:text-neutral-400">Methods</dt>
-                    <dd className="mt-1 font-semibold text-neutral-950 dark:text-white">Cards · UPI · Banks</dd>
+                    <dt className="text-neutral-500 dark:text-neutral-400">
+                      Methods
+                    </dt>
+                    <dd className="mt-1 font-semibold text-neutral-950 dark:text-white">
+                      Cards · UPI · Banks
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-neutral-500 dark:text-neutral-400">Setup</dt>
-                    <dd className="mt-1 font-semibold text-neutral-950 dark:text-white">Under 2 minutes</dd>
+                    <dt className="text-neutral-500 dark:text-neutral-400">
+                      Setup
+                    </dt>
+                    <dd className="mt-1 font-semibold text-neutral-950 dark:text-white">
+                      Under 2 minutes
+                    </dd>
                   </div>
                 </dl>
               </div>
@@ -250,7 +274,8 @@ export default function PaymentsPage() {
                   <div className="relative text-center">
                     <SvgPathMorphing size={72} strokeWidth={2} />
                     <p className="mx-auto mt-5 max-w-[260px] text-sm leading-6 text-neutral-300">
-                      The tour control above is the personalised SVG path morph: two pause bars spring into a play triangle.
+                      The tour control above is the personalised SVG path
+                      morph: two pause bars spring into a play triangle.
                     </p>
                   </div>
                   <span className="absolute top-4 left-4 rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white/80">
@@ -266,9 +291,16 @@ export default function PaymentsPage() {
                     ["PCI-ready", "tokenised cards"],
                     ["Instant", "receipts and access"],
                   ].map(([value, label]) => (
-                    <div key={label} className="rounded-2xl border border-neutral-200 p-4 dark:border-white/10">
-                      <p className="m-0 text-sm font-bold text-neutral-950 dark:text-white">{value}</p>
-                      <p className="mt-1 mb-0 text-xs text-neutral-500 dark:text-neutral-400">{label}</p>
+                    <div
+                      key={label}
+                      className="rounded-2xl border border-neutral-200 p-4 dark:border-white/10"
+                    >
+                      <p className="m-0 text-sm font-bold text-neutral-950 dark:text-white">
+                        {value}
+                      </p>
+                      <p className="mt-1 mb-0 text-xs text-neutral-500 dark:text-neutral-400">
+                        {label}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -276,70 +308,89 @@ export default function PaymentsPage() {
             </div>
           </section>
 
-          <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-labelledby="marquee-heading">
+          <section
+            className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
+            aria-labelledby="marquee-heading"
+          >
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="m-0 text-xs font-semibold tracking-[0.18em] text-neutral-500 uppercase dark:text-neutral-400">Living algorithm wall</p>
-                <h2 id="marquee-heading" className="mt-2 text-3xl font-bold tracking-tight text-neutral-950 md:text-5xl dark:text-white">
+                <p className="m-0 text-xs font-semibold tracking-[0.18em] text-neutral-500 uppercase dark:text-neutral-400">
+                  Living algorithm wall
+                </p>
+                <h2
+                  id="marquee-heading"
+                  className="mt-2 text-3xl font-bold tracking-tight text-neutral-950 md:text-5xl dark:text-white"
+                >
                   The whole lab, in motion
                 </h2>
               </div>
               <p className="m-0 max-w-md text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-                The tilted wall below keeps the source 3D marquee timing and grid lines, now filled with
-                Algoground&apos;s own artwork — sorting bars, graphs, trees and DP tables from the Visual Lab.
+                The tilted wall below keeps the source 3D marquee timing and
+                grid lines, now filled with Algoground&rsquo;s own artwork —
+                sorting bars, graphs, trees and DP tables from the Visual Lab.
               </p>
             </div>
             <ThreeDMarqueeDemo />
           </section>
 
-          <section id="checkout" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-8 pb-16 sm:px-6 lg:px-8" aria-labelledby="checkout-heading">
+          <section
+            id="checkout"
+            className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-8 pb-16 sm:px-6 lg:px-8"
+            aria-labelledby="checkout-heading"
+          >
             <div className="max-w-3xl">
-              <p className="m-0 text-xs font-semibold tracking-[0.18em] text-neutral-500 uppercase dark:text-neutral-400">Secure checkout</p>
-              <h2 id="checkout-heading" className="mt-2 text-3xl font-bold tracking-tight text-neutral-950 md:text-5xl dark:text-white">
-                Choose a plan and pay in <span className="text-blue-600 dark:text-blue-400">one calm flow</span>
+              <p className="m-0 text-xs font-semibold tracking-[0.18em] text-neutral-500 uppercase dark:text-neutral-400">
+                Secure checkout
+              </p>
+              <h2
+                id="checkout-heading"
+                className="mt-2 text-3xl font-bold tracking-tight text-neutral-950 md:text-5xl dark:text-white"
+              >
+                Choose a plan and pay in{" "}
+                <span className="text-blue-600 dark:text-blue-400">
+                  one calm flow
+                </span>
               </h2>
               <p className="mt-4 text-base leading-7 text-neutral-600 dark:text-neutral-300">
-                This is a front-end demo: no card is charged. Valid-looking details simulate a processing state and generate a
-                demo order number.
+                Sign in with GitHub, pick a plan, and pay on Razorpay&rsquo;s
+                hosted checkout. Prices are GST inclusive; the 7-day
+                cooling-off refund applies to first purchases.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-10 grid gap-8 lg:grid-cols-[1fr_400px]" noValidate>
+            <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_400px]">
               <div className="space-y-8">
-                <section id="plans" className="scroll-mt-28 rounded-[2rem] border border-neutral-200 bg-white p-5 shadow-sm sm:p-7 dark:border-white/10 dark:bg-neutral-950" aria-labelledby="plans-heading">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <h3 id="plans-heading" className="text-xl font-bold text-neutral-950 dark:text-white">1. Choose your plan</h3>
-                      <p className="mt-1 mb-0 text-sm text-neutral-500 dark:text-neutral-400">Switch anytime. Yearly billing saves 20%.</p>
-                    </div>
-                    <div className="inline-flex rounded-full border border-neutral-200 bg-neutral-100 p-1 dark:border-white/10 dark:bg-white/5" aria-label="Billing period">
-                      {(["monthly", "yearly"] as BillingPeriod[]).map((option) => (
-                        <button
-                          key={option}
-                          type="button"
-                          onClick={() => setPeriod(option)}
-                          aria-pressed={period === option}
-                          className={
-                            period === option
-                              ? "rounded-full bg-neutral-950 px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-black"
-                              : "rounded-full px-4 py-2 text-sm font-semibold text-neutral-600 transition hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white"
-                          }
-                        >
-                          {option === "monthly" ? "Monthly" : "Yearly −20%"}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                <section
+                  id="plans"
+                  className="scroll-mt-28 rounded-[2rem] border border-neutral-200 bg-white p-5 shadow-sm sm:p-7 dark:border-white/10 dark:bg-neutral-950"
+                  aria-labelledby="plans-heading"
+                >
+                  <h3
+                    id="plans-heading"
+                    className="text-xl font-bold text-neutral-950 dark:text-white"
+                  >
+                    1. Choose your plan
+                  </h3>
+                  <p className="mt-1 mb-0 text-sm text-neutral-500 dark:text-neutral-400">
+                    Sprint and Lifetime are one-time payments; Annual renews
+                    until cancelled. See{" "}
+                    <Link href="/pricing" className="underline">
+                      pricing
+                    </Link>{" "}
+                    for details.
+                  </p>
 
-                  <div className="mt-6 grid gap-4 md:grid-cols-3">
-                    {plans.map((plan) => {
-                      const selected = selectedPlanId === plan.id;
-                      const price = period === "monthly" ? plan.monthly : plan.yearlyMonthly;
+                  <div className="mt-6 grid gap-4 md:grid-cols-2">
+                    {PLANS.map((plan) => {
+                      const selected = selectedPlanId === plan.code;
                       return (
                         <button
-                          key={plan.id}
+                          key={plan.code}
                           type="button"
-                          onClick={() => setSelectedPlanId(plan.id)}
+                          onClick={() => {
+                            setSelectedPlanId(plan.code);
+                            if (status === "success") setStatus("idle");
+                          }}
                           aria-pressed={selected}
                           className={
                             selected
@@ -348,23 +399,43 @@ export default function PaymentsPage() {
                           }
                         >
                           <span className="flex items-center justify-between gap-3">
-                            <span className="text-sm font-bold text-neutral-950 dark:text-white">{plan.name}</span>
+                            <span className="text-sm font-bold text-neutral-950 dark:text-white">
+                              {plan.name}
+                            </span>
                             {plan.badge ? (
-                              <span className="rounded-full bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white">{plan.badge}</span>
+                              <span className="rounded-full bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white">
+                                {plan.badge}
+                              </span>
                             ) : null}
                           </span>
                           <span className="mt-4 text-3xl font-bold tracking-tight text-neutral-950 dark:text-white">
-                            {money.format(price)}
-                            <span className="ml-1 text-sm font-medium text-neutral-500 dark:text-neutral-400">/ mo</span>
+                            {plan.inr === 0 ? "₹0" : inr(plan.inr)}
+                            <span className="ml-1 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+                              {plan.kind === "subscription"
+                                ? "/ year"
+                                : plan.kind === "one-time"
+                                  ? "one-time"
+                                  : ""}
+                            </span>
                           </span>
                           <span className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                            {price === 0 ? "Free forever" : period === "yearly" ? `Billed ${money.format(plan.yearlyTotal)} yearly` : "Billed monthly"}
+                            {plan.priceNote}
                           </span>
-                          <span className="mt-3 block text-sm leading-6 text-neutral-600 dark:text-neutral-300">{plan.description}</span>
+                          <span className="mt-3 block text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+                            {plan.blurb}
+                          </span>
                           <span className="mt-5 space-y-2">
                             {plan.features.map((feature) => (
-                              <span key={feature} className="flex gap-2 text-sm text-neutral-700 dark:text-neutral-200">
-                                <span aria-hidden="true" className="font-bold text-emerald-600 dark:text-emerald-400">✓</span>
+                              <span
+                                key={feature}
+                                className="flex gap-2 text-sm text-neutral-700 dark:text-neutral-200"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="font-bold text-emerald-600 dark:text-emerald-400"
+                                >
+                                  ✓
+                                </span>
                                 {feature}
                               </span>
                             ))}
@@ -376,150 +447,171 @@ export default function PaymentsPage() {
                 </section>
 
                 {status === "success" ? (
-                  <section className="rounded-[2rem] border border-emerald-200 bg-emerald-50 p-6 sm:p-8" aria-live="polite">
-                    <p className="m-0 text-xs font-semibold tracking-[0.18em] text-emerald-700 uppercase">Demo payment complete</p>
-                    <h3 className="mt-3 text-2xl font-bold text-emerald-950">You’re on {selectedPlan.name}.</h3>
-                    <p className="mt-3 mb-0 leading-7 text-emerald-900">
-                      Order <strong>{orderId}</strong> was created for <strong>{money.format(total)}</strong> using {paymentDetail}. In a
-                      production build this is where your payment provider webhook would confirm the charge before access is granted.
+                  <section
+                    className="rounded-[2rem] border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
+                    aria-live="polite"
+                  >
+                    <p className="m-0 text-xs font-semibold tracking-[0.18em] text-emerald-700 uppercase">
+                      {selectedPlan.kind === "free"
+                        ? "Free plan"
+                        : "Payment confirmed"}
                     </p>
-                    <button
-                      type="button"
-                      onClick={resetDemo}
+                    <h3 className="mt-3 text-2xl font-bold text-emerald-950">
+                      You&rsquo;re on {selectedPlan.name}.
+                    </h3>
+                    <p className="mt-3 mb-0 leading-7 text-emerald-900">
+                      {selectedPlan.kind === "free" ? (
+                        <>
+                          No payment needed — the full workspace is open.
+                          Head back and keep tracing.
+                        </>
+                      ) : (
+                        <>
+                          {inr(total)} paid via Razorpay
+                          {paidRef ? (
+                            <>
+                              {" "}
+                              · reference <strong>{paidRef}</strong>
+                            </>
+                          ) : null}
+                          . Your receipt is on its way by email, and Pro
+                          access is active on your account now.
+                        </>
+                      )}
+                    </p>
+                    <Link
+                      href="/"
                       className="mt-6 inline-flex rounded-full bg-emerald-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-900"
                     >
-                      Try another demo payment
-                    </button>
+                      Open the workspace
+                    </Link>
                   </section>
                 ) : (
-                  <section className="rounded-[2rem] border border-neutral-200 bg-white p-5 shadow-sm sm:p-7 dark:border-white/10 dark:bg-neutral-950" aria-labelledby="details-heading">
-                    <h3 id="details-heading" className="text-xl font-bold text-neutral-950 dark:text-white">2. Payment details</h3>
-                    <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                      <div>
-                        <label htmlFor="name" className={labelClass}>Full name</label>
-                        <input id="name" name="name" autoComplete="name" value={form.name} onChange={(event) => updateField("name", event.target.value)} className={`${inputClass} mt-2`} placeholder="Asha Sharma" aria-describedby={errors.name ? "name-error" : undefined} />
-                        {errors.name ? <p id="name-error" className={errorClass}>{errors.name}</p> : null}
-                      </div>
-                      <div>
-                        <label htmlFor="email" className={labelClass}>Email for receipt</label>
-                        <input id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={(event) => updateField("email", event.target.value)} className={`${inputClass} mt-2`} placeholder="asha@example.com" aria-describedby={errors.email ? "email-error" : undefined} />
-                        {errors.email ? <p id="email-error" className={errorClass}>{errors.email}</p> : null}
-                      </div>
-                    </div>
-
-                    <div className="mt-7 inline-flex flex-wrap gap-2" aria-label="Payment method">
-                      {([
-                        ["card", "Card"],
-                        ["upi", "UPI"],
-                        ["bank", "Net banking"],
-                      ] as [PaymentMethod, string][]).map(([value, label]) => (
-                        <button
-                          key={value}
-                          type="button"
-                          onClick={() => setMethod(value)}
-                          aria-pressed={method === value}
-                          className={
-                            method === value
-                              ? "rounded-full bg-neutral-950 px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-black"
-                              : "rounded-full border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:border-neutral-950 dark:border-white/20 dark:text-neutral-200 dark:hover:border-white"
-                          }
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-
-                    {method === "card" ? (
-                      <div className="mt-6 grid gap-5 md:grid-cols-[1.5fr_0.7fr_0.7fr]">
-                        <div>
-                          <label htmlFor="cardNumber" className={labelClass}>Card number</label>
-                          <input id="cardNumber" name="cardNumber" inputMode="numeric" autoComplete="cc-number" value={form.cardNumber} onChange={(event) => updateField("cardNumber", formatCardNumber(event.target.value))} className={`${inputClass} mt-2`} placeholder="4242 4242 4242 4242" aria-describedby={errors.cardNumber ? "card-error" : "card-help"} disabled={total === 0} />
-                          {errors.cardNumber ? <p id="card-error" className={errorClass}>{errors.cardNumber}</p> : <p id="card-help" className={helperClass}>Demo tip: use 4242 4242 4242 4242.</p>}
-                        </div>
-                        <div>
-                          <label htmlFor="expiry" className={labelClass}>Expiry</label>
-                          <input id="expiry" name="expiry" inputMode="numeric" autoComplete="cc-exp" value={form.expiry} onChange={(event) => updateField("expiry", formatExpiry(event.target.value))} className={`${inputClass} mt-2`} placeholder="12/34" aria-describedby={errors.expiry ? "expiry-error" : undefined} disabled={total === 0} />
-                          {errors.expiry ? <p id="expiry-error" className={errorClass}>{errors.expiry}</p> : null}
-                        </div>
-                        <div>
-                          <label htmlFor="cvc" className={labelClass}>CVC</label>
-                          <input id="cvc" name="cvc" inputMode="numeric" autoComplete="cc-csc" value={form.cvc} onChange={(event) => updateField("cvc", event.target.value.replace(/\D/g, "").slice(0, 4))} className={`${inputClass} mt-2`} placeholder="123" aria-describedby={errors.cvc ? "cvc-error" : undefined} disabled={total === 0} />
-                          {errors.cvc ? <p id="cvc-error" className={errorClass}>{errors.cvc}</p> : null}
-                        </div>
-                      </div>
-                    ) : method === "upi" ? (
-                      <div className="mt-6 max-w-xl">
-                        <label htmlFor="upiId" className={labelClass}>UPI ID</label>
-                        <input id="upiId" name="upiId" autoComplete="off" value={form.upiId} onChange={(event) => updateField("upiId", event.target.value)} className={`${inputClass} mt-2`} placeholder="yourname@okbank" aria-describedby={errors.upiId ? "upi-error" : "upi-help"} disabled={total === 0} />
-                        {errors.upiId ? <p id="upi-error" className={errorClass}>{errors.upiId}</p> : <p id="upi-help" className={helperClass}>A collect request would be sent to this ID in production.</p>}
-                      </div>
-                    ) : (
-                      <div className="mt-6 max-w-xl">
-                        <label htmlFor="bank" className={labelClass}>Bank</label>
-                        <select id="bank" name="bank" value={form.bank} onChange={(event) => updateField("bank", event.target.value)} className={`${inputClass} mt-2`} disabled={total === 0} aria-describedby={errors.bank ? "bank-error" : undefined}>
-                          {banks.map((bank) => (
-                            <option key={bank} value={bank}>{bank}</option>
-                          ))}
-                        </select>
-                        {errors.bank ? <p id="bank-error" className={errorClass}>{errors.bank}</p> : <p className={helperClass}>You would be redirected to your bank’s secure page to authorise this payment.</p>}
-                      </div>
-                    )}
+                  <section
+                    className="rounded-[2rem] border border-neutral-200 bg-white p-5 shadow-sm sm:p-7 dark:border-white/10 dark:bg-neutral-950"
+                    aria-labelledby="details-heading"
+                  >
+                    <h3
+                      id="details-heading"
+                      className="text-xl font-bold text-neutral-950 dark:text-white"
+                    >
+                      2. Pay securely with Razorpay
+                    </h3>
+                    <p className="mt-3 mb-0 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
+                      Card, UPI and net-banking details are entered on
+                      Razorpay&rsquo;s PCI-compliant hosted checkout — they
+                      never touch our servers. You&rsquo;ll need to be signed
+                      in with GitHub so the plan attaches to your account.
+                    </p>
+                    {notice ? (
+                      <p
+                        role="alert"
+                        className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"
+                      >
+                        {notice}
+                      </p>
+                    ) : null}
                   </section>
                 )}
               </div>
 
-              <aside className="h-fit rounded-[2rem] border border-neutral-200 bg-white p-6 shadow-sm lg:sticky lg:top-24 dark:border-white/10 dark:bg-neutral-950" aria-labelledby="summary-heading">
-                <p className="m-0 text-xs font-semibold tracking-[0.18em] text-neutral-500 uppercase dark:text-neutral-400">Order summary</p>
-                <h3 id="summary-heading" className="mt-2 text-2xl font-bold text-neutral-950 dark:text-white">{selectedPlan.name}</h3>
+              <aside
+                className="h-fit rounded-[2rem] border border-neutral-200 bg-white p-6 shadow-sm lg:sticky lg:top-24 dark:border-white/10 dark:bg-neutral-950"
+                aria-labelledby="summary-heading"
+              >
+                <p className="m-0 text-xs font-semibold tracking-[0.18em] text-neutral-500 uppercase dark:text-neutral-400">
+                  Order summary
+                </p>
+                <h3
+                  id="summary-heading"
+                  className="mt-2 text-2xl font-bold text-neutral-950 dark:text-white"
+                >
+                  {selectedPlan.name}
+                </h3>
                 <p className="mt-1 mb-0 text-sm text-neutral-500 dark:text-neutral-400">
-                  {period === "monthly" ? "Monthly billing" : "Yearly billing"} · {paymentDetail}
+                  {planSummary}
                 </p>
 
                 <div className="mt-6 space-y-3 border-t border-neutral-200 pt-5 text-sm dark:border-white/10">
                   <div className="flex justify-between gap-4">
-                    <span className="text-neutral-600 dark:text-neutral-300">Plan</span>
-                    <span className="font-medium text-neutral-950 dark:text-white">{money.format(subtotal)}</span>
+                    <span className="text-neutral-600 dark:text-neutral-300">
+                      Plan
+                    </span>
+                    <span className="font-medium text-neutral-950 dark:text-white">
+                      {inr(selectedPlan.inr)}
+                    </span>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <span className="text-neutral-600 dark:text-neutral-300">GST (18%)</span>
-                    <span className="font-medium text-neutral-950 dark:text-white">{money.format(tax)}</span>
+                    <span className="text-neutral-600 dark:text-neutral-300">
+                      GST
+                    </span>
+                    <span className="font-medium text-neutral-950 dark:text-white">
+                      Included
+                    </span>
                   </div>
                   <div className="flex justify-between gap-4 border-t border-neutral-200 pt-4 text-base font-bold dark:border-white/10">
-                    <span className="text-neutral-950 dark:text-white">Total today</span>
-                    <span className="text-neutral-950 dark:text-white">{money.format(total)}</span>
+                    <span className="text-neutral-950 dark:text-white">
+                      Total today
+                    </span>
+                    <span className="text-neutral-950 dark:text-white">
+                      {inr(total)}
+                    </span>
                   </div>
                 </div>
 
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={handleCheckout}
                   disabled={status === "processing" || status === "success"}
                   className="mt-6 w-full rounded-full bg-neutral-950 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-neutral-200"
                 >
-                  {status === "processing" ? "Processing demo payment…" : total === 0 ? "Activate free plan" : `Pay ${money.format(total)}`}
+                  {status === "processing"
+                    ? "Starting secure checkout…"
+                    : selectedPlan.kind === "free"
+                      ? "Use the free plan"
+                      : `Pay ${inr(total)} securely`}
                 </button>
                 <p className="mt-4 mb-0 text-center text-xs leading-5 text-neutral-500 dark:text-neutral-400">
-                  Demo checkout only — connect a PCI-compliant provider such as Razorpay, Stripe or PayU before taking real payments.
+                  7-day cooling-off refund on first purchases. See the{" "}
+                  <Link href="/refund-policy" className="underline">
+                    refund policy
+                  </Link>
+                  .
                 </p>
 
                 <div className="mt-6 grid grid-cols-3 gap-2 text-center text-[11px] font-medium text-neutral-600 dark:text-neutral-300">
                   {["Secure", "Refundable", "No ads"].map((item) => (
-                    <span key={item} className="rounded-full border border-neutral-200 px-2 py-1.5 dark:border-white/10">{item}</span>
+                    <span
+                      key={item}
+                      className="rounded-full border border-neutral-200 px-2 py-1.5 dark:border-white/10"
+                    >
+                      {item}
+                    </span>
                   ))}
                 </div>
               </aside>
-            </form>
+            </div>
           </section>
 
-          <section className="mx-auto max-w-7xl px-4 pb-4 sm:px-6 lg:px-8" aria-labelledby="fey-heading">
+          <section
+            className="mx-auto max-w-7xl px-4 pb-4 sm:px-6 lg:px-8"
+            aria-labelledby="fey-heading"
+          >
             <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
               <div>
-                <p className="m-0 text-xs font-semibold tracking-[0.18em] text-neutral-500 uppercase dark:text-neutral-400">Hover the stack</p>
-                <h2 id="fey-heading" className="mt-2 text-3xl font-bold tracking-tight text-neutral-950 md:text-5xl dark:text-white">
+                <p className="m-0 text-xs font-semibold tracking-[0.18em] text-neutral-500 uppercase dark:text-neutral-400">
+                  Hover the stack
+                </p>
+                <h2
+                  id="fey-heading"
+                  className="mt-2 text-3xl font-bold tracking-tight text-neutral-950 md:text-5xl dark:text-white"
+                >
                   One payment stack, every screen
                 </h2>
               </div>
               <p className="m-0 max-w-md text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-                The fanning cards below are the Aceternity FeyCards block. Hover or tap a card to reveal its active face while the
+                The fanning cards below are the Aceternity FeyCards block.
+                Hover or tap a card to reveal its active face while the
                 following cards shift aside.
               </p>
             </div>
@@ -528,26 +620,66 @@ export default function PaymentsPage() {
             </div>
           </section>
 
-          <section className="mx-auto grid max-w-7xl gap-4 px-4 py-14 sm:px-6 md:grid-cols-3 lg:px-8" aria-label="Payment assurances">
+          <section
+            className="mx-auto grid max-w-7xl gap-4 px-4 py-14 sm:px-6 md:grid-cols-3 lg:px-8"
+            aria-label="Payment assurances"
+          >
             {[
-              ["PCI-ready by design", "Card fields are ready to swap for provider-hosted elements, so sensitive numbers never touch your server."],
-              ["Receipts without hunting", "Every successful demo order creates a reference you can map to invoices, email receipts and support tickets."],
-              ["Cancel in two clicks", "Plan changes update the summary instantly, which keeps upgrades, downgrades and renewals predictable."],
+              [
+                "PCI-ready by design",
+                "Card fields live on Razorpay's hosted checkout, so sensitive numbers never touch our server.",
+              ],
+              [
+                "Receipts without hunting",
+                "Razorpay emails your receipt instantly, and your subscription reference maps to support any time you need it.",
+              ],
+              [
+                "Cancel in two clicks",
+                "Annual renewals stop at the end of the paid period when you cancel, and first purchases carry the 7-day cooling-off refund.",
+              ],
             ].map(([title, body]) => (
-              <article key={title} className="rounded-3xl border border-neutral-200 bg-white p-6 dark:border-white/10 dark:bg-neutral-950">
-                <h3 className="text-lg font-bold text-neutral-950 dark:text-white">{title}</h3>
-                <p className="mt-3 mb-0 leading-7 text-neutral-600 dark:text-neutral-300">{body}</p>
+              <article
+                key={title}
+                className="rounded-3xl border border-neutral-200 bg-white p-6 dark:border-white/10 dark:bg-neutral-950"
+              >
+                <h3 className="text-lg font-bold text-neutral-950 dark:text-white">
+                  {title}
+                </h3>
+                <p className="mt-3 mb-0 leading-7 text-neutral-600 dark:text-neutral-300">
+                  {body}
+                </p>
               </article>
             ))}
           </section>
 
-          <section className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:px-8" aria-labelledby="faq-heading">
-            <h2 id="faq-heading" className="text-center text-3xl font-bold tracking-tight text-neutral-950 dark:text-white">Billing questions</h2>
+          <section
+            className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:px-8"
+            aria-labelledby="faq-heading"
+          >
+            <h2
+              id="faq-heading"
+              className="text-center text-3xl font-bold tracking-tight text-neutral-950 dark:text-white"
+            >
+              Billing questions
+            </h2>
             <div className="mt-8 space-y-3">
               {[
-                ["Can I switch plans later?", "Yes. The plan selector recalculates the amount immediately; a production implementation would prorate the current cycle through your payment provider."],
-                ["Which methods are supported in this demo?", "Card, UPI and net banking are represented in the UI. Real processing should be delegated to a PCI-compliant provider and confirmed with webhooks."],
-                ["What happens on the free plan?", "No payment method is required. The button changes to “Activate free plan” and the demo still creates an order reference."],
+                [
+                  "Can I switch plans later?",
+                  "Yes — upgrades apply immediately. Annual renewals can be cancelled any time before they renew; Sprint and Lifetime are one-time passes that simply run their course.",
+                ],
+                [
+                  "Which payment methods are supported?",
+                  "Cards, UPI and net banking through Razorpay's hosted checkout in INR. USD checkout via Dodo is enabled only where shown at checkout.",
+                ],
+                [
+                  "What happens on the free plan?",
+                  "Everything core is free forever — visualisers, pattern packs, and Python/JavaScript execution in your browser. No card needed.",
+                ],
+                [
+                  "What if I change my mind?",
+                  "First purchases carry a 7-day cooling-off refund, and duplicate charges or failed activations are refunded in full anytime. See the refund policy for timelines.",
+                ],
               ].map(([question, answer], i) => {
                 const open = openFaq === i;
                 return (
@@ -565,13 +697,17 @@ export default function PaymentsPage() {
                       {question}
                       <ChevronDown
                         size={18}
-                        aria-hidden="true"
-                        className={`shrink-0 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+                        className={
+                          open
+                            ? "shrink-0 rotate-180 transition-transform"
+                            : "shrink-0 transition-transform"
+                        }
                       />
                     </button>
                     <AnimatePresence initial={false}>
                       {open && (
                         <motion.div
+                          key="panel"
                           id={`faq-panel-${i}`}
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
@@ -593,12 +729,38 @@ export default function PaymentsPage() {
 
           <footer className="border-t border-neutral-200 py-8 dark:border-white/10">
             <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 text-sm text-neutral-500 sm:px-6 lg:px-8 dark:text-neutral-400">
-              <p className="m-0">Algoground Payments — demo experience built with Aceternity UI components.</p>
-              <Link href="/" className="font-medium text-neutral-800 underline-offset-4 hover:underline dark:text-neutral-100">Back to Algoground</Link>
+              <p className="m-0">
+                Algoground Payments — Razorpay hosted checkout ·{" "}
+                <Link href="/terms" className="underline-offset-4 hover:underline">
+                  Terms
+                </Link>{" "}
+                ·{" "}
+                <Link href="/privacy" className="underline-offset-4 hover:underline">
+                  Privacy
+                </Link>{" "}
+                ·{" "}
+                <Link href="/refund-policy" className="underline-offset-4 hover:underline">
+                  Refunds
+                </Link>
+              </p>
+              <Link
+                href="/"
+                className="font-medium text-neutral-800 underline-offset-4 hover:underline dark:text-neutral-100"
+              >
+                Back to Algoground
+              </Link>
             </div>
           </footer>
         </div>
       </main>
     </MotionConfig>
+  );
+}
+
+export default function PaymentsPage() {
+  return (
+    <Suspense fallback={null}>
+      <PaymentsInner />
+    </Suspense>
   );
 }

@@ -51,13 +51,6 @@ const Finder = dynamic(() => import("./finder"));
 
 import { parseRevision } from "./revision";
 import RevisionPanel from "./revision-panel";
-import { PrepSeriesInterviews, PrepSeriesTrack } from "./prep-series";
-const PrepDoc = dynamic(() => import("./prep-doc"), {
-  loading: () => <MorphLoader label="the Intern Prep Series" />,
-});
-const CheatsheetsDoc = dynamic(() => import("./cheatsheets"), {
-  loading: () => <MorphLoader label="cheat sheets" />,
-});
 const InterviewQuestionsDoc = dynamic(() => import("./interview-questions"), {
   loading: () => <MorphLoader label="the interview question bank" />,
 });
@@ -68,7 +61,6 @@ const libraryRoutes = [
   "library",
   "ta-python",
   "ta-typescript",
-  "ta-javascript",
   "ta-website",
   "trekhleb",
   "cp-algorithms",
@@ -204,14 +196,6 @@ function vendoredPath(slug: string | undefined): string | null {
   } catch {
     return null;
   }
-}
-function prepDocPath(slug: string | undefined): string | null {
-  const decoded = vendoredPath(slug);
-  if (!decoded) return null;
-  return decoded.startsWith("Daily Resources/") ||
-    decoded.startsWith("Interviews/")
-    ? decoded
-    : null;
 }
 export default function App() {
   const [replay, showRun] = useState<Run>(),
@@ -423,8 +407,6 @@ export default function App() {
           page === "correctness" ||
           page === "patterns" ||
           page === "concept-map" ||
-          page === "prep" ||
-          page === "cheatsheets" ||
           page === "interview-questions" ||
           page === "trace-your-code" ||
           page === "credits" ||
@@ -550,11 +532,7 @@ export default function App() {
   }
   return (
     <div
-      className={
-        "app" +
-        (light ? " light" : "") +
-        (page === "cheatsheets" ? " sheetMode" : "")
-      }
+      className={"app" + (light ? " light" : "")}
     >
       <div aria-hidden="true" className="h-[74px]" />
       {menu && (
@@ -724,7 +702,6 @@ export default function App() {
                       </a>
                       .
                     </p>
-                    <PrepSeriesTrack />
                   </>
                 )}
                 {+slug === 2 && (
@@ -749,7 +726,6 @@ export default function App() {
                         </a>
                       ))}
                     </div>
-                    <PrepSeriesInterviews />
                   </>
                 )}
               </>
@@ -763,8 +739,6 @@ export default function App() {
                       <a href="#concept-map">Concept map</a>
                       <a href="#algorithms">Visual Lab</a>
                       <a href="#contest">Contest ladder</a>
-                      <a href="#cheatsheets">Cheat sheets</a>
-                      <a href="#prep">Internship prep</a>
                       <a href="#interview-questions">Company archive</a>
                       <a href="#library">Reference library</a>
                     </div>
@@ -1018,10 +992,6 @@ export default function App() {
           <SortingLab key={slug} start={slug} />
         ) : page === "segment" ? (
           <SegmentLab />
-        ) : page === "prep" ? (
-          <PrepDoc doc={prepDocPath(slug)} />
-        ) : page === "cheatsheets" ? (
-          <CheatsheetsDoc doc={vendoredPath(slug)} />
         ) : page === "interview-questions" ? (
           <InterviewQuestionsDoc doc={vendoredPath(slug)} />
         ) : page === "trace-your-code" ? (

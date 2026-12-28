@@ -161,36 +161,10 @@ try {
     await page.keyboard.press("Escape");
     await page.locator(".siteMenu").waitFor({ state: "hidden" });
     await title("Menu");
-    await click('.menuTicket[href="#cheatsheets/git.md"]');
-    await wait(".sheetGrid .sheetBlock");
-    assert.equal(await locator(".sheetBrowse").isVisible(), false);
-    assert.equal(await page.locator(".sheetGrid .sheetBlock").count(), 19);
-    assert.ok(!(await locator(".sheetGrid").innerText()).includes("bg-[#"));
-    const filter = page.getByLabel("Search this sheet");
-    await filter.fill("git status");
-    await wait('.sheetSample:has-text("git status")');
-    assert.ok(!(await locator(".sheetGrid").innerText()).includes("git init"));
-    await filter.clear();
-    await title("Star this sheet");
-    await wait('[title="Remove star"]');
-    await click(".sheetLeft .sheetExtras summary");
-    await page
-      .locator('.sheetLeft [aria-label="Warm-up exercise"]')
-      .selectOption("stack");
-    await click('.sheetLeft [aria-label="Step warm-up"]');
-    await wait('.sheetLeft .warmup a[href="#lab/stack"]:has-text("Push 4")');
-    assert.ok(
-      (await locator(".prep-upstream").getAttribute("href")).includes(
-        "/source/_posts/git.md",
-      ),
-    );
     await go(
       "interview-questions/companies%2Famazon%2Famazon.md",
       ".prep-doc a:has-text('Amazon')",
     );
-    await go("prep", ".prep-days");
-    await click(".prep-days a");
-    await wait(".prep-doc");
     await go("contest", ".ladder");
     await click("button:has-text('Platinum')");
     await wait(".ladder a[href='#studio/lca']");
@@ -235,22 +209,13 @@ try {
         ["algorithms", ".featured"],
         ["studio/avl", ".studio .network"],
         ["studio/coins", ".studio .matrix"],
-        ["cheatsheets/git.md", ".sheetGrid .sheetBlock"],
         ["practice", ".challengeGroup"],
         ["me", ".revision-panel"],
         ["sorting/radix", ".sorting-panel"],
         ["lab/binary", ".labSplit .cm-content"],
       ]) {
         await go(path, selector);
-        if (path.startsWith("cheatsheets") && w === 390) {
-          await click(".sheetBrowse");
-          await wait(".sheetMain dialog[open] .sheetShelf");
-          await title("Close library");
-          await title("Menu");
-          await wait(".menuRoutes");
-          await title("Close menu");
-        }
-        await delay(100);
+        await delay(100);        await delay(100);
         const outside = await page.evaluate(() =>
           [
             ...document.querySelectorAll(
