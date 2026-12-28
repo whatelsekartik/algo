@@ -83,6 +83,7 @@ body {
    sizer, every word stacked in the same grid cell — the headline's
    dimensions never change as words swap. */
 .app .flipWord {
+  font-size: 0.96em;
   display: inline-grid;
   vertical-align: bottom;
   overflow: hidden;

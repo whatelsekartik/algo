@@ -31,7 +31,7 @@ export default function ThreeDMarqueeDemo() {
     "/marquee/call-stack.svg",
   ];
   return (
-    <div className="mx-auto my-10 max-w-7xl rounded-3xl bg-gray-950/5 p-2 ring-1 ring-neutral-700/10 dark:bg-neutral-800">
+    <div className="relative left-1/2 my-10 w-screen max-w-none -translate-x-1/2 bg-gray-950/5 p-2 ring-1 ring-neutral-700/10 dark:bg-neutral-800">
       <ThreeDMarquee images={images} />
     </div>
   );
