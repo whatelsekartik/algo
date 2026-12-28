@@ -38,6 +38,14 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "public/ta-python",
+    "public/ta-typescript",
+    "public/ta-javascript",
+    "public/ta-website",
+    "public/trekhleb",
+    "public/cp-algorithms",
+    "public/neetcode",
+    "public/doocs"
   ]
 }

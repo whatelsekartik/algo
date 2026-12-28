@@ -1684,8 +1684,38 @@ details p,
 .vendor-filter small { white-space:nowrap; color:var(--dim); font-size:12px; }
 .vendor-category { font-size:16px; margin:22px 0 8px; letter-spacing:0; display:flex; align-items:baseline; gap:10px; }
 .vendor-category small { color:var(--dim); font-weight:400; }
+/* Reference Library (vendored collections) */
+.library-grid { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+.license-pill { display:inline-block; font:10.5px "JetBrains Mono Variable",monospace; border:1px solid var(--line); border-radius:999px; padding:2px 8px; margin-left:8px; vertical-align:middle; white-space:nowrap; }
+.license-pill.mit { color:var(--blue); }
+.license-pill.gpl { color:#ff8a72; border-color:#ff8a72; }
+.license-pill.sa { color:#b7a4ff; }
+.lang-pills { display:inline-flex; flex-wrap:wrap; gap:5px; }
+.lang-pills a { font:11.5px "JetBrains Mono Variable",monospace; border:1px solid var(--line); border-radius:999px; padding:2px 9px; text-decoration:none; color:var(--blue); background:var(--panel); }
+.lang-pills a:hover { border-color:var(--blue); }
+.lib-row-links { display:flex; flex-wrap:wrap; gap:4px 10px; margin:0 0 6px 52px; }
+.lib-row-links a { font:11.5px "JetBrains Mono Variable",monospace; color:var(--dim); text-decoration:none; }
+.lib-row-links a:hover { color:var(--blue); }
+.vendor-filter select { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:8px; font-size:12.5px; padding:4px 6px; max-width:190px; }
+.katex-display { overflow-x:auto; padding:6px 0; }
 /* Sieve of Eratosthenes */
 .sieve-board-wrap { padding:20px; margin-bottom:20px; }
+/* Chinese Remainder Theorem lab */
+.crt-board-wrap { padding:20px; margin-bottom:20px; }
+.crt-board { display:grid; grid-template-columns:repeat(auto-fill, minmax(46px, 1fr)); gap:5px; max-height:340px; overflow:auto; }
+.crt-cell { display:flex; align-items:center; justify-content:center; min-height:34px; border:1px solid var(--line2); border-radius:8px; background:var(--surface); font:12.5px "JetBrains Mono Variable",monospace; color:var(--ink); }
+.crt-cell.hit { background:var(--blue); color:#fff; border-color:var(--blue); }
+.crt-cell.next { outline:2px solid var(--orange, #e8a33d); outline-offset:-2px; }
+.crt-cell.hit.next { background:#7a5fd0; border-color:#7a5fd0; }
+.crt-cell.sol { background:#1f9d7a; color:#fff; border-color:#1f9d7a; font-weight:700; }
+.crt-system { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 0; }
+.crt-chip { font:12px "JetBrains Mono Variable",monospace; border:1px solid var(--line); border-radius:999px; padding:3px 10px; color:var(--muted); }
+.crt-chip.active { border-color:var(--orange, #e8a33d); color:var(--ink); }
+.crt-chip.combined { border-color:var(--blue); color:var(--blue); }
+.crt-row { display:inline-flex; align-items:center; gap:6px; }
+.crt-row input { width:64px; }
+.crt-embedded { border-top:1px solid var(--line); margin-top:34px; padding-top:8px; max-width:980px; }
+@media(max-width:640px) { .crt-board { grid-template-columns:repeat(auto-fill, minmax(38px, 1fr)); } }
 .sieve-board { display:grid; grid-template-columns:repeat(auto-fill, minmax(52px, 1fr)); gap:6px; max-height:360px; overflow:auto; }
 .sieve-cell { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:46px; border:1px solid var(--line2); border-radius:8px; background:var(--surface); font:14px "JetBrains Mono Variable",monospace; color:var(--ink); }
 .sieve-cell small { position:absolute; right:5px; bottom:2px; color:var(--dim); font-size:9px; }

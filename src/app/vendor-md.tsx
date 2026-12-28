@@ -2,13 +2,18 @@
 import { ReadingBanner, ReaderTools, CopyBlock } from "./reading";
 /**
  * Shared machinery for vendored, read-only third-party document collections
- * (Intern-Prep-Series-25, Cheatsheets, Big-Companies Interview Questions).
+ * (Intern-Prep-Series-25, Cheatsheets, Big-Companies Interview Questions, and
+ * the Reference Library collections configured in collections.tsx).
  * Each collection is a directory under `public/` with its own license and
- * pinned upstream revision — see THIRD-PARTY-NOTICES.md.
+ * pinned upstream revision — see THIRD-PARTY-NOTICES.md. Math in vendored
+ * articles (cp-algorithms) renders through KaTeX.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import ReactMarkdown, {type Components} from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 import { ArrowUpRight, FileCode, FileText } from "lucide-react";
 
 export type Collection = {
@@ -53,6 +58,67 @@ export const stripHexoAttrs = (text: string) =>
   text
     .replace(/^\s*\{[.#][^\n{}]*\}\s*$/gm, "")
     .replace(/^(#{1,6}\s[^\n{}]*?)\s+\{[.#][^\n{}]*\}\s*$/gm, "$1");
+
+/**
+ * Render-time normalisation for vendored TeX/code (files on disk stay verbatim):
+ * cp-algorithms writes multi-line `$$ … $$` display math (micromark splits it
+ * at newlines, leaking literal `$$`), `\begin{align}` (KaTeX display-only),
+ * `\text{snake_case}` (bare `_` is a parse error), and Pandoc-style fences
+ * like ``` ```{.cpp file=x} ```. Collapse display-math blocks to one line
+ * outside code fences, map display-only environments to KaTeX equivalents,
+ * escape `_` inside `\text{…}`, and rewrite the fence info strings.
+ */
+export const normalizeVendoredMath = (text: string) => {
+  const unfenced = text.replace(
+    /^[ \t]{0,3}```\{\.?([A-Za-z0-9+-]+)[^}]*\}/gm,
+    "```$1",
+  );
+  const lines = unfenced.split("\n");
+  const out: string[] = [];
+  let buf: string | null = null;
+  let fence = false;
+  for (const line of lines) {
+    if (/^[ \t]{0,3}```/.test(line)) {
+      fence = !fence;
+      if (buf !== null) {
+        out.push(buf.replace(/\s+/g, " "));
+        buf = null;
+      }
+      out.push(line);
+      continue;
+    }
+    if (fence) {
+      out.push(line);
+      continue;
+    }
+    if (buf !== null) {
+      buf += " " + line.trim();
+      if (line.includes("$$")) {
+        out.push(buf.replace(/\s+/g, " "));
+        buf = null;
+      }
+      continue;
+    }
+    const first = line.indexOf("$$");
+    if (first !== -1 && line.indexOf("$$", first + 2) === -1) {
+      buf = line;
+      continue;
+    }
+    out.push(line);
+  }
+  if (buf !== null) out.push(buf.replace(/\s+/g, " "));
+  return out
+    .join("\n")
+    .replace(/\\begin\{align\*?\}/g, "\\begin{aligned}")
+    .replace(/\\end\{align\*?\}/g, "\\end{aligned}")
+    .replace(/\\begin\{eqnarray\*?\}/g, "\\begin{aligned}")
+    .replace(/\\end\{eqnarray\*?\}/g, "\\end{aligned}")
+    .replace(/\\begin\{gather\*?\}/g, "\\begin{gathered}")
+    .replace(/\\end\{gather\*?\}/g, "\\end{gathered}")
+    .replace(/\\text\{([^{}]*)\}/g, (_m, inner: string) =>
+      "\\text{" + inner.replace(/_/g, "\\_") + "}",
+    );
+};
 
 export type Rewritten = {
   url: string;
@@ -120,7 +186,8 @@ export function Markdown({
 }) {
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={[remarkGfm, remarkMath]}
+      rehypePlugins={[rehypeKatex]}
       components={{
         pre: ({ children }) => <CopyBlock>{children}</CopyBlock>,
         a: ({ href, children }) => {
@@ -165,7 +232,7 @@ export function Markdown({
         ...overrides,
       }}
     >
-      {overrides ? text : stripHexoAttrs(text)}
+      {overrides ? text : normalizeVendoredMath(stripHexoAttrs(text))}
     </ReactMarkdown>
   );
 }
@@ -201,9 +268,11 @@ const MD_RE = /\.(md|markdown)$/i;
 export function VendoredDocView({
   collection,
   path,
+  children,
 }: {
   collection: Collection;
   path: string;
+  children?: ReactNode;
 }) {
   const files = new Set(collection.files);
   const { state } = useVendoredDoc(collection, path);
@@ -283,6 +352,7 @@ export function VendoredDocView({
             <CopyBlock>{state.text}</CopyBlock>
           </article>
         ))}
+      {state.status === "done" && children}
       <p className="help">
         Vendored from {collection.org} at pinned revision{" "}
         <code>{collection.sha.slice(0, 10)}</code> · {collection.license}. See

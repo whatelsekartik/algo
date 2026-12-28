@@ -71,6 +71,12 @@ export const destinations = [
       "sieve eratosthenes prime numbers number theory marking multiples",
   },
   {
+    id: "crt",
+    name: "Chinese Remainder Theorem lab",
+    keywords:
+      "chinese remainder theorem crt congruences congruential system modulo coprime garner merge bezout extended euclid cp-algorithms",
+  },
+  {
     id: "hash",
     name: "Hash table with linear probing lab",
     keywords: "hash table hashing collision bucket probing linear load factor",
@@ -125,6 +131,36 @@ export const destinations = [
     name: "Interview questions by company (vendored)",
     keywords:
       "interview questions companies amazon google microsoft geeksforgeeks bank links sde",
+  },
+  {
+    id: "library",
+    name: "Reference Library (vendored collections)",
+    keywords:
+      "reference library vendored thealgorithms python typescript javascript trekhleb cp-algorithms neetcode doocs leetcode solutions mit gpl cc-by-sa",
+  },
+  {
+    id: "cp-algorithms",
+    name: "cp-algorithms articles (vendored)",
+    keywords:
+      "cp-algorithms competitive programming articles binary exponentiation fft ntt segment tree suffix array graph theory number theory emaxx",
+  },
+  {
+    id: "trekhleb",
+    name: "trekhleb JavaScript Algorithms (vendored)",
+    keywords:
+      "trekhleb javascript algorithms interview readme complexity avl trie heap graph dijkstra with tests",
+  },
+  {
+    id: "neetcode",
+    name: "NeetCode solutions (vendored)",
+    keywords:
+      "neetcode leetcode solutions python javascript java cpp blind 75 neetcode 150 patterns two sum anagram",
+  },
+  {
+    id: "doocs",
+    name: "doocs LeetCode solutions slice (vendored)",
+    keywords:
+      "doocs leetcode solutions code python java cpp javascript problems 1-199 cc-by-sa",
   },
   {
     id: "language-focus",

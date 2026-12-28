@@ -23,6 +23,7 @@ Open the local URL with one of these hash routes.
 | Compare languages | `#languages`, `#language-focus` |
 | Study patterns and contest problems | `#patterns`, `#contest` |
 | Read attributed collections | `#prep`, `#cheatsheets`, `#interview-questions` |
+| Browse vendored reference libraries | `#library`, `#ta-python`, `#trekhleb`, `#cp-algorithms`, `#neetcode`, `#doocs` |
 | Revisit concepts | `#concept-map`, `#me` |
 
 Use Ctrl/⌘ K to search. In a studio, tab to the playback region, then use arrow keys, Home, End and Space. Ctrl/⌘ Enter runs the editor. JavaScript works locally. A separately administered sandbox enables the other three languages. No secrets are required to build or use the guest preview.

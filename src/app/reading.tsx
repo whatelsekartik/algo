@@ -96,6 +96,17 @@ const matches: [RegExp, string, string][] = [
   [/\bqueue\b/i, "Queue", "#lab/queue"],
   [/javascript|python|java\b|c\+\+/i, "Language workshop", "#languages"],
 ];
+const collectionKinds = [
+  "library",
+  "ta-python",
+  "ta-typescript",
+  "ta-javascript",
+  "ta-website",
+  "trekhleb",
+  "cp-algorithms",
+  "neetcode",
+  "doocs",
+];
 const series = [1, 4, 7, 9, 15, 18, 21];
 const previews: Record<string, string> = {
   bubble: "Bubble sort",
@@ -145,7 +156,15 @@ export function ReadingBanner({
       <div>
         <small>
           {path ? "READING ROOM" : "REFERENCE LIBRARY"}　/　
-          {kind === "prep" ? "01" : kind === "cheatsheets" ? "02" : "03"}
+          {kind === "prep"
+            ? "01"
+            : kind === "cheatsheets"
+              ? "02"
+              : kind === "interview-questions"
+                ? "03"
+                : collectionKinds.includes(kind)
+                  ? "04"
+                  : "03"}
         </small>
         <h1>{title}</h1>
         <div className="wrap">
@@ -159,6 +178,7 @@ export function ReadingBanner({
               <a href="#prep">Intern prep</a>
               <a href="#cheatsheets">Cheat sheets</a>
               <a href="#interview-questions">Companies</a>
+              <a href="#library">Reference library</a>
             </>
           )}
         </div>
