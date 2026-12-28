@@ -1,213 +1,156 @@
 ---
 title: Firefox
-date: 2022-11-23 16:23:31.703957
-background: bg-[#e34e4b]
-label:
-tags:
-  -
-  -
-categories:
-  - Keyboard Shortcuts
-intro: |
-  A visual cheat-sheet for the 116 keyboard shortcuts found in Firefox
+layout: 2017/sheet
+tags: [Archived]
+archived: This sheet has not been updated with newer Firefox releases.
 ---
 
-## Keyboard Shortcuts
+### [Firefox 31](https://www.mozilla.org/en-US/firefox/31.0/releasenotes/) (July 2014)
 
-### Navigation
+ * CSS: variables
 
-| Shortcut           | Action                  |
-| ------------------ | ----------------------- |
-| `Alt` `Left`       | Back                    |
-| `Alt` `Right`      | Forward                 |
-| `Alt` `Home`       | Home                    |
-| `Ctrl` `O`         | Open File               |
-| `Ctrl` `R`         | Reload                  |
-| `Ctrl` `Shift` `R` | Reload (override cache) |
-| `Ctrl` `.`         | Stop                    |
+### [Firefox 30](https://developer.mozilla.org/en-US/Firefox/Releases/30) (June 2014)
 
-{.shortcuts}
+ * CSS: Allow `line-height` in `<input type='button'>`
+ * JS: `Console.count()`
+ * JS: ES6 array and generator comprehensions
 
-### Current Page
+### Firefox 29 (April 2014)
 
-| Shortcut        | Action                             |
-| --------------- | ---------------------------------- |
-| `Tab`           | Focus Next Link or Input Field     |
-| `Shift` `Tab`   | Focus Previous Link or Input Field |
-| `Space`         | Go Down a Screen                   |
-| `Shift` `Space` | Go Up a Screen                     |
-| `Ctrl` `Down`   | Go to Bottom of Page               |
-| `Ctrl` `Up`     | Go to Top of Page                  |
-| `F6`            | Move to Next Frame                 |
-| `Shift` `F6`    | Move to Previous Frame             |
-| `Ctrl` `P`      | Print                              |
-| `Ctrl` `S`      | Save Page As                       |
-| `Ctrl` `+`      | Zoom In                            |
-| `Ctrl` `-`      | Zoom Out                           |
-| `Ctrl` `0`      | Zoom Reset                         |
+ * New UI
+ * CSS: Unprefixed `box-shadow`
 
-{.shortcuts}
+### Firefox 18 (Jan 2013)
 
-### Editing
+ * Faster JS compiler (IonMonkey)
+ * Mac retina support
+ * JS: `window.devicePixelRatio`
+ * JS: unprefixed `ontouchstart`
+ * HTML: `<input type='number'>`
+ * HTML: `<input type='color'>`
 
-| Shortcut           | Action                  |
-| ------------------ | ----------------------- |
-| `Ctrl` `C`         | Copy                    |
-| `Ctrl` `X`         | Cut                     |
-| `Backspace`        | Delete                  |
-| `Home`             | Go to Beginning of Line |
-| `End`              | Go to End of Line       |
-| `Ctrl` `V`         | Paste                   |
-| `Ctrl` `Shift` `V` | Paste (as plain text)   |
-| `Ctrl` `Shift` `Z` | Redo                    |
-| `Ctrl` `A`         | Select All              |
-| `Ctrl` `Z`         | Undo                    |
+### Firefox 17 (Nov 2012)
 
-{.shortcuts}
+ * No more support for Mac OSX 10.5 and below
+ * SVG `FillPaint` and `StrokePaint`
+ * HTML `<iframe sandbox=...>` ([docs][iframe-sandbox])
+ * Official support for Windows 8 ([link][17reqs])
 
-### Search
+[iframe-sandbox]: https://developer.mozilla.org/en-US/docs/HTML/Element/iframe#attr-sandbox
+[17reqs]: http://www.mozilla.org/en-US/firefox/17.0/system-requirements/
 
-| Shortcut           | Action                                             |
-| ------------------ | -------------------------------------------------- |
-| `Ctrl` `F`         | Find                                               |
-| `Ctrl` `G`         | Find Again                                         |
-| `Ctrl` `Shift` `G` | Find Previous                                      |
-| `'`                | Quick Find within link-text only                   |
-| `/`                | Quick Find                                         |
-| `Esc`              | Close the Find or Quick Find bar                   |
-| `Ctrl` `K`         | Focus Search bar                                   |
-| `Ctrl` `Up/Down`   | Change the Default Search Engine                   |
-| `Alt` `Up/Down`    | View menu to switch, add, or manage search engines |
+### Firefox 16 (Oct 2012)
 
-{.shortcuts}
+ * Web app support ([docs][webapp])
+ * Unprefixed CSS animations, transitions, transforms, gradients
 
-### Windows and Tabs {.row-span-2}
+[webapp]: https://developer.mozilla.org/en-US/docs/Apps/Getting_Started
 
-| Shortcut                | Action                                       |
-| ----------------------- | -------------------------------------------- |
-| `Ctrl` `W`              | Close Tab                                    |
-| `Ctrl` `Shift` `W`      | Close Window                                 |
-| `Ctrl` `Tab`            | Cycle through Tabs in Recently Used Order    |
-| `Ctrl` `Q`              | Quit                                         |
-| `Ctrl` `PgUp`           | Go one Tab to the Left                       |
-| `Ctrl` `PgDown`         | Go one Tab to the Right                      |
-| `Ctrl` `Shift` `PgUp`   | Move Tab Left                                |
-| `Ctrl` `Shift` `PgDown` | Move Tab Right                               |
-| `Ctrl` `Shift` `Home`   | Move Tab in focus to start                   |
-| `Ctrl` `Shift` `End`    | Move Tab in focus to end                     |
-| `Ctrl` `M`              | Mute/Unmute Audio                            |
-| `Ctrl` `T`              | New Tab                                      |
-| `Ctrl` `N`              | New Window                                   |
-| `Ctrl` `Shift` `P`      | New Private Window                           |
-| `Alt` `Enter`           | Open Address in New Foreground Tab           |
-| `Enter`                 | Open Focused Bookmark or Link in Current Tab |
-| `Ctrl` `Enter`          | Open Focused Bookmark in New Foreground Tab  |
-| `Ctrl` `Shift` `Enter`  | Open Focused Bookmark in New Background Tab  |
-| `Ctrl` `Enter`          | Open Focused Link in New Background Tab      |
-| `Shift` `Enter`         | Open Focused Bookmark or Link in New Window  |
-| `Ctrl` `Shift` `T`      | Undo Close Tab                               |
-| `Ctrl` `Shift` `N`      | Undo Close Window                            |
-| `Ctrl` `1-8`            | Select Tab 1-8                               |
-| `Ctrl` `9`              | Select Last Tab                              |
-| `Ctrl` `Shift` `X`      | Moves the URL left or right                  |
+### Firefox 15 (Aug 2012)
 
-{.shortcuts}
+ * Background updates
+ * SPDY v3
+ * Opus audio codec
+ * HTML `<audio played>` (and `<video>`)
+ * HTML `<source media=...>`
 
-### History
+### Firefox 14 (Jul 2012)
 
-| Shortcut                | Action               |
-| ----------------------- | -------------------- |
-| `Ctrl` `Shift` `H`      | History sidebar      |
-| `Ctrl` `Shift` `Delete` | Clear Recent History |
+ * Full screen support for OSX Lion
+ * JS pointer lock API ([docs][lock])
+ * JS display sleep API ([docs][sleep])
 
-{.shortcuts}
+[lock]: https://developer.mozilla.org/en-US/docs/API/Pointer_Lock_API
+[sleep]: https://bugzilla.mozilla.org/show_bug.cgi?id=697132
 
-### Bookmarks
+### Firefox 13 (Jun 2012)
 
-| Shortcut                            | Action                     |
-| ----------------------------------- | -------------------------- |
-| `Ctrl` `Shift` `D`                  | Bookmark All Tabs          |
-| `Ctrl` `D`                          | Bookmark This Page         |
-| `Ctrl` `B`                          | Bookmarks sidebar          |
-| `Ctrl` `Shift` `S`                  | Library window (Bookmarks) |
-| `(search field in Library)` `Space` | Search for all Bookmarks   |
+ * Smooth scrolling by default
+ * SPDY on by default
+ * CSS `column-fill` ([docs][cf])
+ * ECMA 6 `Map` and `Set`
+ * CSS `background-position` extended syntax
+ * CSS `:invalid`
+ * CSS turn unit (`rotate(0.5turn)`)
 
-{.shortcuts}
 
-### Tools
+[cf]: https://developer.mozilla.org/en/CSS/column-fill
 
-| Shortcut           | Action                 |
-| ------------------ | ---------------------- |
-| `Ctrl` `J`         | Downloads              |
-| `Ctrl` `Shift` `A` | Add-ons                |
-| `Ctrl` `Alt` `I`   | Toggle Developer Tools |
-| `Ctrl` `Alt` `K`   | Web Console            |
-| `Ctrl` `Alt` `C`   | Inspector              |
-| `Ctrl` `Alt` `S`   | Debugger               |
-| `Shift` `F7`       | Style Editor           |
-| `Shift` `F5`       | Profiler               |
-| `Ctrl` `Alt` `E`   | Network                |
-| `Shift` `F2`       | Developer Toolbar      |
-| `Ctrl` `Alt` `M`   | Responsive Design View |
-| `Shift` `F4`       | Scratchpad             |
-| `Ctrl` `U`         | Page Source            |
-| `Ctrl` `Shift` `J` | Browser Console        |
-| `Ctrl` `I`         | Page Info              |
+### Firefox 12 (Apr 2012)
 
-{.shortcuts}
+ * CSS `text-align-last` ([docs][tal])
 
-### PDF Viewer
+[tal]: https://developer.mozilla.org/en/CSS/text-align-last
 
-| Shortcut         | Action                          |
-| ---------------- | ------------------------------- |
-| `N/J/Right`      | Next page                       |
-| `P/K/Left`       | Previous page                   |
-| `Ctrl` `+`       | Zoom in                         |
-| `Ctrl` `-`       | Zoom out                        |
-| `Ctrl` `0`       | Automatic Zoom                  |
-| `R`              | Rotate the document clockwise   |
-| `Ctrl` `R`       | Rotate counterclockwise         |
-| `Ctrl` `Alt` `P` | Switch to Presentation Mode     |
-| `S`              | Choose Text Selection Tool      |
-| `H`              | Choose Hand Tool                |
-| `Ctrl` `Alt` `G` | Focus the Page Number input box |
+### Firefox 11 (Mar 2012)
 
-{.shortcuts}
+ * `element.outerHTML` ([docs][outer])
+ * Dev tools: Style editor, 3D page inspector ([docs][tools])
+ * Unprefixed web sockets
+ * CSS `text-size-adjust` ([docs][tsa])
 
-### Miscellaneous
+[outer]: https://developer.mozilla.org/en-US/docs/DOM/element.outerHTML
+[tools]: https://hacks.mozilla.org/2011/12/new-developer-tools-in-firefox-11-aurora/
+[tsa]: https://developer.mozilla.org/en-US/docs/CSS/text-size-adjust
 
-| Shortcut               | Action                             |
-| ---------------------- | ---------------------------------- |
-| `Ctrl` `Enter`         | Complete .com address              |
-| `Shift` `Enter`        | Complete .net address              |
-| `Ctrl` `Shift` `Enter` | Complete .org address              |
-| `Shift` `Delete`       | Delete Selected Autocomplete Entry |
-| `Ctrl` `Shift` `F`     | Toggle Full Screen                 |
-| `Ctrl` `Alt` `R`       | Toggle Reader Mode                 |
-| `F7`                   | Caret Browsing                     |
-| `Ctrl` `L`             | Select Location Bar                |
+### Firefox 10 (Jan 2012)
 
-{.shortcuts}
+ * CSS 3D transforms
+ * HTML `<bdi>` element
+ * JS fullscreen API ([docs][fs])
+ * IndexedDB APIs
+ * Dev tools: CSS Style inspector
 
-### Media Shortcuts
+[fs]: https://wiki.mozilla.org/Platform/Features/Full_Screen_APIs
 
-| Shortcut       | Action                  |
-| -------------- | ----------------------- |
-| `Space`        | Toggle Play/Pause       |
-| `Down`         | Decrease volume         |
-| `Up`           | Increase volume         |
-| `Ctrl` `Down`  | Mute audio              |
-| `Ctrl` `Up`    | Unmute audio            |
-| `Left`         | Seek back 15 seconds    |
-| `Ctrl` `Left`  | Seek back 10%           |
-| `Right`        | Seek forward 15 seconds |
-| `Ctrl` `Right` | Seek forward 10%        |
-| `Home`         | Seek to the beginning   |
-| `End`          | Seek to the end         |
+### Firefox 9 (Dec 2011)
 
-{.shortcuts}
+ * Two-finger swipe in Mac OSX Lion
+ * CSS `font-stretch`
+ * CSS improved `text-overflow`
+ * JS `navigator.doNotTrack`
 
-## Also see
+### Firefox 8 (Nov 2011)
 
-- [Keyboard shortcuts for Firefox](https://support.mozilla.org/en-US/kb/keyboard-shortcuts-perform-firefox-tasks-quickly)
-  _(support.mozilla.org)_
+### Firefox 7 (Sep 2011)
+
+  * CSS `text-overflow: ellipsis`
+  * Hidden `http://` prefix in address bar
+
+### Firefox 6 (Aug 2011)
+
+  * JS `window.matchMedia`
+  * Websockets (!)
+  * JS EvetnSource / server-sent events
+
+### Firefox 5 (Jun 2011)
+
+  * CSS animations
+  * Background tab `setTimeout` and `setInterval` clamped to 1000ms
+
+### Firefox 4 (Mar 2011)
+
+  * Do Not Track (DNT) header
+  * New JS endinge (JagerMonkey)
+  * Hardware-accelerated rendering
+  * WebM video
+  * OpenType ligatures/kerning/font variants
+  * CSS transitions partial support
+  * JS audio data API
+  * JS `mozRequestAnimationFrame`
+  * HTML5 forms API
+  * `<video buffered>`
+  * HTML5 history API
+  * New HTML5 parser
+  * ...
+
+### Firefox 3.6 (Jan 2010)
+
+  * CSS gradients
+  * CSS pointer events
+  * HTML drag & drop API
+  * HTML `<script async>`
+
+### Reference
+
+ * [Firefox releases](https://www.mozilla.org/en-US/firefox/releases/)

@@ -1,708 +1,850 @@
 ---
-title: React
-date: 2023-11-17 10:12:25
-background: bg-[#1289D8]
-tags:
-  - react
-  - web
-categories:
-  - Programming
+title: React.js
+category: React
+layout: 2017/sheet
+ads: true
+tags: [Featured]
+updated: 2020-07-05
+weight: -10
+keywords:
+  - React.Component
+  - render()
+  - componentDidMount()
+  - props/state
+  - dangerouslySetInnerHTML
 intro: |
-  A React cheat sheet with the most important concepts, functions, methods, and more. A complete quick reference for beginners.
-plugins:
-  - copyCode
-  - runCode
+  [React](https://reactjs.org/) is a JavaScript library for building user interfaces. This guide targets React v15 to v16.
 ---
 
-## Getting Started
+{%raw%}
 
-### JSX
+Components
+----------
+{: .-three-column}
 
-JSX is a syntax extension for JavaScript that lets you write HTML-like markup inside a JavaScript file.
+### Components
+{: .-prime}
 
-```javascript
-let element = <h1>Hello, world!</h1>;
-
-let emptyHeading = <h1 />;
+```jsx
+import React from 'react'
+import ReactDOM from 'react-dom'
 ```
+{: .-setup}
 
-### JSX Expressions
-
-```javascript
-let name = 'Josh Perez';
-let element = <h1>Hello, {name}</h1>;
-
-function fullName(firstName, lastName) {
-  return firstName + ' ' + lastName;
+```jsx
+class Hello extends React.Component {
+  render () {
+    return <div className='message-box'>
+      Hello {this.props.name}
+    </div>
+  }
 }
-let element = <h1>Hello, {fullName('Julie', 'Johnson')}</h1>;
 ```
 
-### JSX Attributes
-
-```javascript
-const element = <img src={user.avatarUrl} />;
-const element = <button className="btn">Click me</button>;
+```jsx
+const el = document.body
+ReactDOM.render(<Hello name='John' />, el)
 ```
 
-### JSX Functions
+Use the [React.js jsfiddle](http://jsfiddle.net/reactjs/69z2wepo/) to start hacking. (or the unofficial [jsbin](http://jsbin.com/yafixat/edit?js,output))
 
-```javascript
-name() {
-  return "Julie";
+### Import multiple exports
+{: .-prime}
+
+```jsx
+import React, {Component} from 'react'
+import ReactDOM from 'react-dom'
+```
+{: .-setup}
+
+```jsx
+class Hello extends Component {
+  ...
 }
-
-return (
-  <h1>
-    Hi {name()}!
-  </h1>
-)
 ```
 
-### JSX Conditional Rendering {.col-span-2}
+### Properties
 
-```javascript
-import React from 'react';
-function Weather(props) {
-  if (props.temperature >= 20) {
+```html
+<Video fullscreen={true} autoplay={false} />
+```
+{: .-setup}
+
+```jsx
+render () {
+  this.props.fullscreen
+  const { fullscreen, autoplay } = this.props
+  ···
+}
+```
+{: data-line="2,3"}
+
+Use `this.props` to access properties passed to the component.
+
+See: [Properties](https://reactjs.org/docs/tutorial.html#using-props)
+
+### States
+
+```jsx
+constructor(props) {
+  super(props)
+  this.state = { username: undefined }
+}
+```
+
+```jsx
+this.setState({ username: 'rstacruz' })
+```
+
+```jsx
+render () {
+  this.state.username
+  const { username } = this.state
+  ···
+}
+```
+{: data-line="2,3"}
+
+Use states (`this.state`) to manage dynamic data.
+
+With [Babel](https://babeljs.io/) you can use [proposal-class-fields](https://github.com/tc39/proposal-class-fields) and get rid of constructor
+
+```jsx
+class Hello extends Component {
+  state = { username: undefined };
+  ...
+}
+```
+
+See: [States](https://reactjs.org/docs/tutorial.html#reactive-state)
+
+
+### Nesting
+
+```jsx
+class Info extends Component {
+  render () {
+    const { avatar, username } = this.props
+
+    return <div>
+      <UserAvatar src={avatar} />
+      <UserProfile username={username} />
+    </div>
+  }
+}
+```
+As of React v16.2.0, fragments can be used to return multiple children without adding extra wrapping nodes to the DOM.
+
+```jsx
+import React, {
+  Component,
+  Fragment
+} from 'react'
+
+class Info extends Component {
+  render () {
+    const { avatar, username } = this.props
+
     return (
-      <p>
-        It is {props.temperature}°C (Warm) in {props.city}
-      </p>
-    );
-  } else {
-    return (
-      <p>
-        It is {props.temperature}°C in {props.city}
-      </p>
-    );
+      <Fragment>
+        <UserAvatar src={avatar} />
+        <UserProfile username={username} />
+      </Fragment>
+    )
   }
 }
-
-export default () => <Weather city="New York" temperature={24} />;
 ```
+{: data-line="5,6,7,8,9,10"}
 
-Note: A component must always return something.
+Nest components to separate concerns.
 
-## Components
+See: [Composing Components](https://reactjs.org/docs/components-and-props.html#composing-components)
 
-### Functional Component
+### Children
 
-```javascript
-import React from 'react';
+```jsx
+<AlertBox>
+  <h1>You have pending notifications</h1>
+</AlertBox>
+```
+{: data-line="2"}
 
-export default function UserProfile() {
-  return (
-    <div className="UserProfile">
-      <div>Hello</div>
-      <div>World</div>
+```jsx
+class AlertBox extends Component {
+  render () {
+    return <div className='alert-box'>
+      {this.props.children}
     </div>
-  );
-}
-```
-
-Note: Every component needs one root element
-
-### Embed an internal Component
-
-```javascript
-import React from 'react';
-import UserAvatar from './UserAvatar';
-
-export default function UserProfile() {
-  return (
-    <div className="UserProfile">
-      <UserAvatar />
-      <UserAvatar />
-    </div>
-  );
-}
-```
-
-Note: Assuming UserAvatar is declared in UserAvatar.js
-
-### Embed an external Component
-
-```javascript
-import React from 'react';
-import ComponentName from 'component-name';
-
-export default function UserProfile() {
-  return (
-    <div className="UserProfile">
-      <ComponentName />
-    </div>
-  );
-}
-```
-
-Note: External components are found on npmjs.com and need to be imported first.
-
-### Advanced Functional Components
-
-```javascript
-import React from 'react';
-
-function Hello(props) {
-  function fullName() {
-    return `${props.firstName} ${props.lastName}`;
   }
-  return <p>{fullName()}</p>;
-}
-
-export default () => <Hello firstName="Matt" lastName="Delac" />;
-```
-
-## Properties {.cols-2}
-
-### Passing Properties to a Component
-
-<!-- prettier-ignore -->
-```javascript
-<Student
-  firstName="Julie"
-  lastName="Johnson"
-  age={23}
-  pro={true}
-/>
-```
-
-### Assigning the Properties from a Component
-
-```javascript
-import React from 'react';
-
-export default function Student(props) {
-  return (
-    <h1>
-      {props.firstName} {props.lastName} is {props.age}.
-    </h1>
-  );
 }
 ```
+{: data-line="4"}
 
-## States {.cols-1}
+Children are passed as the `children` property.
 
-### React State
+Defaults
+--------
 
-```javascript
+### Setting default props
+
+```jsx
+Hello.defaultProps = {
+  color: 'blue'
+}
+```
+{: data-line="1"}
+
+See: [defaultProps](https://reactjs.org/docs/react-component.html#defaultprops)
+
+### Setting default state
+
+```jsx
+class Hello extends Component {
+  constructor (props) {
+    super(props)
+    this.state = { visible: true }
+  }
+}
+```
+{: data-line="4"}
+
+Set the default state in the `constructor()`.
+
+And without constructor using [Babel](https://babeljs.io/) with [proposal-class-fields](https://github.com/tc39/proposal-class-fields).
+
+```jsx
+class Hello extends Component {
+  state = { visible: true }
+}
+```
+{: data-line="2"}
+
+See: [Setting the default state](https://reactjs.org/docs/react-without-es6.html#setting-the-initial-state)
+
+Other components
+----------------
+{: .-three-column}
+
+### Functional components
+
+```jsx
+function MyComponent ({ name }) {
+  return <div className='message-box'>
+    Hello {name}
+  </div>
+}
+```
+{: data-line="1"}
+
+Functional components have no state. Also, their `props` are passed as the first parameter to a function.
+
+See: [Function and Class Components](https://reactjs.org/docs/components-and-props.html#functional-and-class-components)
+
+### Pure components
+
+```jsx
+import React, {PureComponent} from 'react'
+
+class MessageBox extends PureComponent {
+  ···
+}
+```
+{: data-line="3"}
+
+Performance-optimized version of `React.Component`. Doesn't rerender if props/state hasn't changed.
+
+See: [Pure components](https://reactjs.org/docs/react-api.html#react.purecomponent)
+
+### Component API
+
+```jsx
+this.forceUpdate()
+```
+
+```jsx
+this.setState({ ... })
+this.setState(state => { ... })
+```
+
+```jsx
+this.state
+this.props
+```
+
+These methods and properties are available for `Component` instances.
+
+See: [Component API](http://facebook.github.io/react/docs/component-api.html)
+
+Lifecycle
+---------
+{: .-two-column}
+
+### Mounting
+
+| Method                   | Description                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `constructor` _(props)_  | Before rendering [#](https://reactjs.org/docs/react-component.html#constructor)                      |
+| `componentWillMount()`   | _Don't use this_ [#](https://reactjs.org/docs/react-component.html#componentwillmount)               |
+| `render()`               | Render [#](https://reactjs.org/docs/react-component.html#render)                                     |
+| `componentDidMount()`    | After rendering (DOM available) [#](https://reactjs.org/docs/react-component.html#componentdidmount) |
+| ---                      | ---                                                                                                  |
+| `componentWillUnmount()` | Before DOM removal [#](https://reactjs.org/docs/react-component.html#componentwillunmount)           |
+| ---                      | ---                                                                                                  |
+| `componentDidCatch()`    | Catch errors (16+) [#](https://reactjs.org/blog/2017/07/26/error-handling-in-react-16.html)          |
+
+Set initial the state on `constructor()`.
+Add DOM event handlers, timers (etc) on `componentDidMount()`, then remove them on `componentWillUnmount()`.
+
+### Updating
+
+| Method                                                  | Description                                          |
+| ------------------------------------------------------- | ---------------------------------------------------- |
+| `componentDidUpdate` _(prevProps, prevState, snapshot)_ | Use `setState()` here, but remember to compare props |
+| `shouldComponentUpdate` _(newProps, newState)_          | Skips `render()` if returns false                    |
+| `render()`                                              | Render                                               |
+| `componentDidUpdate` _(prevProps, prevState)_           | Operate on the DOM here                              |
+
+Called when parents change properties and `.setState()`. These are not called for initial renders.
+
+See: [Component specs](http://facebook.github.io/react/docs/component-specs.html#updating-componentwillreceiveprops)
+
+Hooks (New)
+-----------
+{: .-two-column}
+
+### State Hook
+
+```jsx
 import React, { useState } from 'react';
 
-export default function Hello(props) {
-  let [name, setName] = useState('Julie');
-  function updateName() {
-    let newName = prompt('What is your name?');
-    setName(newName);
-  }
-
-  return (
-    <div>
-      <h1>{name}</h1>
-      <button onClick={updateName}>Update name</button>
-    </div>
-  );
-}
-```
-
-## Events {.cols-1}
-
-### Event Listener
-
-```javascript
-import React from 'react';
-
-export default function Hello() {
-  function handleClick(event) {
-    event.preventDefault();
-    alert('Hello World');
-  }
-
-  return (
-    <a href="/" onClick={handleClick}>
-      Say Hi
-    </a>
-  );
-}
-```
-
-Note: The most common event listeners are onClick for links/buttons and onSubmit for forms.
-
-## Loops {.cols-2}
-
-### Looping through an Array
-
-```javascript
-let elements = ['one', 'two', 'three'];
-
-return (
-  <ul>
-    {elements.map(function (value, index) {
-      return <li key={index}>{value}</li>;
-    })}
-  </ul>
-);
-```
-
-Note: Each list item inside a map loop needs a key attribute with a unique value which is generally the index.
-
-### Looping through an Array of Objects
-
-```javascript
-let elements = [
-  {
-    name: 'one',
-    value: 1
-  },
-  {
-    name: 'two',
-    value: 2
-  },
-  {
-    name: 'three',
-    value: 3
-  }
-];
-return (
-  <ul>
-    {elements.map(function (element, index) {
-      return (
-        <li key={index}>
-          The value for {element.name} is {element.value}
-        </li>
-      );
-    })}
-  </ul>
-);
-```
-
-Note: Each list item inside a map loop needs a key attribute with a unique value which is generally the index.
-
-## Forms {.cols-1}
-
-### React Forms
-
-```javascript
-import React, { useState } from 'react';
-
-export default function LoginForm() {
-  let [username, setUsername] = useState('');
-  let [password, setPassword] = useState('');
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    alert(`Loging in with ${username} and ${password}`);
-  }
-
-  function updateUsername(event) {
-    setUsername(event.target.value);
-  }
-
-  function updatePassword(event) {
-    setPassword(event.target.value);
-  }
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <input type="text" placeholder="Username" onChange={updateUsername} />
-      <input type="password" placeholder="Password" onChange={updatePassword} />
-      <input type="submit" value="Login" />
-    </form>
-  );
-}
-```
-
-## CSS {.cols-1}
-
-### CSS in a React Component
-
-```javascript
-import React from 'react';
-import './Student.css';
-
-export default function Student() {
-  return <div className="Student">Julie Johnson</div>;
-}
-```
-
-Note: You'll then have to crate a css file called Student.css
-
-## AJAX {.cols-1}
-
-### AJAX Request with Axios
-
-```javascript
-import React from 'react';
-import axios from 'axios';
-
-export default function Weather(props) {
-  function handleResponse(response) {
-    console.log(response);
-  }
-
-  if (notifications) {
-    return <p>notifications</p>;
-  } else {
-    let url = `https://notifications.com`;
-    axios.get(url).then(handleResponse);
-    return <p>Loading notifications..</p>;
-  }
-}
-```
-
-Note: Make sure to import Axios first to your project.
-
-## Hooks {.cols-2}
-
-### useState Hook
-
-```javascript
-import React, { useState } from 'react';
-
-function Counter() {
+function Example() {
+  // Declare a new state variable, which we'll call "count"
   const [count, setCount] = useState(0);
 
   return (
     <div>
-      <p>Count: {count}</p>
-      <button onClick={() => setCount(count + 1)}>Increment</button>
+      <p>You clicked {count} times</p>
+      <button onClick={() => setCount(count + 1)}>
+        Click me
+      </button>
     </div>
   );
 }
-
-export default Counter;
 ```
+{: data-line="5,10"}
 
-Note: The useState Hook is a built-in React Hook that allows functional components to manage local state. It provides a
-way to declare state variables and update them within a functional component. Example code illustrating how to use it
+Hooks are a new addition in React 16.8.
 
-### Multiple State Variable Declaration
+See: [Hooks at a Glance](https://reactjs.org/docs/hooks-overview.html)
 
-```javascript
+### Declaring multiple state variables
+
+```jsx
 import React, { useState } from 'react';
 
-function Counter() {
+function ExampleWithManyStates() {
+  // Declare multiple state variables!
+  const [age, setAge] = useState(42);
+  const [fruit, setFruit] = useState('banana');
+  const [todos, setTodos] = useState([{ text: 'Learn Hooks' }]);
+  // ...
+}
+```
+
+### Effect hook
+
+```jsx
+import React, { useState, useEffect } from 'react';
+
+function Example() {
   const [count, setCount] = useState(0);
-  const [name, setName] = useState('');
-  const [isCompleted, setIsCompleted] = useState(false);
 
-  const handleIncrement = () => {
-    setCount(count + 1);
-  };
-
-  const handleNameChange = (event) => {
-    setName(event.target.value);
-  };
-
-  const toggleCompletion = () => {
-    setIsCompleted(!isCompleted);
-  };
+  // Similar to componentDidMount and componentDidUpdate:
+  useEffect(() => {
+    // Update the document title using the browser API
+    document.title = `You clicked ${count} times`;
+  }, [count]);
 
   return (
     <div>
-      <p>Count: {count}</p>
-      <button onClick={handleIncrement}>Increment</button>
-
-      <input
-        type="text"
-        value={name}
-        onChange={handleNameChange}
-        placeholder="Enter your name"
-      />
-
-      <label>
-        <input
-          type="checkbox"
-          checked={isCompleted}
-          onChange={toggleCompletion}
-        />
-        Completed
-      </label>
+      <p>You clicked {count} times</p>
+      <button onClick={() => setCount(count + 1)}>
+        Click me
+      </button>
     </div>
   );
 }
-
-export default Counter;
 ```
+{: data-line="6,7,8,9,10"}
 
-Note: You can declare multiple state variables using the useState Hook by calling it multiple times in a functional
-component. Each call to useState manages a separate piece of state.
+If you’re familiar with React class lifecycle methods, you can think of `useEffect` Hook as `componentDidMount`, `componentDidUpdate`, and `componentWillUnmount` combined.
 
-### Input State Management
+By default, React runs the effects after every render — including the first render.
 
-```javascript
-import { useState } from 'react';
+### Building your own hooks
 
-function FormExample() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: ''
-  });
-
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setFormData((prevFormData) => ({ ...prevFormData, [name]: value }));
-  };
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    alert(
-      `Name: ${formData.name}, Email: ${formData.email}, Message: ${formData.message}`
-    );
-  };
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <label htmlFor="name">Name:</label>
-      <input
-        type="text"
-        id="name"
-        name="name"
-        value={formData.name}
-        onChange={handleChange}
-      />
-
-      <label htmlFor="email">Email:</label>
-      <input
-        type="email"
-        id="email"
-        name="email"
-        value={formData.email}
-        onChange={handleChange}
-      />
-
-      <label htmlFor="message">Message:</label>
-      <textarea
-        id="message"
-        name="message"
-        value={formData.message}
-        onChange={handleChange}
-      />
-
-      <button type="submit">Submit</button>
-    </form>
-  );
-}
-
-export default FormExample;
-```
-
-### useEffect Hook
-
-```javascript
+#### Define FriendStatus
+```jsx
 import React, { useState, useEffect } from 'react';
 
-function Timer() {
-  const [seconds, setSeconds] = useState(0);
+function FriendStatus(props) {
+  const [isOnline, setIsOnline] = useState(null);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setSeconds((prevSeconds) => prevSeconds + 1);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  return <div>Seconds: {seconds}</div>;
-}
-
-export default Timer;
-```
-
-Note: The useEffect Hook in React is used for performing side effects in functional components. It allows you to execute
-code based on component lifecycle events like mounting, updating, and unmounting.
-
-### Fetch API using useEffect
-
-```javascript
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-
-function UserList() {
-  const [users, setUsers] = useState([]);
-
-  useEffect(() => {
-    axios
-      .get('https://jsonplaceholder.typicode.com/users')
-      .then((response) => {
-        setUsers(response.data);
-      })
-      .catch((error) => {
-        console.error('Error fetching users:', error);
-      });
-  }, []);
-
-  return (
-    <div>
-      <h2>User List</h2>
-      <ul>
-        {users.map((user) => (
-          <li key={user.id}>{user.name}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-export default UserList;
-```
-
-Note: Make sure to import Axios first to your project.
-
-### Custom Hook creation useLocalStorage
-
-```javascript
-import { useState, useEffect } from 'react';
-
-function useLocalStorage(key, initialValue) {
-  const [value, setValue] = useState(() => {
-    const storedValue = localStorage.getItem(key);
-    return storedValue !== null ? JSON.parse(storedValue) : initialValue;
-  });
-
-  useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(value));
-  }, [key, value]);
-
-  return [value, setValue];
-}
-
-export default useLocalStorage;
-```
-
-Note: Custom Hooks are reusable functions in React that contain logic shared across multiple components. They allow you
-to extract stateful logic from components into standalone functions.
-
-### Creating Refs in Class Components
-
-```javascript
-import React, { Component } from 'react';
-
-class MyComponent extends Component {
-  constructor(props) {
-    super(props);
-    this.myRef = React.createRef();
-  }
-
-  componentDidMount() {
-    console.log(this.myRef.current); // Access the DOM element
-  }
-
-  render() {
-    return <div ref={this.myRef}>Hello, world!</div>;
-  }
-}
-
-export default MyComponent;
-```
-
-### Using Refs in Functional Components
-
-```javascript
-import React, { useRef, useEffect } from 'react';
-
-function MyComponent() {
-  const myRef = useRef(null);
-
-  useEffect(() => {
-    console.log(myRef.current); // Access the DOM element
-  }, []);
-
-  return <div ref={myRef}>Hello, world!</div>;
-}
-
-export default MyComponent;
-```
-
-### Callback Refs
-
-```javascript
-import React, { Component } from 'react';
-
-class MyComponent extends Component {
-  constructor(props) {
-    super(props);
-    this.myRef = null;
-    this.setRef = (element) => {
-      this.myRef = element;
-    };
-  }
-
-  componentDidMount() {
-    console.log(this.myRef); // Access the DOM element
-  }
-
-  render() {
-    return <div ref={this.setRef}>Hello, world!</div>;
-  }
-}
-
-export default MyComponent;
-```
-
-### Forwarding Refs
-
-```javascript
-Copy code
-import React from "react";
-
-const FancyButton = React.forwardRef((props, ref) => (
-  <button ref={ref} className="FancyButton">
-    {props.children}
-  </button>
-));
-
-// Usage
-const ref = React.createRef();
-<FancyButton ref={ref}>Click me!</FancyButton>;
-```
-
-### Accessing DOM Elements with Refs
-
-```javascript
-import React, { useRef, useEffect } from 'react';
-
-function FocusInput() {
-  const inputRef = useRef(null);
-
-  useEffect(() => {
-    // Focus the input element when the component mounts
-    inputRef.current.focus();
-  }, []);
-
-  return <input ref={inputRef} type="text" />;
-}
-
-export default FocusInput;
-```
-
-Note: Refs are often used to access and interact with DOM elements directly. Here's an example where we focus an input
-element using a ref.
-
-### Managing Focus with Refs
-
-```javascript
-import React, { useRef } from 'react';
-
-function Form() {
-  const firstInputRef = useRef(null);
-  const secondInputRef = useRef(null);
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      secondInputRef.current.focus();
+    function handleStatusChange(status) {
+      setIsOnline(status.isOnline);
     }
-  };
 
-  return (
-    <div>
-      <input ref={firstInputRef} type="text" onKeyDown={handleKeyDown} />
-      <input ref={secondInputRef} type="text" />
-    </div>
-  );
+    ChatAPI.subscribeToFriendStatus(props.friend.id, handleStatusChange);
+    return () => {
+      ChatAPI.unsubscribeFromFriendStatus(props.friend.id, handleStatusChange);
+    };
+  }, [props.friend.id]);
+
+  if (isOnline === null) {
+    return 'Loading...';
+  }
+  return isOnline ? 'Online' : 'Offline';
 }
+```
+{: data-line="11,12,13,14"}
 
-export default Form;
+Effects may also optionally specify how to “clean up” after them by returning a function. 
+
+#### Use FriendStatus
+
+```jsx
+function FriendStatus(props) {
+  const isOnline = useFriendStatus(props.friend.id);
+
+  if (isOnline === null) {
+    return 'Loading...';
+  }
+  return isOnline ? 'Online' : 'Offline';
+}
+```
+{: data-line="2"}
+
+See: [Building Your Own Hooks](https://reactjs.org/docs/hooks-custom.html)
+
+### Hooks API Reference
+
+Also see: [Hooks FAQ](https://reactjs.org/docs/hooks-faq.html)
+
+#### Basic Hooks
+
+| Hook                         | Description                               |
+| ---------------------------- | ----------------------------------------- |
+| `useState`_(initialState)_   |                                           |
+| `useEffect`_(() => { ... })_ |                                           |
+| `useContext`_(MyContext)_    | value returned from `React.createContext` |
+
+Full details: [Basic Hooks](https://reactjs.org/docs/hooks-reference.html#basic-hooks)
+
+#### Additional Hooks
+
+| Hook                                         | Description                                                                 |
+| -------------------------------------------- | ---------------------------------------------------------------------------- |
+| `useReducer`_(reducer, initialArg, init)_    |                                                                              |
+| `useCallback`_(() => { ... })_               |                                                                              |
+| `useMemo`_(() => { ... })_                   |                                                                              |
+| `useRef`_(initialValue)_                     |                                                                              |
+| `useImperativeHandle`_(ref, () => { ... })_  |                                                                              |
+| `useLayoutEffect`                            | identical to `useEffect`, but it fires synchronously after all DOM mutations |
+| `useDebugValue`_(value)_                     | display a label for custom hooks in React DevTools                           |
+
+Full details: [Additional Hooks](https://reactjs.org/docs/hooks-reference.html#additional-hooks)
+
+DOM nodes
+---------
+{: .-two-column}
+
+### References
+
+```jsx
+class MyComponent extends Component {
+  render () {
+    return <div>
+      <input ref={el => this.input = el} />
+    </div>
+  }
+
+  componentDidMount () {
+    this.input.focus()
+  }
+}
+```
+{: data-line="4,9"}
+
+Allows access to DOM nodes.
+
+See: [Refs and the DOM](https://reactjs.org/docs/refs-and-the-dom.html)
+
+### DOM Events
+
+```jsx
+class MyComponent extends Component {
+  render () {
+    <input type="text"
+        value={this.state.value}
+        onChange={event => this.onChange(event)} />
+  }
+
+  onChange (event) {
+    this.setState({ value: event.target.value })
+  }
+}
+```
+{: data-line="5,9"}
+
+Pass functions to attributes like `onChange`.
+
+See: [Events](https://reactjs.org/docs/events.html)
+
+## Other features
+
+### Transferring props
+
+```html
+<VideoPlayer src="video.mp4" />
+```
+{: .-setup}
+
+```jsx
+class VideoPlayer extends Component {
+  render () {
+    return <VideoEmbed {...this.props} />
+  }
+}
+```
+{: data-line="3"}
+
+Propagates `src="..."` down to the sub-component.
+
+See [Transferring props](http://facebook.github.io/react/docs/transferring-props.html)
+
+### Top-level API
+
+```jsx
+React.createClass({ ... })
+React.isValidElement(c)
 ```
 
-Note: You can also manage focus between multiple elements using refs.
+```jsx
+ReactDOM.render(<Component />, domnode, [callback])
+ReactDOM.unmountComponentAtNode(domnode)
+```
+
+```jsx
+ReactDOMServer.renderToString(<Component />)
+ReactDOMServer.renderToStaticMarkup(<Component />)
+```
+
+There are more, but these are most common.
+
+See: [React top-level API](https://reactjs.org/docs/react-api.html)
+
+JSX patterns
+------------
+{: .-two-column}
+
+### Style shorthand
+
+```jsx
+const style = { height: 10 }
+return <div style={style}></div>
+```
+
+```jsx
+return <div style={{ margin: 0, padding: 0 }}></div>
+```
+
+See: [Inline styles](https://reactjs.org/tips/inline-styles.html)
+
+### Inner HTML
+
+```jsx
+function markdownify() { return "<p>...</p>"; }
+<div dangerouslySetInnerHTML={{__html: markdownify()}} />
+```
+
+See: [Dangerously set innerHTML](https://reactjs.org/tips/dangerously-set-inner-html.html)
+
+### Lists
+
+```jsx
+class TodoList extends Component {
+  render () {
+    const { items } = this.props
+
+    return <ul>
+      {items.map(item =>
+        <TodoItem item={item} key={item.key} />)}
+    </ul>
+  }
+}
+```
+{: data-line="6,7"}
+
+Always supply a `key` property.
+
+### Conditionals
+
+```jsx
+<Fragment>
+  {showMyComponent
+    ? <MyComponent />
+    : <OtherComponent />}
+</Fragment>
+```
+
+### Short-circuit evaluation
+
+```jsx
+<Fragment>
+  {showPopup && <Popup />}
+  ...
+</Fragment>
+```
+
+New features
+------------
+{: .-three-column}
+
+### Returning multiple elements
+
+You can return multiple elements as arrays or fragments.
+
+#### Arrays
+
+```js
+render () {
+  // Don't forget the keys!
+  return [
+    <li key="A">First item</li>,
+    <li key="B">Second item</li>
+  ]
+}
+```
+{: data-line="3,4,5,6"}
+
+#### Fragments
+```js
+render () {
+  return (
+    <Fragment>
+      <li>First item</li>
+      <li>Second item</li>
+    </Fragment>
+  )
+}
+```
+{: data-line="3,4,5,6,7,8"}
+
+See: [Fragments and strings](https://reactjs.org/blog/2017/09/26/react-v16.0.html#new-render-return-types-fragments-and-strings)
+
+### Returning strings
+
+```js
+render() {
+  return 'Look ma, no spans!';
+}
+```
+{: data-line="2"}
+
+You can return just a string.
+
+See: [Fragments and strings](https://reactjs.org/blog/2017/09/26/react-v16.0.html#new-render-return-types-fragments-and-strings)
+
+### Errors
+
+```js
+class MyComponent extends Component {
+  ···
+  componentDidCatch (error, info) {
+    this.setState({ error })
+  }
+}
+```
+{: data-line="3,4,5"}
+
+Catch errors via `componentDidCatch`. (React 16+)
+
+See: [Error handling in React 16](https://reactjs.org/blog/2017/07/26/error-handling-in-react-16.html)
+
+### Portals
+
+```js
+render () {
+  return React.createPortal(
+    this.props.children,
+    document.getElementById('menu')
+  )
+}
+```
+{: data-line="2,3,4,5"}
+
+This renders `this.props.children` into any location in the DOM.
+
+See: [Portals](https://reactjs.org/docs/portals.html)
+
+### Hydration
+
+```js
+const el = document.getElementById('app')
+ReactDOM.hydrate(<App />, el)
+```
+{: data-line="2"}
+
+Use `ReactDOM.hydrate` instead of using `ReactDOM.render` if you're rendering over the output of [ReactDOMServer](https://reactjs.org/docs/react-dom-server.html).
+
+See: [Hydrate](https://reactjs.org/docs/react-dom.html#hydrate)
+
+Property validation
+-------------------
+{: .-three-column}
+
+### PropTypes
+
+```js
+import PropTypes from 'prop-types'
+```
+{: .-setup}
+
+See: [Typechecking with PropTypes](https://reactjs.org/docs/typechecking-with-proptypes.html)
+
+| Key   | Description |
+| ----- | ----------- |
+| `any` | Anything    |
+
+#### Basic
+
+| Key      | Description   |
+| -------- | ------------- |
+| `string` |               |
+| `number` |               |
+| `func`   | Function      |
+| `bool`   | True or false |
+
+#### Enum
+
+| Key                       | Description |
+| ------------------------- | ----------- |
+| `oneOf`_(any)_            | Enum types  |
+| `oneOfType`_(type array)_ | Union       |
+
+#### Array
+
+| Key              | Description |
+| ---------------- | ----------- |
+| `array`          |             |
+| `arrayOf`_(...)_ |             |
+
+#### Object
+
+| Key                 | Description                          |
+| ------------------- | ------------------------------------ |
+| `object`            |                                      |
+| `objectOf`_(...)_   | Object with values of a certain type |
+| `instanceOf`_(...)_ | Instance of a class                  |
+| `shape`_(...)_      |                                      |
+
+#### Elements
+
+| Key       | Description   |
+| --------- | ------------- |
+| `element` | React element |
+| `node`    | DOM node      |
+
+#### Required
+
+| Key                | Description |
+| ------------------ | ----------- |
+| `(···).isRequired` | Required    |
+
+### Basic types
+
+```jsx
+MyComponent.propTypes = {
+  email:      PropTypes.string,
+  seats:      PropTypes.number,
+  callback:   PropTypes.func,
+  isClosed:   PropTypes.bool,
+  any:        PropTypes.any
+}
+```
+
+### Required types
+
+```jsx
+MyCo.propTypes = {
+  name:  PropTypes.string.isRequired
+}
+```
+
+### Elements
+
+```jsx
+MyCo.propTypes = {
+  // React element
+  element: PropTypes.element,
+
+  // num, string, element, or an array of those
+  node: PropTypes.node
+}
+```
+
+### Enumerables (oneOf)
+
+```jsx
+MyCo.propTypes = {
+  direction: PropTypes.oneOf([
+    'left', 'right'
+  ])
+}
+```
+
+### Arrays and objects
+
+```jsx
+MyCo.propTypes = {
+  list: PropTypes.array,
+  ages: PropTypes.arrayOf(PropTypes.number),
+  user: PropTypes.object,
+  user: PropTypes.objectOf(PropTypes.number),
+  message: PropTypes.instanceOf(Message)
+}
+```
+
+```jsx
+MyCo.propTypes = {
+  user: PropTypes.shape({
+    name: PropTypes.string,
+    age:  PropTypes.number
+  })
+}
+```
+
+Use `.array[Of]`, `.object[Of]`, `.instanceOf`, `.shape`.
+
+### Custom validation
+
+```jsx
+MyCo.propTypes = {
+  customProp: (props, key, componentName) => {
+    if (!/matchme/.test(props[key])) {
+      return new Error('Validation failed!')
+    }
+  }
+}
+```
+
+Also see
+--------
+
+* [React website](https://reactjs.org) _(reactjs.org)_
+* [React cheatsheet](https://reactcheatsheet.com/) _(reactcheatsheet.com)_
+* [Awesome React](https://github.com/enaqx/awesome-react) _(github.com)_
+* [React v0.14 cheatsheet](react@0.14) _Legacy version_
+
+{%endraw%}

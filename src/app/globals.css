@@ -1716,6 +1716,35 @@ details p,
 .crt-row input { width:64px; }
 .crt-embedded { border-top:1px solid var(--line); margin-top:34px; padding-top:8px; max-width:980px; }
 @media(max-width:640px) { .crt-board { grid-template-columns:repeat(auto-fill, minmax(38px, 1fr)); } }
+/* Pattern Arena (brute vs optimal race, predict, break & fix) */
+.race-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0; }
+.race-pane { padding:16px; }
+.race-pane.broken { outline:2px solid #e0604f; outline-offset:-2px; }
+.race-head { align-items:baseline; margin-bottom:10px; }
+.race-progress { height:5px; background:var(--line); border-radius:99px; margin:12px 0 8px; overflow:hidden; }
+.race-progress > div { height:100%; background:var(--blue); transition:width .25s ease; }
+.race-verdict { padding:14px 18px; margin:0 0 18px; }
+.race-verdict.mismatch { outline:2px solid #e0604f; }
+.quiz-card { padding:16px 18px; margin:0 0 18px; outline:2px solid var(--orange, #e8a33d); outline-offset:-2px; }
+.quiz-card .choice.chosen { outline:2px solid var(--blue); }
+.trap-board { display:flex; align-items:flex-end; gap:3px; height:190px; padding:8px 4px 0; border-bottom:2px solid var(--line); }
+.trap-col { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; min-width:0; height:100%; }
+.trap-water { background:rgba(74,125,212,.55); border-radius:3px 3px 0 0; margin:0 1px; }
+.trap-bar { background:#3d5a80; border-radius:3px 3px 0 0; margin:0 1px; }
+.trap-bar.scan { background:var(--orange, #e8a33d); }
+.trap-bar.focus { outline:2px solid var(--blue); outline-offset:-2px; }
+.trap-label { display:flex; justify-content:center; gap:2px; font:10px "JetBrains Mono Variable",monospace; color:var(--dim); padding:3px 0 1px; min-height:16px; }
+.trap-label b { color:var(--blue); }
+.interval-board { padding:6px 2px 2px; }
+.interval-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.interval-tag { font:11px "JetBrains Mono Variable",monospace; color:var(--muted); min-width:52px; text-align:right; }
+.interval-track { position:relative; flex:1; height:20px; background:var(--panel); border:1px solid var(--line); border-radius:6px; }
+.interval-bar { position:absolute; top:3px; bottom:3px; background:#3d5a80; border-radius:4px; }
+.interval-bar.active { background:#1f9d7a; }
+.interval-bar.pair { outline:2px solid var(--orange, #e8a33d); outline-offset:-2px; }
+.interval-axis { display:flex; justify-content:space-between; font:10px "JetBrains Mono Variable",monospace; color:var(--dim); margin:2px 2px 0 60px; }
+.course-svg { width:100%; height:auto; max-height:250px; }
+@media(max-width:900px) { .race-grid { grid-template-columns:1fr; } }
 .sieve-board { display:grid; grid-template-columns:repeat(auto-fill, minmax(52px, 1fr)); gap:6px; max-height:360px; overflow:auto; }
 .sieve-cell { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:46px; border:1px solid var(--line2); border-radius:8px; background:var(--surface); font:14px "JetBrains Mono Variable",monospace; color:var(--ink); }
 .sieve-cell small { position:absolute; right:5px; bottom:2px; color:var(--dim); font-size:9px; }

@@ -1,4 +1,5 @@
 import { trace } from "./engine.ts";
+import { executePython, PyodideLoadError } from "./runner.ts";
 export type Input = [number[], number];
 export function testCases(id: string, input: Input): Input[] {
   const cases: Input[] = [
@@ -81,6 +82,19 @@ export function parseResults(stdout: string, lang: number, count: number) {
   });
 }
 export async function remote(lang: number, source: string, stdin = "") {
+  if (lang === 1) {
+    // Python runs locally in the browser via Pyodide (MPL-2.0, CDN-loaded
+    // worker, behind runner.executePython). The JSON harness above is
+    // built by the caller and results are compared against expected
+    // answers outside the worker (evaluate/parseResults). Only when the
+    // runtime itself cannot load do we fall back to the remote Judge0
+    // runner; Python errors surface immediately.
+    try {
+      return await executePython(source, stdin);
+    } catch (error) {
+      if (!(error instanceof PyodideLoadError)) throw error;
+    }
+  }
   const response = await fetch("/api/execute", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

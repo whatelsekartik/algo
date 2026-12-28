@@ -93,6 +93,11 @@ function valid(item: string, value: string) {
     }
     return value === "" || value === "yes";
   }
+  if (item.startsWith("prediction-")) {
+    // Predict-the-Next-Step outcome for a studio experiment (Fog of War).
+    const id = item.slice("prediction-".length);
+    return !!experiment(id) && (value === "hit" || value === "miss");
+  }
   if (item.startsWith("quiz-"))
     return (value === "yes" || value === "retry") && quizIds.has(item.slice(5));
   const [kind, id, lang, ...rest] = item.split("-");
@@ -180,7 +185,7 @@ export async function POST(req: NextRequest) {
         });
       if (
         value &&
-        [
+        ([
           "done",
           "solved",
           "passed",
@@ -188,7 +193,9 @@ export async function POST(req: NextRequest) {
           "quiz",
           "revision",
           "retry",
-        ].includes(kind)
+        ].includes(kind) ||
+          // Prediction misses feed the learner history for revision.
+          (kind === "prediction" && value === "miss"))
       )
         await tx
           .insert(history)

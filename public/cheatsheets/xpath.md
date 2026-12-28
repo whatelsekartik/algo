@@ -1,146 +1,172 @@
 ---
-title: XPath
-date: 2020-12-19 22:15:43
-background: bg-[#77aeeb]
-tags:
-  - document
-  - expression
-  - select
-categories:
-  - Toolkit
-intro: |
-  This is an [XPath](https://en.wikipedia.org/wiki/XPath) selectors cheat sheet, which lists commonly used XPath positioning methods and CSS selectors
-plugins:
-  - copyCode
+title: Xpath
+category: HTML
+layout: 2017/sheet
+tags: [Featured]
+weight: -5
+description: |
+  $x('//div//p//*') == $('div p *'), $x('//[@id="item"]') == $('#item'), and many other Xpath examples.
 ---
 
-## XPath Selectors {.cols-6}
+## Testing
 
-### Getting started {.col-span-2}
+### Xpath test bed
+{: .-intro}
+
+Test queries in the Xpath test bed:
 
 - [Xpath test bed](http://www.whitebeam.org/library/guide/TechNotes/xpathtestbed.rhtm) _(whitebeam.org)_
 
-Test in Firefox or Chromium based browser console:
+### Browser console
 
-```console
-$x('/html/body')
-$x('//h1')
-$x('//h1')[0].innerText
-$x('//a[text()="XPath"]')[0].click()
+```js
+$x("//div")
 ```
 
-### Descendant selectors {.col-span-2}
+Works in Firefox and Chrome.
 
-| Xpath        | CSS          |
-| ------------ | ------------ |
-| `//h1`       | h1           |
-| `//div//p`   | div p        |
-| `//ul/li`    | ul > li      |
-| `//ul/li/a`  | ul > li > a  |
-| `//div/*`    | div > \*     |
-| `/`          | :root        |
-| `/html/body` | :root > body |
+## Selectors
 
-{.show-header}
+### Descendant selectors
 
-### Order selectors {.col-span-2}
+| CSS                          | Xpath                                                    | ?                       |
+| ----                         | ----                                                     | --                      |
+| `h1`                         | `//h1`                                                   | [?](#prefixes)          |
+| `div p`                      | `//div//p`                                               | [?](#axes)              |
+| `ul > li`                    | `//ul/li`                                                | [?](#axes)              |
+| `ul > li > a`                | `//ul/li/a`                                              |                         |
+| `div > *`                    | `//div/*`                                                |                         |
+| ----                         | ----                                                     | --                      |
+| `:root`                      | `/`                                                      | [?](#prefixes)          |
+| `:root > body`               | `/body`                                                  |                         |
+{: .xp}
 
-| Xpath               | CSS                  |
-| ------------------- | -------------------- |
-| `//ul/li[1]`        | ul > li:first-child  |
-| `//ul/li[2]`        | ul > li:nth-child(2) |
-| `//ul/li[last()]`   | ul > li:last-child   |
-| `//li[@id="id"][1]` | li#id:first-child    |
-| `//a[1]`            | a:first-child        |
-| `//a[last()]`       | a:last-child         |
+### Attribute selectors
 
-{.show-header}
+| CSS                          | Xpath                                                    | ?                       |
+| ----                         | ----                                                     | --                      |
+| `#id`                        | `//*[@id="id"]`                                           | [?](#predicates)        |
+| `.class`                     | `//*[@class="class"]` *...[kinda](#class-check)*          |                         |
+| `input[type="submit"]`       | `//input[@type="submit"]`                                |                         |
+| `a#abc[for="xyz"]`           | `//a[@id="abc"][@for="xyz"]`                             | [?](#chaining-order)    |
+| `a[rel]`                     | `//a[@rel]`                                              |                         |
+| ----                         | ----                                                     | --                      |
+| `a[href^='/']`               | `//a[starts-with(@href, '/')]`                           | [?](#string-functions)  |
+| `a[href$='pdf']`             | `//a[ends-with(@href, '.pdf')]`                          |                         |
+| `a[href*='://']`             | `//a[contains(@href, '://')]`                            |                         |
+| `a[rel~='help']`             | `//a[contains(@rel, 'help')]` *...[kinda](#class-check)* |                         |
+{: .xp}
 
-### Attribute selectors {.col-span-3 .row-span-2}
+### Order selectors
 
-| Xpath                           | CSS                  |
-| ------------------------------- | -------------------- |
-| `//*[@id="id"]`                 | #id                  |
-| `//*[@class="class"]`           | .class               |
-| `//input[@type="submit"]`       | input[type="submit"] |
-| `//a[@id="abc"][@for="xyz"]`    | a#abc[for="xyz"]     |
-| `//a[@rel]`                     | a[rel]               |
-| `//a[starts-with(@href, '/')]`  | a[href^='/']         |
-| `//a[ends-with(@href, '.pdf')]` | a[href$='pdf']       |
-| `//a[contains(@href, '://')]`   | a[href*='`:`//']     |
-| `//a[contains(@rel, 'help')]`   | a[rel~='help']       |
+| CSS                          | Xpath                                                    | ?                       |
+| ----                         | ----                                                     | --                      |
+| `ul > li:first-of-type`      | `//ul/li[1]`                                             | [?](#indexing)          |
+| `ul > li:nth-of-type(2)`     | `//ul/li[2]`                                             |                         |
+| `ul > li:last-of-type`       | `//ul/li[last()]`                                        |                         |
+| `li#id:first-of-type`        | `//li[1][@id="id"]`                                      | [?](#chaining-order)    |
+| `a:first-child`              | `//*[1][name()="a"]`                                     |                         |
+| `a:last-child`               | `//*[last()][name()="a"]`                                |                         |
+{: .xp}
 
-{.show-header}
+### Siblings
 
-### Siblings {.col-span-3}
+| CSS                          | Xpath                                                    | ?                       |
+| ----                         | ----                                                     | --                      |
+| `h1 ~ ul`                    | `//h1/following-sibling::ul`                             | [?](#using-axes)        |
+| `h1 + ul`                    | `//h1/following-sibling::ul[1]`                          |                         |
+| `h1 ~ #id`                   | `//h1/following-sibling::[@id="id"]`                     |                         |
+{: .xp}
 
-| Xpath                                | CSS      |
-| ------------------------------------ | -------- |
-| `//h1/following-sibling::ul`         | h1 ~ ul  |
-| `//h1/following-sibling::ul[1]`      | h1 + ul  |
-| `//h1/following-sibling::[@id="id"]` | h1 ~ #id |
+### jQuery
 
-{.show-header}
+| CSS                          | Xpath                                                    | ?                       |
+| ----                         | ----                                                     | --                      |
+| `$('ul > li').parent()`      | `//ul/li/..`                                             | [?](#other-axes)        |
+| `$('li').closest('section')` | `//li/ancestor-or-self::section`                         |                         |
+| `$('a').attr('href')`        | `//a/@href`                                              | [?](#steps)             |
+| `$('span').text()`           | `//span/text()`                                          |                         |
+{: .xp}
 
-### jQuery {.col-span-3}
+### Other things
 
-| Xpath                            | CSS                        |
-| -------------------------------- | -------------------------- |
-| `//ul/li/..`                     | $('ul > li').parent()      |
-| `//li/ancestor-or-self::section` | $('li').closest('section') |
-| `//a/@href`                      | $('a').attr('href')        |
-| `//span/text()`                  | $('span').text()           |
+| CSS                          | Xpath                                                    | ?                       |
+| ----                         | ----                                                     | --                      |
+| `h1:not([id])`               | `//h1[not(@id)]`                                         | [?](#boolean-functions) |
+| Text match                   | `//button[text()="Submit"]`                              | [?](#operators)         |
+| Text match (substring)       | `//button[contains(text(),"Go")]`                        |                         |
+| Arithmetic                   | `//product[@price > 2.50]`                               |                         |
+| Has children                 | `//ul[*]`                                                |                         |
+| Has children (specific)      | `//ul[li]`                                               |                         |
+| Or logic                     | `//a[@name or @href]`                                    | [?](#operators)         |
+| Union (joins results)        | `//a | //div`                                            | [?](#unions)            |
+{: .xp}
 
-{.show-header}
+<style>
+/* ensure tables align */
+table.xp {table-layout: fixed;}
+table.xp tr>:nth-child(1) {width: 35%;}
+table.xp tr>:nth-child(2) {width: auto;}
+table.xp tr>:nth-child(3) {width: 10%; text-align:right;}
+</style>
 
-### Misc selectors {.col-span-3}
+### Class check
 
-| Xpath                             | CSS                       |
-| --------------------------------- | ------------------------- | --------------------- |
-| `//h1[not(@id)]`                  | h1:not([id])              |
-| `//button[text()="Submit"]`       | Text match                |
-| `//button[contains(text(),"Go")]` | Text contains (substring) |
-| `//product[@price > 2.50]`        | Arithmetic                |
-| `//ul[*]`                         | Has children              |
-| `//ul[li]`                        | Has children (specific)   |
-| `//a[@name or @href]`             | Or logic                  |
-| `//a                              | //div`                    | Union (joins results) |
+```bash
+//div[contains(concat(' ',normalize-space(@class),' '),' foobar ')]
+```
 
-{.show-header}
+Xpath doesn't have the "check if part of space-separated list" operator, so this is the workaround ([source](http://pivotallabs.com/xpath-css-class-matching/)).
 
-## XPath Expressions
+Expressions
+-----------
 
-### Steps and axes {.secondary}
+### Steps and axes
 
-<br/>
-
-| -    | -    | -    | -               |
-| ---- | ---- | ---- | --------------- |
 | `//` | `ul` | `/`  | `a[@id='link']` |
 | Axis | Step | Axis | Step            |
-
-{.left-text}
+{: .-css-breakdown}
 
 ### Prefixes
 
-| Prefix | Example               | Means    |
-| ------ | --------------------- | -------- |
+| Prefix | Example               | What     |
+| ---    | ---                   | ---      |
 | `//`   | `//hr[@class='edge']` | Anywhere |
+| `./`   | `./a`                 | Relative |
 | `/`    | `/html/body/div`      | Root     |
-| `./`   | `./div/p`             | Relative |
+{: .-headers}
 
-{.show-header}
+Begin your expression with any of these.
 
 ### Axes
 
-| Axis | Example             | Means      |
-| ---- | ------------------- | ---------- |
+| Axis | Example             | What       |
+| ---  | ---                 | ---        |
 | `/`  | `//ul/li/a`         | Child      |
 | `//` | `//[@id="list"]//a` | Descendant |
+{: .-headers}
 
-{.show-header}
+Separate your steps with `/`. Use two (`//`) if you don't want to select direct children.
 
-## XPath Predicates
+### Steps
+
+```bash
+//div
+//div[@name='box']
+//[@id='link']
+```
+
+A step may have an element name (`div`) and [predicates](#predicate) (`[...]`). Both are optional.
+They can also be these other things:
+
+```bash
+//a/text()     #=> "Go home"
+//a/@href      #=> "index.html"
+//a/*          #=> All a's child elements
+```
+
+Predicates
+----------
 
 ### Predicates
 
@@ -167,6 +193,8 @@ Restricts a nodeset only if some condition is true. They can be chained.
 //div[(x and y) or not(z)]
 ```
 
+Use comparison and logic operators to make conditionals.
+
 ### Using nodes
 
 ```bash
@@ -176,7 +204,7 @@ Restricts a nodeset only if some condition is true. They can be chained.
 ```
 
 ```bash
-# Returns `<ul>` that has a `<li>` child
+# This returns `<ul>` that has a `<li>` child
 //ul[li]
 ```
 
@@ -185,11 +213,11 @@ You can use nodes inside predicates.
 ### Indexing
 
 ```bash
-//a[1]                # first <a>
-//a[last()]           # last <a>
-//ol/li[2]            # second <li>
-//ol/li[position()=2] # same as above
-//ol/li[position()>1] #:not(:first-child)
+//a[1]                  # first <a>
+//a[last()]             # last <a>
+//ol/li[2]              # second <li>
+//ol/li[position()=2]   # same as above
+//ol/li[position()>1]   # :not(:first-of-type)
 ```
 
 Use `[]` with a number, or `last()` or `position()`.
@@ -211,29 +239,36 @@ Order is significant, these two are different.
 
 This returns `<section>` if it has an `<h1>` descendant with `id='hi'`.
 
-## XPath Functions {.cols-2}
+Functions
+---------
 
 ### Node functions
 
 ```bash
-name()            # //[starts-with(name(), 'h')]
-text()            # //button[text()="Submit"]
-                  # //button/text()
+name()                     # //[starts-with(name(), 'h')]
+text()                     # //button[text()="Submit"]
+                           # //button/text()
 lang(str)
 namespace-uri()
 ```
 
 ```bash
-count()           # //table[count(tr)=1]
-position()        # //ol/li[position()=2]
+count()                    # //table[count(tr)=1]
+position()                 # //ol/li[position()=2]
+```
+
+### Boolean functions
+
+```bash
+not(expr)                  # button[not(starts-with(text(),"Submit"))]
 ```
 
 ### String functions
 
 ```bash
-contains()        # font[contains(@class,"head")]
-starts-with()     # font[starts-with(@class,"head")]
-ends-with()       # font[ends-with(@class,"head")]
+contains()                 # font[contains(@class,"head")]
+starts-with()              # font[starts-with(@class,"head")]
+ends-with()                # font[ends-with(@class,"head")]
 ```
 
 ```bash
@@ -246,12 +281,6 @@ normalize-space()
 string-length()
 ```
 
-### Boolean functions
-
-```bash
-not(expr)         # button[not(starts-with(text(),"Submit"))]
-```
-
 ### Type conversion
 
 ```bash
@@ -260,7 +289,8 @@ number()
 boolean()
 ```
 
-## XPath Axes {.cols-2}
+Axes
+----
 
 ### Using axes
 
@@ -272,17 +302,11 @@ boolean()
 //ul/ancestor-or-self::li     # $('ul').closest('li')
 ```
 
----
+Steps of an expression are separated by `/`, usually used to pick child nodes. That's not always true: you can specify a different "axis" with `::`.
 
-|      |      |            |      |
-| ---- | ---- | ---------- | ---- |
 | `//` | `ul` | `/child::` | `li` |
 | Axis | Step | Axis       | Step |
-
-{.left-text}
-
-Steps of an expression are separated by `/`, usually used to pick child nodes. That's not always true: you can specify a
-different "axis" with `::`.
+{: .-css-breakdown}
 
 ### Child axis
 
@@ -296,7 +320,7 @@ different "axis" with `::`.
 
 ```bash
 # both the same
-# this works because `child::li` is truthy
+# this works because `child::li` is truthy, so the predicate succeeds
 //ul[li]
 //ul[child::li]
 ```
@@ -323,25 +347,27 @@ different "axis" with `::`.
 //ul/descendant-or-self::[last()]
 ```
 
-### Other axes {.row-span-2}
+### Other axes
 
 | Axis                 | Abbrev | Notes                                            |
-| -------------------- | ------ | ------------------------------------------------ |
+| ---                  | ---    | ---                                              |
 | `ancestor`           |        |                                                  |
 | `ancestor-or-self`   |        |                                                  |
+| ---                  | ---    | ---                                              |
 | `attribute`          | `@`    | `@href` is short for `attribute::href`           |
 | `child`              |        | `div` is short for `child::div`                  |
 | `descendant`         |        |                                                  |
 | `descendant-or-self` | `//`   | `//` is short for `/descendant-or-self::node()/` |
 | `namespace`          |        |                                                  |
+| ---                  | ---    | ---                                              |
 | `self`               | `.`    | `.` is short for `self::node()`                  |
 | `parent`             | `..`   | `..` is short for `parent::node()`               |
+| ---                  | ---    | ---                                              |
 | `following`          |        |                                                  |
 | `following-sibling`  |        |                                                  |
 | `preceding`          |        |                                                  |
 | `preceding-sibling`  |        |                                                  |
-
-{.headers}
+{: .-headers}
 
 There are other axes you can use.
 
@@ -353,7 +379,8 @@ There are other axes you can use.
 
 Use `|` to join two expressions.
 
-## XPath More examples {.cols-2}
+More examples
+-------------
 
 ### Examples
 
@@ -371,14 +398,14 @@ count(//*)          # count all elements
 ```bash
 //section[h1[@id='section-name']]
 ```
-
 Finds a `<section>` that directly contains `h1#section-name`
 
 ```bash
 //section[//h1[@id='section-name']]
 ```
 
-Finds a `<section>` that contains `h1#section-name`. (Same as above, but uses descendant-or-self instead of child)
+Finds a `<section>` that contains `h1#section-name`.
+(Same as above, but uses descendant-or-self instead of child)
 
 ### Closest
 
@@ -396,7 +423,8 @@ Works like jQuery's `$().closest('.box')`.
 
 Finds `<item>` and check its attributes
 
-## Also see
+References
+----------
+{: .-one-column}
 
-- [Devhints](https://devhints.io/xpath) _(devhints.io)_
-- [Xpath test bed](http://www.whitebeam.org/library/guide/TechNotes/xpathtestbed.rhtm) _(whitebeam.org)_
+* [Xpath test bed](http://www.whitebeam.org/library/guide/TechNotes/xpathtestbed.rhtm) _(whitebeam.org)_

@@ -60,16 +60,18 @@ export function PointerHighlight({
               rectangleClassName,
             )}
             initial={{
-              width: 0,
-              height: 0,
-            }}
-            whileInView={{
               width: dimensions.width,
               height: dimensions.height,
+              opacity: 0,
+            }}
+            animate={{
+              width: dimensions.width,
+              height: dimensions.height,
+              opacity: 1,
             }}
             transition={{
-              duration: 1,
-              ease: "easeInOut",
+              duration: 0.5,
+              ease: "easeOut",
             }}
           />
           <motion.div

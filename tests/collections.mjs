@@ -6,11 +6,8 @@ import path from "node:path";
 import {
   collectionPins,
   collectionFiles,
-  cpArticles,
   trekhlebTopics,
   neetcodeProblems,
-  doocsProblems,
-  doocsBasicArticles,
 } from "../src/app/collections-data.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,21 +23,18 @@ const walkRel = (dir, base = dir, out = []) => {
   return out;
 };
 
-test("library: notices record all eight pinned revisions and licenses", () => {
-  assert.equal(slugs.length, 8);
+test("library: notices record all five pinned revisions and licenses", () => {
+  assert.equal(slugs.length, 5);
   for (const slug of slugs)
     assert.ok(notice.includes(collectionPins[slug]), `notice missing pin for ${slug}`);
   for (const s of [
     "TheAlgorithms/Python",
     "TheAlgorithms/TypeScript",
-    "TheAlgorithms/JavaScript",
     "TheAlgorithms/website",
     "trekhleb/javascript-algorithms",
-    "cp-algorithms/cp-algorithms",
     "neetcode-gh/leetcode",
-    "doocs/leetcode",
-    "GPL-3.0 (isolated tree",
     "CC-BY-SA-4.0",
+    "linked upstream",
     "no problem statements",
   ])
     assert.ok(notice.includes(s), `notice missing ${s}`);
@@ -62,38 +56,37 @@ test("library: LICENSE files are present with the expected license", () => {
     readFileSync(path.join(root, "public", slug, file), "utf8");
   assert.ok(lic("ta-python", "LICENSE.md").includes("MIT License"));
   assert.ok(lic("ta-typescript", "LICENSE").includes("MIT License"));
-  assert.ok(lic("ta-javascript", "LICENSE").includes("GNU GENERAL PUBLIC LICENSE"));
-  assert.ok(lic("ta-javascript", "LICENSE").includes("Version 3"));
   assert.ok(lic("ta-website", "LICENSE").includes("MIT License"));
   assert.ok(lic("trekhleb", "LICENSE").includes("MIT"));
-  assert.ok(lic("cp-algorithms", "LICENSE").includes("Attribution-ShareAlike 4.0"));
   assert.ok(lic("neetcode", "LICENSE").includes("MIT License"));
-  assert.ok(lic("doocs", "LICENSE").includes("Attribution-ShareAlike 4.0"));
 });
 
-test("library: GPL JavaScript tree stays isolated from app source", () => {
-  const appDir = path.join(root, "src", "app");
-  for (const f of readdirSync(appDir)) {
-    if (!/\.(ts|tsx)$/.test(f)) continue;
-    const text = readFileSync(path.join(appDir, f), "utf8");
+test("launch: GPL and unlicensed trees are absent from the commercial bundle", () => {
+  // Removed before launch (see THIRD-PARTY-NOTICES.md): TheAlgorithms/JavaScript
+  // and the Fechin cheatsheets are GPL-3.0; the Intern Prep Series has no
+  // license; cp-algorithms and doocs are CC-BY-SA-4.0 and are linked upstream
+  // instead. (The cheat-sheet slot is now filled by the MIT-licensed
+  // rstacruz pin — see tests/vendored-collections.mjs.)
+  for (const slug of [
+    "ta-javascript",
+    "intern-prep-series-25",
+    "cp-algorithms",
+    "doocs",
+  ])
     assert.ok(
-      !/from\s+["'][^"']*ta-javascript/.test(text) && !/import\s+["'][^"']*ta-javascript/.test(text),
-      `${f} must not import the GPL-3.0 tree`,
+      !existsSync(path.join(root, "public", slug)),
+      `public/${slug} must not ship in the commercial bundle`,
     );
-  }
 });
 
-test("cp-algorithms: every article is indexed with a real title", () => {
-  const md = collectionFiles["cp-algorithms"].filter(
-    (f) => f.startsWith("src/") && f.endsWith(".md"),
-  );
-  assert.equal(cpArticles.length, md.length);
-  assert.ok(cpArticles.length >= 150);
-  for (const a of cpArticles) {
-    assert.ok(a.title.trim().length >= 2, `empty title for ${a.path}`);
-    assert.ok(a.section.trim().length >= 2, `empty section for ${a.path}`);
-    assert.ok(collectionFiles["cp-algorithms"].includes(a.path));
-  }
+test("cp-algorithms and doocs are linked upstream, not vendored", () => {
+  const collections = readFileSync(path.join(root, "src", "app", "collections.tsx"), "utf8");
+  assert.ok(collections.includes("ExternalCard"), "outbound link card missing");
+  assert.ok(collections.includes("CC-BY-SA-4.0 (upstream)"), "CC-BY-SA attribution missing");
+  assert.ok(collections.includes("https://github.com/cp-algorithms/cp-algorithms"));
+  assert.ok(collections.includes("https://github.com/doocs/leetcode"));
+  assert.ok(!collectionFiles["cp-algorithms"], "cp-algorithms must not be in the vendored manifest");
+  assert.ok(!collectionFiles["doocs"], "doocs must not be in the vendored manifest");
 });
 
 test("trekhleb: topics point at vendored English READMEs and code", () => {
@@ -123,23 +116,6 @@ test("neetcode: solutions only, and every indexed path is vendored", () => {
   }
   // No article write-ups / problem-statement material is vendored.
   assert.ok(!collectionFiles.neetcode.some((f) => f.startsWith("articles/") || f.startsWith("hints/")));
-});
-
-test("doocs: code-only slice — no per-problem READMEs (LeetCode statements)", () => {
-  const set = new Set(collectionFiles.doocs);
-  assert.ok(doocsProblems.length >= 150);
-  for (const p of doocsProblems) {
-    assert.ok(p.num >= 1 && p.num <= 199, `slice out of range: ${p.num}`);
-    for (const rel of Object.values(p.solutions)) {
-      assert.ok(set.has(rel), `missing ${rel}`);
-      assert.match(rel, /\/Solution\.(py|java|cpp|js)$/);
-    }
-  }
-  assert.ok(
-    !collectionFiles.doocs.some((f) => /^solution\/.+\/README/.test(f)),
-    "doocs per-problem READMEs must not be vendored",
-  );
-  for (const f of doocsBasicArticles) assert.ok(set.has(f), `missing basic article ${f}`);
 });
 
 test("library: no chat invites in vendored Markdown", () => {

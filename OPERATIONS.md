@@ -46,7 +46,34 @@ Python, C++ and Java require an independently administered sandbox. The applicat
 3. Protect /api/execute at the gateway with access controls, distributed identity and IP quotas, concurrency limits and body limits. The 15 requests per minute per instance check alone is insufficient. Set the URL and token, then enable the guard flag only after checking those controls.
 4. On staging run a small example in each language, a compile error and a timed-out job. Verify the service cleans up. Check Evaluate with the original template entry point. Turning off the guard disables remote execution.
 
+Judge0 CE quickstart (operator machine): clone https://github.com/judge0/judge0 and run `docker compose up -d` (services: server + worker from `judge0/judge0:latest`, PostgreSQL 16.2, Redis 7.2.4). Put the server behind TLS — the route accepts only https `JUDGE0_URL` values — and harden the worker per the upstream deployment docs (isolated mode, quotas, no host mounts) before exposing it. Then set `JUDGE0_URL` to the server base (for example `https://sandbox.example/`), `JUDGE0_AUTH_TOKEN` if your deployment uses one, and `EXECUTION_PUBLIC_GUARD_CONFIGURED=true` only after the gateway controls above. Verify with `GET /api/execute` returning `{"configured":true}` and a C++ run in the workbench. `tests/execute-route.mjs` exercises this route against a mock Judge0, so the contract stays checked without a live service.
+
 The route requests 2 CPU seconds, 5 wall seconds, 256 MiB of memory, 64 KiB file size and no network. Request, source, stdin and upstream response limits are 56, 40, 8 and 128 KiB. Each decoded output stream is clipped after 10,000 characters. Use a hosting plan that permits the 30-second API budget. A successful student-side evaluation is feedback only. Never use workspace progress as a trusted grade.
+
+## Billing (Razorpay INR, optional Dodo USD)
+
+Paid plans are defined in `src/app/billing-plans.ts` (Free ₹0, Sprint ₹499
+one-time/45 days, Annual ₹1,999/year subscription, Founding Lifetime ₹3,999
+one-time). Public pages: `/pricing`, `/terms`, `/privacy`, `/refund-policy`,
+`/contact`; checkout UI: `/payments`. Apply `migrations/0002_billing.sql`
+(`subscriptions`, `webhook_events`) before enabling.
+
+| Env var | Purpose |
+| --- | --- |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay API keys (test keys first). Without them `/api/checkout` answers `{configured:false}` / 503 and the UI shows the launch-soon notice. |
+| `RAZORPAY_WEBHOOK_SECRET` | Secret for the webhook at `/api/webhooks/razorpay` (subscribe it to subscription + payment events). |
+| `RAZORPAY_PLAN_ANNUAL` | Razorpay subscription plan id for the Annual plan, created in the dashboard. One-time plans use orders, so they need no plan ids. |
+| `DODO_API_KEY`, `DODO_WEBHOOK_SECRET` | Only when USD checkout is enabled; webhook at `/api/webhooks/dodo`. |
+| `DODO_PRODUCT_SPRINT`, `DODO_PRODUCT_ANNUAL`, `DODO_PRODUCT_LIFETIME` | Dodo product ids per plan. |
+
+Flow: signed-in user → `POST /api/checkout` → Razorpay hosted modal →
+`POST /api/razorpay/verify` (HMAC-checked) activates the row; the webhook
+reconciles renewals/cancellations idempotently via `webhook_events`.
+Redelivered webhooks are no-ops. Never log secrets; rotate the webhook
+secret if it leaks. Verify with `GET /api/checkout` returning
+`{"razorpay":true,...}` and a test-mode payment end to end before setting
+live keys. `tests/billing.mjs` covers signature verification and fail-closed
+behaviour without a live provider.
 
 ## Verification
 
@@ -59,6 +86,7 @@ npm run test:studio
 npm test
 npm run build
 npm run test:browser
+npm run test:browser -- --patterns
 ```
 
 The browser script starts its own preview service on 127.0.0.1:3248. For the optional database check, export DATABASE_URL for a fresh disposable database in two shells. In the first shell run the production build with the following command.
@@ -84,3 +112,5 @@ The shadcn registry configuration is in `components.json`. Components resolve th
 Run `npm run build` then `npm run test:browser -- --appearance` for the floating bar and background. The regular browser suite is `npm run test:browser`. Open `/floating-navbar` for the original Home, About and Contact demo. Scroll down, then back up above 5% scroll progress to reveal the bar. Login leads to My Learning. In guest mode the account section explains whether GitHub sign-in is configured.
 
 The homepage loads the perspective renderer separately. WebGL2 with floating-point render targets enables pointer waves. Reduced motion and unsupported browsers get a static grid. The decorative background has a separate pause button from the algorithm player.
+
+The production build first runs `npm run test:packs`. It checks the examples, event references, seek behavior, and seeded independent oracles. Use Node 24 and install development dependencies for builds. Run the two browser suites sequentially because they share port 3248.

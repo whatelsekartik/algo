@@ -1,3 +1,4 @@
+import {checkPatterns} from "./pattern-browser.mjs";
 import assert from "node:assert/strict";
 import { checkAppearance } from "./appearance.mjs";
 import { chromium } from "playwright";
@@ -52,7 +53,7 @@ try {
     await page.keyboard.insertText(text);
     await delay(200);
   };
-  if (process.argv.includes("--appearance")) {
+  if(process.argv.includes("--patterns")) {await checkPatterns(page,url)} else if (process.argv.includes("--appearance")) {
     await checkAppearance(page, url);
   } else {
     await page.goto(url + "/#studio/dijkstra");
@@ -160,15 +161,15 @@ try {
     await page.keyboard.press("Escape");
     await page.locator(".siteMenu").waitFor({ state: "hidden" });
     await title("Menu");
-    await click('.menuTicket[href="#cheatsheets/git.md"]');
+    await click('.menuTicket[href="#cheatsheets/bash.md"]');
     await wait(".sheetGrid .sheetBlock");
     assert.equal(await locator(".sheetBrowse").isVisible(), false);
-    assert.equal(await page.locator(".sheetGrid .sheetBlock").count(), 19);
+    assert.equal(await page.locator(".sheetGrid .sheetBlock").count(), 62);
     assert.ok(!(await locator(".sheetGrid").innerText()).includes("bg-[#"));
     const filter = page.getByLabel("Search this sheet");
-    await filter.fill("git status");
-    await wait('.sheetSample:has-text("git status")');
-    assert.ok(!(await locator(".sheetGrid").innerText()).includes("git init"));
+    await filter.fill("echo");
+    await wait('.sheetSample:has-text("echo")');
+    assert.ok((await locator(".sheetGrid .sheetBlock").count()) < 62);
     await filter.clear();
     await title("Star this sheet");
     await wait('[title="Remove star"]');
@@ -178,18 +179,17 @@ try {
       .selectOption("stack");
     await click('.sheetLeft [aria-label="Step warm-up"]');
     await wait('.sheetLeft .warmup a[href="#lab/stack"]:has-text("Push 4")');
+    const upstreamHref = await locator(".prep-upstream").getAttribute("href");
     assert.ok(
-      (await locator(".prep-upstream").getAttribute("href")).includes(
-        "/source/_posts/git.md",
-      ),
+      upstreamHref.includes("github.com/rstacruz/cheatsheets/blob/") &&
+        upstreamHref.includes("bf059536") &&
+        upstreamHref.endsWith("/bash.md"),
+      upstreamHref,
     );
     await go(
       "interview-questions/companies%2Famazon%2Famazon.md",
       ".prep-doc a:has-text('Amazon')",
     );
-    await go("prep", ".prep-days");
-    await click(".prep-days a");
-    await wait(".prep-doc");
     await go("contest", ".ladder");
     await click("button:has-text('Platinum')");
     await wait(".ladder a[href='#studio/lca']");
@@ -234,7 +234,7 @@ try {
         ["algorithms", ".featured"],
         ["studio/avl", ".studio .network"],
         ["studio/coins", ".studio .matrix"],
-        ["cheatsheets/git.md", ".sheetGrid .sheetBlock"],
+        ["cheatsheets/bash.md", ".sheetGrid .sheetBlock"],
         ["practice", ".challengeGroup"],
         ["me", ".revision-panel"],
         ["sorting/radix", ".sorting-panel"],

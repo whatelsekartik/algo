@@ -31,18 +31,22 @@ import {
   type Cheatsheet,
 } from "./cheatsheets-data.ts";
 import { useVendoredDoc, upstreamBlob, type Collection } from "./vendor-md";
+import {
+  externalCheatsheets,
+  type ExternalCheatsheet,
+} from "./cheatsheets-external-data.ts";
 
 const cheatsheetsCollection: Collection = {
   name: "Cheat Sheets",
   route: "cheatsheets",
   base: "/cheatsheets/",
   sha: cheatsheetsSha,
-  pinned: "2026-12-27",
-  org: "Fechin (cheatsheets.zip)",
+  pinned: "2024-03-27",
+  org: "Rico Sta. Cruz (devhints)",
   license:
-    "GPL-3.0 — see LICENSE in the vendored tree and THIRD-PARTY-NOTICES.md",
-  branch: "main",
-  upstream: "https://github.com/Fechin/reference",
+    "MIT — see LICENSE in the vendored tree and THIRD-PARTY-NOTICES.md",
+  branch: "master",
+  upstream: "https://github.com/rstacruz/cheatsheets",
   files: cheatsheetFiles,
 };
 
@@ -136,6 +140,42 @@ function Shelf({
   );
   const top = matches.filter((s) => priority.includes(s.slug));
   const bottom = matches.filter((s) => !priority.includes(s.slug));
+  // Sheets added upstream after the MIT-era pin: metadata only (title,
+  // category, tags), linking out to devhints.io — no body text is vendored
+  // because upstream no longer carries a license for current content.
+  const extMatches = saved
+    ? []
+    : externalCheatsheets.filter(
+        (s) =>
+          (!category || s.category === category) &&
+          [s.title, s.category, s.slug, ...s.tags]
+            .join(" ")
+            .toLowerCase()
+            .includes(q.toLowerCase().trim()),
+      );
+  function extLinks(list: ExternalCheatsheet[]) {
+    return list.map((s) => (
+      <a
+        href={s.url}
+        key={s.slug}
+        target="_blank"
+        rel="noreferrer noopener"
+        aria-label={`${s.title} at devhints.io (external)`}
+      >
+        <span
+          aria-hidden="true"
+          className={
+            "sheetBadge tone" + (s.title.charCodeAt(0) % 5)
+          }
+        >
+          {s.title.slice(0, 2)}
+        </span>
+        <span>{s.title}</span>
+        <span className="sheetExtBadge">External</span>
+        <ArrowUpRight size={12} />
+      </a>
+    ));
+  }
   function links(list: Cheatsheet[]) {
     return list.map((s) => (
       <a
@@ -205,6 +245,19 @@ function Shelf({
               {matches.length} {saved ? "starred" : "results"}
             </h3>
             {links(matches)}
+            {!!extMatches.length && (
+              <>
+                <h3>
+                  External · newer at devhints.io ({extMatches.length})
+                </h3>
+                {extLinks(extMatches.slice(0, 40))}
+                {extMatches.length > 40 && (
+                  <small>
+                    …and {extMatches.length - 40} more — refine the search.
+                  </small>
+                )}
+              </>
+            )}
           </>
         ) : (
           <>
@@ -212,6 +265,16 @@ function Shelf({
             {links(top)}
             <h3>More sheets</h3>
             {links(bottom)}
+            {!!extMatches.length && (
+              <>
+                <h3>External · newer at devhints.io</h3>
+                {extLinks(extMatches.slice(0, 24))}
+                <small>
+                  {externalCheatsheets.length} newer sheets live upstream —
+                  search above to find them.
+                </small>
+              </>
+            )}
           </>
         )}
         {!matches.length && (
@@ -469,9 +532,11 @@ function Reader({
           </div>
           <footer className="sheetFooter">
             Source ·{" "}
-            <a href={cheatsheetsCollection.upstream}>Fechin/reference</a> ·{" "}
-            {cheatsheetsSha.slice(0, 10)} ·{" "}
-            <a href="/cheatsheets/LICENSE">GPL-3.0</a> · Layout adapted for
+            <a href={cheatsheetsCollection.upstream}>
+              rstacruz/cheatsheets
+            </a>{" "}
+            · {cheatsheetsSha.slice(0, 10)} ·{" "}
+            <a href="/cheatsheets/LICENSE">MIT</a> · Layout adapted for
             Algoground
             {["python", "javascript", "java", "cpp"].includes(sheet.slug) && (
               <a href="#languages">Language workshop →</a>
@@ -484,7 +549,7 @@ function Reader({
 }
 
 export default function CheatsheetsDoc({ doc }: { doc: string | null }) {
-  const slug = (doc ?? "git.md").replace(/\.md$/, "");
+  const slug = (doc ?? "bash.md").replace(/\.md$/, "");
   const sheet = ordered.find((s) => s.slug === slug);
   const [{ pins, issue }, saveStars] = useState(() => {
     try {

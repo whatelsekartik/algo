@@ -1,238 +1,137 @@
 ---
-title: Tmux
-date: 2021-02-20 14:31:24
-background: bg-indigo-600
-tags:
-  - utility
-  - terminal
-  - session
-categories:
-  - Linux Command
-intro: |
-  The tmux cheat sheet quick reference of most commonly used shortcuts and commands
-plugins:
-  - copyCode
+title: tmux
+category: CLI
+layout: 2017/sheet
 ---
 
-## Tmux CLI
+### Commands
 
-### New session {.row-span-2}
+    $ tmux
+      -u        # UTF8 mode
+      -S ~/.tmux.socket
 
-Start a new session
+#### Sessions
 
-```shell script
-$ tmux
+    $ tmux new
+    $ tmux new -s session_name
+
+    $ tmux attach # Default session
+    $ tmux attach -t session_name
+
+    $ tmux switch -t session_name
+
+    $ tmux ls     # List sessions
+
+    $ tmux detach
+
+#### Windows
+
+    $ tmux new-window
+
+### Help
+
+    C-b ?
+
+### Scrolling
+
+    C-b [       # Enter scroll mode then press up and down
+
+### Copy/paste
+
+    C-b [       # 1. Enter scroll mode first.
+    Space       # 2. Start selecting and move around.
+    Enter       # 3. Press enter to copy.
+    C-b ]       # Paste
+
+### Panes
+
+    C-b %       # vert
+    C-b "       # horiz
+    C-b hkjl    # navigation
+    C-b HJKL    # resize
+    C-b o       # next window
+    C-b q       # show pane numbers
+    C-b x       # close pane
+
+    C-b { or }  # move windows around
+
+### Windows
+
+    C-b c       # New window
+    C-b 1       # Go to window 1
+    C-b n       # Go to next window
+    C-b p       # Go to previous window
+    C-b w       # List all window
+
+### Detach/attach
+
+    C-b d       # Detach
+    C-b ( )     # Switch through sessions
+    $ tmux attach
+
+### Niceties
+
+    C-b t    # Time
+
+## Status formats
+
+```
+setw -g window-status-format `#[fg=8,bg=default]#I`
 ```
 
-Start a new named session
+See `message-command-style` in the man page.
 
-```shell script
-$ tmux new -s myname
-```
+### Attribute/colors
 
-Show all sessions
+| Key | Description |
+| --- | --- |
+| `#[fg=1]` | standard color |
+| `#[fg=yellow]` | yellow |
+| `#[bold]` | bold |
+| `#[fg=colour240]` | 256 color |
+| `#[fg=default]` | default |
+| `#[fg=1,bg=2]` | combinations |
+| `#[default]` | reset |
 
-```shell script
-$ tmux ls
-```
+### Colors
 
-### Attach session
+ * `black` `red` `green` `yellow` `blue` `magenta` `cyan` `white`
+ * `brightred` (and so on)
+ * `colour0` ... `colour255`
+ * `#333` (rgb hex)
 
-Attach to last session
+### Attributes
 
-```shell script
-$ tmux a
-```
+ * `bold` `underscore` `blink` `noreverse` `hidden` `dim` `italics`
 
-Attach to named
+### Variables
 
-```shell script
-$ tmux a -t myname
-```
+| Key | Description |
+| --- | --- |
+| `#(date)` | shell command |
+| `#I` | window index |
+| `#S` | session name |
+| `#W` | window name |
+| `#F` | window flags |
+| `#H` | Hostname |
+| `#h` | Hostname, short |
+| `#D` | pane id |
+| `#P` | pane index |
+| `#T` | pane title |
 
-### Kill session {.row-span-2}
+## Options
 
-Kill a session by name
+    set -g status-justify [left|centre|right]
+    set -g status-left '...'
 
-```shell script
-$ tmux kill-ses -t myname
-```
+    setw -g window-status-style
+    setw -g window-status-activity-style
+    setw -g window-status-bell-style
+    setw -g window-status-content-style
+    setw -g window-status-current-style
+    setw -g window-status-last-style
 
-Kill sessions but the current
+    setw -g window-status-format
+    setw -g window-status-current-format
 
-```shell script
-$ tmux kill-ses -a
-```
-
-Kill sessions but 'myname'
-
-```shell script
-$ tmux kill-ses -a -t myname
-```
-
-### Tmux help
-
-```shell script
-$ tmux info
-```
-
-### Config
-
-Reload config
-
-```shell script
-$ tmux source-file ~/.tmux.conf
-```
-
-Show config
-
-```shell script
-$ tmux show-options -g
-```
-
-### Copy Mode
-
-| Command      | Description                |
-| ------------ | -------------------------- |
-| `Ctrl+b` `[` | Enter copy mode            |
-| `<Space>`    | Start selection            |
-| `Enter`      | Copy selection             |
-| `q`          | Quit copy mode             |
-| `Ctrl+b` `]` | Paste contents of buffer_0 |
-
----
-
-For tmux version 3.5a on macOS 15.3.1 Sequoia, "Copy Mode" functions a bit differently:
-
-| Command          | Description     |
-| ---------------- | --------------- |
-| `Ctrl + <Space>` | Start selection |
-| `Ctrl + w`       | Copy selection  |
-
----
-
-{.shortcuts}
-
-Mainly works like selecting text in [Vim](/vim#motions)
-
-## Tmux shortcuts
-
-### Getting started {.secondary}
-
-| Shortcuts    | Description        |
-| ------------ | ------------------ |
-| `Ctrl+b` `?` | List all shortcuts |
-
-{.shortcuts .show-header}
-
-<br/>
-
----
-
-Show every session, window, pane, etc.
-
-```shell script
-$ tmux info
-```
-
-### Panes (Splits) {.row-span-2}
-
-| Shortcuts              | Description        |
-| ---------------------- | ------------------ |
-| `Ctrl+b` `"` _/_ `%`   | Split Horiz/Vert   |
-| `Ctrl+b` `!`           | Pane -> Window     |
-| `Ctrl+b` `x`           | Kill pane          |
-| `Ctrl+b` <Arrow\>      | Navigate panes     |
-| `Ctrl+b` <Space\>      | Toggle layouts     |
-| `Ctrl+b` `{` _/_ `}`   | Move to Left/Right |
-| `Ctrl+b` `o`           | Go to next panes   |
-| `Ctrl+b` `z`           | Toggle full-screen |
-| `Ctrl+b` `;`           | Toggle Last pane   |
-| `Ctrl+b` `q`           | Show numbers       |
-| `Ctrl+b` `q` `0`...`9` | Go to # pane       |
-
-{.shortcuts}
-
-### Window (Tabs) {.row-span-2}
-
-| -                    | -                    |
-| -------------------- | -------------------- |
-| `Ctrl+b` `c`         | Create window        |
-| `Ctrl+b` `p` _/_ `n` | Previous/Next window |
-| `Ctrl+b` `"` _/_ `%` | Split Horiz/Vert     |
-| `Ctrl+b` `w`         | List window          |
-| `Ctrl+b` `,`         | Rename window        |
-| `Ctrl+b` `f`         | Find window          |
-| `Ctrl+b` `l`         | Last window          |
-| `Ctrl+b` `.`         | Move window          |
-| `Ctrl+b` `&`         | Close window         |
-| `Ctrl+b` `0`...`9`   | Go to # window       |
-
-{.shortcuts}
-
-### Session (Set of Windows)
-
-| -                    | -                              |
-| -------------------- | ------------------------------ |
-| `Ctrl+b` `d`         | <red>Detach from session</red> |
-| `Ctrl+b` `s`         | Show all sessions              |
-| `Ctrl+b` `$`         | Rename session                 |
-| `Ctrl+b` `(` _/_ `)` | Previous/Next session          |
-
-{.shortcuts}
-
-## Tmux Command Mode
-
-### Usage {.secondary}
-
-| Command      | Description        |
-| ------------ | ------------------ |
-| `Ctrl+b` `:` | Enter command mode |
-
-{.shortcuts}
-
-### Resizing
-
-| Command             | Description  |
-| ------------------- | ------------ |
-| `resize-pane -D 20` | Resize down  |
-| `resize-pane -U 20` | Resize up    |
-| `resize-pane -L 20` | Resize left  |
-| `resize-pane -R 20` | Resize right |
-
-### Listing
-
-| Command        | Description  |
-| -------------- | ------------ |
-| `list-keys`    | All commands |
-| `list-panes`   | All panes    |
-| `list-windows` | All Windows  |
-
-### Copying
-
-| Command              | Description      |
-| -------------------- | ---------------- |
-| `list-buffers`       | List all buffers |
-| `show-buffer`        | Show #0 contents |
-| `capture-pane`       | Copy of pane     |
-| `choose-buffer`      | Show and paste   |
-| `save-buffer a.txt`  | Save to file     |
-| `delete-buffer -b 1` | Delete buffer 1  |
-
-### Setting
-
-| Command                | Description          |
-| ---------------------- | -------------------- |
-| `set -g OPTION`        | Set for all sessions |
-| `setw -g OPTION`       | Set for all windows  |
-| `setw -g mode-keys vi` | Enable vi-mode       |
-| `set -g prefix C-a`    | Set prefix           |
-
-### Misc
-
-| Command                  | Description  |
-| ------------------------ | ------------ |
-| `swap-pane -s 3 -t 1`    | Swap pane    |
-| `swap-window -t -1`      | Move to left |
-| `setw synchronize-panes` | Sync Panes   |
-| `join-pane -t :#`        | Join pane    |
+    setw -g window-status-separator

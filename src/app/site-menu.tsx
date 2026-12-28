@@ -8,17 +8,18 @@ import {
   Network,
   Braces,
   Boxes,
+  Terminal,
 } from "lucide-react";
 import { Logo } from "./art";
 
 const picks = [
   [
-    "Git",
-    "Version control",
-    "Find commands for branches, commits and recovery.",
-    "cheatsheets/git.md",
+    "Bash",
+    "Shell",
+    "Variables, loops, conditionals and one-liners.",
+    "cheatsheets/bash.md",
     "Cheat sheet",
-    GitBranch,
+    Terminal,
   ],
   [
     "Dijkstra",
@@ -116,10 +117,11 @@ export function SiteMenu({
           <small>Resources</small>
           {[
             ["concept-map", "Concept Map"],
-            ["prep", "Internship Series"],
             ["cheatsheets", "Cheat Sheets"],
             ["interview-questions", "Company Archive"],
             ["library", "Reference Library"],
+            ["trace-your-code", "Trace Your Code"],
+            ["credits", "Credits / Open Source"],
           ].map(([url, name]) => (
             <a key={url} onClick={close} href={"#" + url}>
               {name}

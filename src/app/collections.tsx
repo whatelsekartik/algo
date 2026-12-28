@@ -3,13 +3,9 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, FileCode, FileText, Search } from "lucide-react";
 import { ReadingBanner } from "./reading";
 import { VendoredDocView, baseOf, type Collection } from "./vendor-md";
-import CrtLab from "./crt-lab";
 import {
   collectionFiles,
   collectionPins,
-  cpArticles,
-  doocsBasicArticles,
-  doocsProblems,
   neetcodeProblems,
   trekhlebTopics,
   type LangSolutions,
@@ -18,7 +14,6 @@ import {
 export const collectionSlugs = [
   "ta-python",
   "ta-typescript",
-  "ta-javascript",
   "ta-website",
   "trekhleb",
   "cp-algorithms",
@@ -34,7 +29,7 @@ type Meta = {
   branch: string;
   license: string;
   licenseClass: string;
-  kind: "files" | "trekhleb" | "cp" | "neetcode" | "doocs";
+  kind: "files" | "trekhleb" | "external" | "neetcode";
   blurb: string;
   note?: string;
   stat: string;
@@ -68,20 +63,6 @@ const META: Meta[] = [
     stat: `${collectionFiles["ta-typescript"].length} files`,
   },
   {
-    slug: "ta-javascript",
-    name: "TheAlgorithms · JavaScript",
-    org: "TheAlgorithms",
-    upstream: "https://github.com/TheAlgorithms/JavaScript",
-    branch: "master",
-    license: "GPL-3.0",
-    licenseClass: "gpl",
-    kind: "files",
-    blurb:
-      "The JavaScript edition of the library. GPL-3.0 — unlike its Python/TypeScript siblings — so this tree is kept isolated below; never copy it into Algoground's own source.",
-    note: "GPL-3.0 isolation: this vendored tree is served read-only and is not compiled into, linked with, or merged into Algoground's code. Redistributing this tree means accepting GPL-3.0 for it (see its LICENSE).",
-    stat: `${collectionFiles["ta-javascript"].length} files`,
-  },
-  {
     slug: "ta-website",
     name: "TheAlgorithms · Website source",
     org: "TheAlgorithms",
@@ -113,13 +94,13 @@ const META: Meta[] = [
     org: "cp-algorithms contributors (e-maxx heritage)",
     upstream: "https://github.com/cp-algorithms/cp-algorithms",
     branch: "main",
-    license: "CC-BY-SA-4.0",
+    license: "CC-BY-SA-4.0 (upstream)",
     licenseClass: "sa",
-    kind: "cp",
+    kind: "external",
     blurb:
-      "Deep competitive-programming articles: binary exponentiation, NTT/FFT, segment trees, suffix structures, graph theory and more. Verbatim under CC-BY-SA-4.0 — attribution and share-alike apply to this tree.",
-    note: "CC-BY-SA-4.0: these articles are reproduced verbatim with attribution to the cp-algorithms authors and a link to the license (vendored LICENSE). Adaptations of this text must be shared under CC-BY-SA-4.0; Algoground's own lessons are independent text, not adaptations.",
-    stat: `${cpArticles.length} articles`,
+      "Deep competitive-programming articles: binary exponentiation, NTT/FFT, segment trees, suffix structures, graph theory and more. Linked, not vendored: the text stays upstream under CC-BY-SA-4.0 so no share-alike obligation attaches to Algoground's own lessons.",
+    note: "CC-BY-SA-4.0: read the articles at cp-algorithms.com / the upstream repository. Algoground links there with attribution; nothing is reproduced.",
+    stat: "170 articles upstream",
   },
   {
     slug: "neetcode",
@@ -141,13 +122,13 @@ const META: Meta[] = [
     org: "doocs contributors",
     upstream: "https://github.com/doocs/leetcode",
     branch: "main",
-    license: "CC-BY-SA-4.0",
+    license: "CC-BY-SA-4.0 (upstream)",
     licenseClass: "sa",
-    kind: "doocs",
+    kind: "external",
     blurb:
-      "A code-only slice of the doocs multi-language LeetCode bank: problems 1–199 in Python/Java/C++/JavaScript, plus the basic/ sorting & searching theory articles. The upstream per-problem READMEs reproduce LeetCode statements, so they are deliberately excluded — titles and code only.",
-    note: "CC-BY-SA-4.0 applies to the vendored code and articles (see LICENSE). The remaining ~3,000 problems, other books (LCCI/LCOF/LCP) and other languages stay upstream — each problem links there.",
-    stat: `${doocsProblems.length} problems (1–199) + ${doocsBasicArticles.length} theory articles`,
+      "The doocs multi-language LeetCode bank (Python/Java/C++/JavaScript and more, ~3,000 solutions). Linked, not vendored: CC-BY-SA-4.0 stays upstream along with the LeetCode statements we never reproduce.",
+    note: "Read solutions at the upstream repository. Algoground links there with attribution; solution code is not redistributed.",
+    stat: "~3,000 problems upstream",
   },
 ];
 
@@ -339,53 +320,6 @@ function TrekhlebIndex({ meta }: { meta: Meta }) {
   );
 }
 
-function CpIndex({ meta }: { meta: Meta }) {
-  const [q, setQ] = useState("");
-  const needle = q.trim().toLowerCase();
-  const shown = cpArticles.filter(
-    (a) =>
-      !needle ||
-      (a.title + " " + a.path + " " + a.section).toLowerCase().includes(needle),
-  );
-  const sections = useMemo(() => {
-    const m = new Map<string, typeof shown>();
-    for (const a of shown) {
-      const arr = m.get(a.section);
-      if (arr) arr.push(a);
-      else m.set(a.section, [a]);
-    }
-    return [...m.entries()];
-  }, [shown]);
-  return (
-    <>
-      <Filter q={q} setQ={setQ} placeholder="Search articles — e.g. “suffix”, “fft”, “segment tree”…">
-        <small>
-          {shown.length} of {cpArticles.length}
-        </small>
-      </Filter>
-      <LandingLinks slug={meta.slug} />
-      {sections.map(([section, articles]) => (
-        <div className="prep-track-section" key={section}>
-          <h3 className="prep-track-title">
-            {section} <small>({articles.length})</small>
-          </h3>
-          <ul className="prep-file-list">
-            {articles.map((a) => (
-              <li key={a.path}>
-                <a href={docHref(meta.slug, a.path)}>
-                  <FileText size={13} />
-                  {a.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      {!shown.length && <p>No articles match “{q.trim()}”.</p>}
-    </>
-  );
-}
-
 function NeetcodeIndex({ meta }: { meta: Meta }) {
   const [q, setQ] = useState("");
   const [pattern, setPattern] = useState("All");
@@ -447,51 +381,27 @@ function NeetcodeIndex({ meta }: { meta: Meta }) {
   );
 }
 
-function DoocsIndex({ meta }: { meta: Meta }) {
-  const [q, setQ] = useState("");
-  const needle = q.trim().toLowerCase();
-  const shown = doocsProblems.filter(
-    (p) =>
-      !needle ||
-      (String(p.num).padStart(4, "0") + " " + p.title).toLowerCase().includes(needle) ||
-      (!isNaN(Number(needle)) && p.num === Number(needle)),
-  );
+function ExternalCard({ meta }: { meta: Meta }) {
   return (
-    <>
-      <Filter q={q} setQ={setQ} placeholder="Search problems 1–199 — e.g. “1”, “two sum”, “median”…">
-        <small>
-          {shown.length} of {doocsProblems.length}
-        </small>
-      </Filter>
-      <LandingLinks slug={meta.slug} />
-      <h3 className="vendor-category">Theory articles (basic/)</h3>
-      <ul className="prep-file-list">
-        {doocsBasicArticles.map((f) => (
-          <li key={f}>
-            <a href={docHref(meta.slug, f)}>
-              <FileText size={13} />
-              {f.replace(/^basic\//, "").replace(/\/README(_EN)?\.md$/, "").replaceAll("/", " · ") || f}
-            </a>
-          </li>
-        ))}
-      </ul>
-      <h3 className="vendor-category">
-        Code-only slice: problems 1–199 <small>(statements excluded — see note)</small>
-      </h3>
-      <div className="prep-specials">
-        {shown.map((p) => {
-          return (
-            <div className="prep-row" key={p.num}>
-              <span className="grow">
-                <strong>{String(p.num).padStart(4, "0")}</strong> {p.title}
-              </span>
-              <LangLinks slug={meta.slug} solutions={p.solutions} />
-            </div>
-          );
-        })}
-        {!shown.length && <p>No problems match “{q.trim()}”.</p>}
+    <div className="graph-intro">
+      <div>
+        <small>LINKED UPSTREAM · {meta.license.toUpperCase()}</small>
+        <p>{meta.blurb}</p>
+        {meta.note && <p>{meta.note}</p>}
+        <p>
+          Attribution: {meta.org}. Content belongs to its authors; see
+          THIRD-PARTY-NOTICES.md.
+        </p>
       </div>
-    </>
+      <a
+        className="secondary"
+        href={meta.upstream}
+        target="_blank"
+        rel="noreferrer noopener"
+      >
+        Read upstream <ArrowUpRight size={15} />
+      </a>
+    </div>
   );
 }
 
@@ -505,7 +415,9 @@ function CollectionIndex({ meta }: { meta: Meta }) {
       <div className="graph-intro">
         <div>
           <small>
-            SNAPSHOT · 28 DEC 2026 · {collectionPins[meta.slug].slice(0, 10)} ·{" "}
+            {collectionPins[meta.slug]
+              ? `SNAPSHOT · 28 DEC 2026 · ${collectionPins[meta.slug].slice(0, 10)} · `
+              : "LINKED UPSTREAM · "}
             {meta.license.toUpperCase()}
           </small>
           <p>{meta.blurb}</p>
@@ -522,12 +434,17 @@ function CollectionIndex({ meta }: { meta: Meta }) {
       </div>
       {meta.kind === "files" && <FilesIndex meta={meta} />}
       {meta.kind === "trekhleb" && <TrekhlebIndex meta={meta} />}
-      {meta.kind === "cp" && <CpIndex meta={meta} />}
       {meta.kind === "neetcode" && <NeetcodeIndex meta={meta} />}
-      {meta.kind === "doocs" && <DoocsIndex meta={meta} />}
+      {meta.kind === "external" && <ExternalCard meta={meta} />}
       <p className="help">
-        Vendored from {meta.org} at pinned revision{" "}
-        <code>{collectionPins[meta.slug].slice(0, 10)}</code> · {meta.license}.
+        {collectionPins[meta.slug] ? (
+          <>
+            Vendored from {meta.org} at pinned revision{" "}
+            <code>{collectionPins[meta.slug].slice(0, 10)}</code> · {meta.license}.
+          </>
+        ) : (
+          <>Linked upstream from {meta.org} · {meta.license}.</>
+        )}
         Content belongs to its authors; see THIRD-PARTY-NOTICES.md for what is
         included, excluded and why. Regenerate indexes with{" "}
         <code>scripts/gen-collections.mjs</code>.
@@ -543,17 +460,18 @@ function LibraryIndex() {
       <ReadingBanner kind="library" title="Reference Library" />
       <div className="graph-intro">
         <div>
-          <small>8 VENDORED COLLECTIONS · PINNED 28 DEC 2026</small>
+          <small>5 VENDORED COLLECTIONS + 2 LINKED LIBRARIES · PINNED 28 DEC 2026</small>
           <p>
-            Eight upstream libraries vendored directly into this workspace —
+            Five upstream libraries are vendored directly into this workspace —
             read-only pinned snapshots under <code>public/</code>, each with
             its own LICENSE, browsable in-app and regenerable with{" "}
-            <code>scripts/gen-collections.mjs</code>. Licenses differ and
-            matter: MIT trees are free to reuse with attribution; the
-            JavaScript tree of TheAlgorithms is GPL-3.0 and stays isolated;
-            cp-algorithms and doocs are CC-BY-SA-4.0 (credit + share-alike for
-            that text/code). LeetCode problem statements are never reproduced —
-            solution collections link to the problem upstream instead.
+            <code>scripts/gen-collections.mjs</code>. Two more libraries are
+            linked upstream instead of vendored, so their licenses never touch
+            Algoground&rsquo;s own code: cp-algorithms and doocs are CC-BY-SA-4.0
+            upstream (credit + share-alike stay there). MIT trees are free to
+            reuse with attribution. LeetCode problem statements are never
+            reproduced — solution collections link to the problem upstream
+            instead.
           </p>
         </div>
       </div>
@@ -598,10 +516,7 @@ export default function Collections({
         key={route + doc}
         collection={collectionOf(route)}
         path={doc}
-      >
-        {route === "cp-algorithms" &&
-          doc === "src/algebra/chinese-remainder-theorem.md" && <CrtLab embedded />}
-      </VendoredDocView>
+      />
     );
   return <CollectionIndex meta={metaOf(route)} />;
 }

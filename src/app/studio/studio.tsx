@@ -2,14 +2,19 @@
 import { useEffect, useState, useRef } from "react";
 import type { Store } from "../editor";
 import { execute } from "../runner";
+import { CompareTools } from "./packs/resources";
+import { validateReplay } from "./packs/validate";
 import { Player } from "./player";
-import { experiment, experiments } from "./registry";
+import { experiment, allExperiments as experiments } from "./registry";
 import { parseInput, type GraphInput, type Experiment } from "./model";
 import { GraphEditor } from "./network";
 import type { Run } from "./sandbox";
 import { Operations } from "./operations";
 import Source from "./source";
 import { Bookmark, Play, RotateCcw, Maximize, Minimize } from "lucide-react";
+import { analyzeOverlap } from "./overlap";
+import { drawExportCard, downloadCanvasPng, opsSeries } from "../export-card";
+import { shareReplay } from "../replay-share";
 const print = (x: unknown) => JSON.stringify(x) ?? "undefined";
 type Replay = {
   run: Run;
@@ -39,11 +44,13 @@ function Workshop({
     [replay, set] = useState<Replay>(),
     [error, fail] = useState(""),
     [busy, wait] = useState(true),
+    [locked, lock] = useState(false),
     [pos, move] = useState(0);
   const [layout, arrange] = useState("circle"),
     [selected, pick] = useState(0),
     [wide, expand] = useState(false),
-    [score, report] = useState("");
+    [score, report] = useState(""),
+    [shareNote, setShareNote] = useState("");
   const starter = challenge
     ? "function solve(input) {\n  // Return the requested value.\n}"
     : item.code;
@@ -61,11 +68,13 @@ function Workshop({
     wait(true);
     fail("");
     set(undefined);
+    lock(false);
     report("");
     move(0);
     try {
       const input = parseInput(item, text);
       const run = await execute(source, input, 0);
+      if (item.view) validateReplay(run, source);
       if (seq.current === i) {
         set({ run, code: source, raw: text, reference, seq: i });
       }
@@ -108,6 +117,7 @@ function Workshop({
     try {
       for (const [i, { input, expected }] of item.examples.entries()) {
         const r = await execute(code, input, 0);
+        if (item.view) validateReplay(r, code);
         if (ticket !== seq.current) return;
         if (print(r.result) !== print(expected)) {
           report(
@@ -142,7 +152,12 @@ function Workshop({
   return (
     <div className="workspace studio">
       <div className="wrap crumb">
-        <a href="#algorithms">Visual Lab</a> / {item.category}
+        {item.view ? (
+          <a href="#practice/patterns">Pattern lab</a>
+        ) : (
+          <a href="#algorithms">Visual Lab</a>
+        )}{" "}
+        / {item.category}
         <span className="grow" />
         <select
           aria-label="Switch experiment"
@@ -276,8 +291,140 @@ function Workshop({
           )}
           {replay && (
             <>
+              {replay.run.events.length > 1 && (
+                <div className="wrap inset">
+                  <button
+                    className="secondary"
+                    aria-pressed={locked}
+                    onClick={() => {
+                      lock(!locked);
+                      move(0);
+                    }}
+                  >
+                    {locked ? "Exit prediction mode" : "Prediction mode"}
+                  </button>
+                  {!locked && (
+                    <button
+                      className="secondary"
+                      onClick={() => {
+                        const file = new Blob(
+                          [
+                            JSON.stringify({
+                              version: 1,
+                              id: item.id,
+                              input: JSON.parse(replay.raw),
+                              source: replay.code,
+                              reference: replay.reference,
+                              ...replay.run,
+                            }),
+                          ],
+                          { type: "application/json" },
+                        );
+                        const anchor = document.createElement("a");
+                        anchor.href = URL.createObjectURL(file);
+                        anchor.download = item.id + "-replay.json";
+                        anchor.click();
+                        setTimeout(
+                          () => URL.revokeObjectURL(anchor.href),
+                          1000,
+                        );
+                      }}
+                    >
+                      Export replay
+                    </button>
+                  )}
+                  {locked && (
+                    <small>
+                      Choose the next operation to advance. You can still
+                      rewind.
+                    </small>
+                  )}
+                </div>
+              )}
+              <div className="wrap">
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    const events = replay.run.events;
+                    const ovl = analyzeOverlap(events);
+                    const cumulative = new Array(events.length).fill(0);
+                    let run = 0;
+                    const occByStep = new Map<number, number>();
+                    ovl.occurrences.forEach((o) =>
+                      occByStep.set(o.step, (occByStep.get(o.step) ?? 0) + 1),
+                    );
+                    events.forEach((_, i) => {
+                      run += occByStep.get(i) ?? 0;
+                      cumulative[i] = run;
+                    });
+                    downloadCanvasPng(
+                      drawExportCard({
+                        title: item.name,
+                        subtitle: item.category + " · " + item.mode,
+                        left: {
+                          label: "TRACE EVENTS",
+                          metric: events.length + " steps",
+                          series: opsSeries(events.map((_, i) => i + 1)),
+                        },
+                        right: {
+                          label: "SUBPROBLEM CALLS",
+                          metric: ovl.counts.callsSaved + " saved",
+                          series: opsSeries(cumulative),
+                        },
+                        footer: [
+                          "total " +
+                            ovl.counts.total +
+                            " · recomputed " +
+                            ovl.counts.recomputed +
+                            " · cache hits " +
+                            ovl.counts.cacheHits +
+                            " · " +
+                            item.complexity.time,
+                          "result " + print(replay.run.result).slice(0, 80),
+                        ],
+                      }),
+                      "studio-" + item.id + ".png",
+                    );
+                  }}
+                >
+                  Export card PNG
+                </button>
+                <button
+                  className="secondary"
+                  onClick={async () => {
+                    setShareNote("Copying link…");
+                    const ovl = analyzeOverlap(replay.run.events);
+                    const outcome = await shareReplay({
+                      kind: "studio",
+                      targetId: item.id,
+                      title: item.name + " replay",
+                      codeSnapshot: replay.code,
+                      inputJson: replay.raw,
+                      statsJson: JSON.stringify({
+                        events: replay.run.events.length,
+                        overlap: ovl.counts,
+                      }),
+                    });
+                    try {
+                      await navigator.clipboard.writeText(outcome.url);
+                      setShareNote("Replay link copied: " + outcome.url);
+                    } catch {
+                      setShareNote("Replay link: " + outcome.url);
+                    }
+                  }}
+                >
+                  Share replay
+                </button>
+                {shareNote && (
+                  <small role="status">
+                    <code>{shareNote}</code>
+                  </small>
+                )}
+              </div>
               <Player
-                key={replay.seq}
+                key={replay.seq + "-" + locked}
+                view={item.view}
+                locked={locked}
                 run={replay.run}
                 mode={item.mode}
                 layout={layout}
@@ -285,10 +432,23 @@ function Workshop({
                 pos={pos}
                 move={move}
                 lines={replay.code === item.code ? item.pseudocode : []}
+                onPredict={(hit) =>
+                  save("prediction-" + item.id, hit ? "hit" : "miss")
+                }
               />
-              <pre className="output">
-                {replay.run.log}Returned　{print(replay.run.result)}
-              </pre>
+              {data["prediction-" + item.id] === "miss" && (
+                <p className="help" role="status">
+                  Your last prediction on this lab missed — it is saved to
+                  your history so the pattern comes back in revision. Step
+                  through Prediction mode again and call the next operation
+                  before revealing it.
+                </p>
+              )}
+              {(!locked || pos >= replay.run.events.length - 1) && (
+                <pre className="output">
+                  {replay.run.log}Returned　{print(replay.run.result)}
+                </pre>
+              )}
             </>
           )}
           {!challenge && (
@@ -433,6 +593,7 @@ function Workshop({
             space
           </code>
           <p>Excludes instrumentation and replay storage.</p>
+          {item.view && <CompareTools item={item} />}
           <div className="wrap">
             {[...item.prerequisites, ...item.related].map((link) => (
               <a className="link" key={link} href={link}>

@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { python } from "@codemirror/lang-python";
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
-import { execute } from "./runner";
+import { execute, preloadPython } from "./runner";
 import { remote } from "./evaluation";
 import Source from "./studio/source";
 const extensions = [undefined, python(), cpp(), java()];
@@ -42,6 +42,12 @@ export function Workbench({
     [log, print] = useState(""),
     [busy, wait] = useState(false),
     [stdin, input] = useState("");
+  // Switching to Python starts the lazy Pyodide download immediately
+  // (behind runner.ts), so Run never waits on a cold CDN fetch beyond
+  // the worker's own load window; failures fall back to /api/execute.
+  useEffect(() => {
+    if (lang === 1) preloadPython().catch(() => {});
+  }, [lang]);
   async function run() {
     wait(true);
     print("");
@@ -77,11 +83,20 @@ export function Workbench({
       <div className="inset">
         {lang !== 0 && (
           <>
-            <SandboxStatus />
-            <p>
-              Source and input are sent to the configured remote sandbox when
-              you run.
-            </p>
+            {lang === 1 ? (
+              <p>
+                Python runs locally in your browser (Pyodide, MPL-2.0) — your
+                code is not sent to a server.
+              </p>
+            ) : (
+              <>
+                <SandboxStatus />
+                <p>
+                  Source and input are sent to the configured remote sandbox
+                  when you run.
+                </p>
+              </>
+            )}
             <textarea
               aria-label="Standard input"
               placeholder="Optional stdin"

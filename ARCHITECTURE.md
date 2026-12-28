@@ -61,3 +61,27 @@ The migration separates guest activity, profiles, sessions, per-topic entries an
 Use define in studio/model.ts to specify a category, renderer, prerequisite links and input instructions. Supply the intuition, mechanics, pitfall, experiment task, complexity, pseudocode, executable JavaScript and at least two independently calculated example pairs. Export the records through studio/registry.ts. Add semantic input checks and any special controls to model.ts and operations.tsx. Reuse an existing scene whenever it can show the actual decisions. Add fields to the validator before consuming new patch types. Add independent boundary and invariant tests in tests/studio.mjs. The registry feeds search, discovery, challenge mode, dependency navigation and browser smoke tests automatically.
 
 For imported readings maintain the pinned revision, license notice and manifest together. vendor-md.tsx renders Markdown, resolves known local links and keeps the upstream source accessible. reading.tsx provides original animated illustrations and selectable guided warm-ups. Those exercises are separate from the third-party article and never execute imported code.
+
+## Pattern lab
+
+The Practice desk presents Core skills, Pattern lab and Challenges as separate collections. Topic, progress, text and difficulty filters compose within a collection. The ring counts completed challenges across the current collection. Bookmarks share keys with the corresponding lesson or studio. The calendar uses the most recent recorded visit per guided lesson. It cannot reconstruct all past activity.
+
+### Add an exercise
+
+1. Use a concept name only. Write an original specification with ordering, empty behavior and bounds. Choose an existing family number and view in `src/app/studio/packs/define.ts`.
+2. Add a typed pack to the relevant module in `src/app/studio/packs/`. Provide the mechanics, time and space, JavaScript body, and three to five independently calculated examples. The field descriptor declares allowed input keys and bounded types. Add problem-specific precondition checks in the executable body too.
+3. Emit `trace(type, message, patch, step, cell?)` at the point of the state change. The QuickJS wrapper supplies the actual line in the editable function. The original three-step outline represents setup, the algorithm rule and return. Edited runs hide that outline. Uninstrumented code produces output only.
+4. The event schema accepts a bounded partial scene. Omitted fields persist, so explicitly clear highlights or buffers. The worker serializes values immediately. `validateReplay` checks index and dependency integrity against cumulative state. The shared timeline stores a checkpoint every 24 events.
+5. Run `npm run test:packs` and add an independent oracle for important boundary cases. The validation suite also runs through `npm test` and before `npm run build`. Repository branch protection is configured separately.
+
+| View | State used |
+| --- | --- |
+| strip | Indexed values, active and fixed indices, named pointer variables, inclusive l/r range and work buffer |
+| buffer | Input strip, stack, queue or heap array, auxiliary counts |
+| chain | Stable positions with successor indices in vars.next, −1 for null, active pointer labels |
+| canvas | Nodes, edges, traversal state, complete level-order trees or rectangular boards |
+| recursion | Bounded call tree, current path, backtracking board or selectable DP cells with dependencies |
+
+Prediction mode blocks forward controls, future history and returned output until a correct guess advances the step. Rewind remains available. This is an exercise aid. Anyone can exit the mode or read the published examples. JSON exports contain the actual run, source, input, result, events, logs, version and provenance flag. They can contain personal code or input. No import or server-side execution of replay files is provided.
+
+The JavaScript playground stays inside the existing worker. Python starters and check cases can be copied to the separately hosted Pyodide console. The browser never sends learner code to the comparison sites automatically. Concurrency exercises model a deterministic interleaving rather than running native threads.

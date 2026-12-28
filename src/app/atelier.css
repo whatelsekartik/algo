@@ -79,9 +79,28 @@ body {
   background: none;
   -webkit-text-fill-color: currentColor;
 }
-.app .hero h1 em:after {
-  content: ".";
-  color: var(--brand);
+/* Rotating hero word: fixed box sized by the invisible longest-word
+   sizer, every word stacked in the same grid cell — the headline's
+   dimensions never change as words swap. */
+.app .flipWord {
+  display: inline-grid;
+  vertical-align: bottom;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.app .flipWord > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.app .flipWordSizer {
+  visibility: hidden;
+}
+@media (max-width: 560px) {
+  .app .flipWord {
+    font-size: 0.8em;
+  }
 }
 .app .hero:before {
   display: none;
@@ -617,6 +636,7 @@ html:has(dialog[open]) {
 /* Full-bleed scene behind the live experiment, kept out of hit testing. */
 .app .cubeHero {
   padding-block: clamp(60px, 6vw, 108px) clamp(108px, 9vw, 162px);
+  overflow-x: clip;
 }
 .cubeField {
   left: calc(50% - 50vw);

@@ -38,7 +38,7 @@ export const extOf = (p: string) => {
 export const assetUrl = (base: string, p: string) =>
   base + p.split("/").map(encodeURIComponent).join("/");
 export const upstreamBlob = (c: Collection, p: string) =>
-  `${c.upstream}/blob/${c.sha}/${c.route === "cheatsheets" && p !== "LICENSE" ? "source/_posts/" : ""}${p.split("/").map(encodeURIComponent).join("/")}`;
+  `${c.upstream}/blob/${c.sha}/${p.split("/").map(encodeURIComponent).join("/")}`;
 
 /** Normalise a relative path against the directory of the document referencing it. */
 function normalize(fromDir: string, rel: string): string {

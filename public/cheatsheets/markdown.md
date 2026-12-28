@@ -1,25 +1,17 @@
 ---
 title: Markdown
-date: 2020-12-14 18:28:43
-background: bg-[#6319bf]
-tags:
-  - md
-  - Markup
-  - text
-  - format
-categories:
-  - Programming
-intro: This is a quick reference cheat sheet to the Markdown syntax.
-plugins:
-  - copyCode
-  - runCode
+category: Markup
+layout: 2017/sheet
+prism_languages: [markdown]
+updated: 2020-07-01
+weight: -1
 ---
 
-## Markdown Quick Reference
+## Reference
+{:.-three-column}
 
-### Headers (atx style)
+### Headers
 
-<!-- prettier-ignore -->
 ```markdown
 # h1
 ## h2
@@ -29,223 +21,146 @@ plugins:
 ###### h6
 ```
 
-### Headers (setext style)
-
-<!-- prettier-ignore -->
 ```markdown
 Header 1
 ========
+```
 
+```markdown
 Header 2
 --------
 ```
 
-### Blockquotes
+### Emphasis
 
 ```markdown
-> This is  
-> a blockquote
->
-> > Nested  
-> > Blockquote
+*italic*
+_italic_
 ```
 
-### Unordered List {.row-span-2}
+```markdown
+**bold**
+__bold__
+```
 
-<!-- prettier-ignore -->
+```markdown
+***bold italic***
+___bold italic___
+```
+
+```markdown
+~~strikethrough~~
+```
+
+```markdown
+`code`
+```
+
+### Lists
+
 ```markdown
 * Item 1
+  * Nested Item 1
 * Item 2
-  * item 3a
-  * item 3b
 ```
-
-or
 
 ```markdown
 - Item 1
+  - Nested Item 1
 - Item 2
 ```
-
-or
-
-<!-- prettier-ignore -->
-```markdown
-_ Item 1
-+ Item 2
-```
-
-or
 
 ```markdown
 - [ ] Checkbox off
 - [x] Checkbox on
 ```
 
-### Ordered List
-
 ```markdown
 1. Item 1
-2. Item 2  
-   a. Item 3a  
-   b. Item 3b
+2. Item 2
 ```
 
 ### Links
 
 ```markdown
 [link](http://google.com)
+```
 
-[link][google]  
+```markdown
+[link][google]
 [google]: http://google.com
+```
 
+```markdown
 <http://google.com>
 ```
 
-### Emphasis
+### Images
 
-<!-- prettier-ignore -->
 ```markdown
-*italic*  
-_italic_
-
-**bold**  
-__bold__
-
-`inline code`  
-~~struck out~~
+![Image alt text](/path/to/img.jpg)
+![Image alt text](/path/to/img.jpg "title")
 ```
 
-### Horizontal line
-
-Hyphens
-
-<!-- prettier-ignore -->
 ```markdown
----
-```
-
-Asterisks
-
-<!-- prettier-ignore -->
-```markdown
-***
-```
-
-Underscores
-
-<!-- prettier-ignore -->
-```markdown
-___
+![Image alt text][img]
+[img]: http://foo.com/img.jpg
 ```
 
 ### Code
 
-````markdown
-```javascript
-console.log('This is a block code');
-```
-````
-
-<!-- prettier-ignore -->
 ```markdown
-~~~css
-.button {
-  border: none;
-}
-~~~
+`inline code`
 ```
 
-```markdown
-    4 space indent makes a code block
 ```
-
-### Escaped code
-
-Escaped code blocks can be done with more back ticks on the outside or a different symbol.
-
-<!-- prettier-ignore -->
-`````markdown
-````markdown
-```bash
-echo hi
+    4 space indent
+    makes a code block
 ```
-````
 
 ~~~markdown
-```bash
-echo hi
+```
+code fences
 ```
 ~~~
 
-`````
 
-#### Inline code
+~~~markdown
+```js
+codeFences.withLanguage()
+```
+~~~
+
+### Blockquotes
 
 ```markdown
-`Inline code` has back-ticks around it
+> This is
+> a blockquote
+>
+> > Nested
+> > Blockquote
+```
+
+### Horizontal line
+
+```markdown
+----
+```
+
+```markdown
+****
 ```
 
 ### Tables
 
 ```markdown
-| Left column | Center column | Right column |
-| :---------- | :-----------: | -----------: |
-| Cell 1      |   Centered    |        $1600 |
-| Cell 2      |    Cell 3     |          $12 |
+| Column 1 Heading | Column 2 Heading |
+| ---------------- | ---------------- |
+| Some content     | Other content    |
 ```
-
-Simple style
-
-<!-- prettier-ignore -->
-```markdown
-Left column | Center column | Right column
-:----------:|:-------------:|:-----------:
-   Cell 1   |   Centered    |    $1600
-   Cell 2   |    Cell 3     |     $12
-```
-
-A markdown table generator: [tableconvert.com](https://tableconvert.com/)
-
-### Images {.col-span-2}
 
 ```markdown
-![GitHub Logo](/images/logo.png)
-
-![Alt Text](url)
+Column 1 Heading | Column 2 Heading
+--- | ---
+Some content | Other content
 ```
-
-#### Image with link
-
-```markdown
-[![GitHub Logo](/images/logo.png)](https://github.com/)
-
-[![Alt Text](image_url)](link_url)
-```
-
-#### Reference style
-
-```markdown
-![alt text][logo]
-
-[logo]: /images/logo.png 'Logo Title'
-```
-
-### Backslash escapes
-
-| Characters        | Escape                | Description           |
-| ----------------- | --------------------- | :-------------------- |
-| <code>\\</code>   | <code>\\\\</code>     | Backslash             |
-| <code>\`</code>   | <code>\\\`</code>     | Backtick              |
-| <code>\*</code>   | <code>\\\*</code>     | Asterisk              |
-| <code>\_</code>   | <code>\\\_</code>     | Underscore            |
-| <code>\{\}</code> | <code>\\\{\\\}</code> | Curly braces          |
-| <code>\[\]</code> | <code>\\\[\\\]</code> | Square brackets       |
-| <code>\(\)</code> | <code>\\\(\\\)</code> | Parentheses           |
-| <code>\#</code>   | <code>\\\#</code>     | Hash mark             |
-| <code>\+</code>   | <code>\\\+</code>     | Plus sign             |
-| <code>\-</code>   | <code>\\\-</code>     | Minus sign \(hyphen\) |
-| <code>\.</code>   | <code>\\\.</code>     | Dot                   |
-| <code>\!</code>   | <code>\\\!</code>     | Exclamation mark      |
-
-{.show-header}

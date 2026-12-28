@@ -1,55 +1,66 @@
 # Third-party content
 
-## devclub-iitd/Intern-Prep-Series-25 — SDE Intern Prep Series 2025
+## Removed before launch — GPL / unlicensed content
+
+The following snapshots were previously vendored and have been **removed
+from the commercial bundle** because their licenses are incompatible with
+selling Algoground as closed-source software. Do not re-vendor them without
+a license change upstream or separate legal review:
+
+- **`devclub-iitd/Intern-Prep-Series-25`** (was `public/intern-prep-series-25/`,
+  pinned `b43cf4e4b51afc91ce58b867f277264208d9b869`): the upstream repository
+  is public but carries **no LICENSE file**, so default copyright applies and
+  there is no permission to redistribute. Removed entirely, including its
+  generated indexes. Link upstream instead if needed.
+- **`Fechin/reference`** cheat sheets (was `public/cheatsheets/`, pinned
+  `2e22f6e56a0bb6c26d526fc08eeb6592374c30e8`): **GPL-3.0**. Removed from the
+  bundle. The `#cheatsheets` slot is now filled by the MIT-licensed
+  rstacruz/devhints snapshot below; Fechin content itself stays out.
+  cheatsheets.zip remains available upstream under GPL-3.0.
+- **`TheAlgorithms/JavaScript`** (was `public/ta-javascript/`, pinned
+  `5c39e87a9a31f279c60f830ad74a845e4788a517`): **GPL-3.0**, unlike its MIT
+  Python/TypeScript siblings. Removed from the bundle rather than kept as an
+  isolated tree, so no GPL code ships inside a paid product. The MIT
+  Python/TypeScript trees below stay.
+
+## rstacruz/cheatsheets — devhints cheat sheets (MIT pin + external index)
 
 This repository vendors a snapshot of the public repository
-[`devclub-iitd/Intern-Prep-Series-25`](https://github.com/devclub-iitd/Intern-Prep-Series-25),
-published by **DevClub, IIT Delhi**, into `public/intern-prep-series-25/`.
+[`rstacruz/cheatsheets`](https://github.com/rstacruz/cheatsheets)
+(devhints.io) into `public/cheatsheets/`, read in-app at `#cheatsheets`.
+This fills the cheat-sheet slot previously held by the GPL-3.0 Fechin
+snapshot (removed above; Fechin content stays out).
 
-- **Pinned revision:** `b43cf4e4b51afc91ce58b867f277264208d9b869` (branch `main`, pinned 2026-12-27)
-- **What is included:** the `Daily Resources/` tree (40-day CS-fundamentals
-  notes, DSA problem-of-the-day notes and C++/Python solutions, daily quant
-  puzzle notes) and the `Interviews/` tree (first-hand internship interview
-  write-ups, attributed to their authors).
-- **What is excluded:** the upstream `README.md` (its WhatsApp group invite is
-  not reproduced) and the upstream `.gitignore`.
-- **Modifications:** eleven DSA notes contained a personal phone number in a
-  "doubts/issues" footer; those lines were removed. No other text was altered.
-- **Attribution:** all content belongs to DevClub, IIT Delhi and the individual
-  authors named inside the interview write-ups. Algoground links every page
-  back to this notice and shows the source link prominently.
-
-### License status — read before redistributing
-
-The upstream repository is **public but carries no LICENSE file**. It is not,
-strictly speaking, open source; under default copyright rules the authors
-retain all rights. The content is vendored here because the maintainer of this
-repository directed its integration into this project. If you fork, republish
-or reuse `public/intern-prep-series-25/`, you do so on your own assessment of
-that risk, and we ask that you keep this notice and the in-app attribution
-in place and respect any upstream licensing terms should they change.
-
-Note that upstream `main` may contain fixes or additions that post-date the
-pinned revision. To re-vendor, diff upstream against this snapshot rather than
-copying over it blindly.
-
-## Fechin/reference — Cheat Sheets for Developers (cheatsheets.zip)
-
-This repository vendors the cheat-sheet content of the public repository
-[`Fechin/reference`](https://github.com/Fechin/reference), the source of
-[cheatsheets.zip](https://cheatsheets.zip/), into `public/cheatsheets/`.
-
-- **Pinned revision:** `2e22f6e56a0bb6c26d526fc08eeb6592374c30e8` (branch `main`, pinned 2026-12-27)
-- **What is included:** the 217 cheat sheets from `source/_posts/`, unmodified, and the
-  upstream `LICENSE` (GPL-3.0). Titles, categories and tags are mirrored in
-  generated `src/app/cheatsheets-data.ts` for indexing.
-- **What is excluded:** the rest of the upstream site source (Hexo/nginx/Docker
-  tooling, 39 MB of site image assets in `source/assets/`, analytics, themes).
-- **Modifications:** none on disk. Hexo layout annotations (`{.row-span-2}` and
-  similar) are stripped only at render time by the in-app reader.
-- **License:** GPL-3.0. The vendored copies and the in-app reader's display of
-  them remain GPL-3.0; keep the LICENSE file and this notice when redistributing.
-  Algoground's own source is not a derivative work of the cheat sheets.
+- **Pinned revision:** `bf059536c6403deadd404b25320df2dc4608537d` (branch
+  `master`, 2024-03-27) — the final revision published under the upstream
+  MIT LICENSE.
+- **License:** MIT License. The exact upstream LICENSE ("Copyright (c) 2021 Rico
+  Sta. Cruz and contributors") is vendored verbatim as
+  `public/cheatsheets/LICENSE`. Keep it and this notice when redistributing.
+- **Included:** 337 root-level sheet files (`*.md`) plus the LICENSE.
+  Redirect/include stub sheets with no renderable body (e.g. `sh.md` →
+  `/bash`) and the contributor style guide are excluded.
+  Titles, categories and tags are mirrored in generated
+  `src/app/cheatsheets-data.ts` for indexing.
+- **Excluded:** the upstream site tooling (Jekyll, `_sass/`, `_includes/`,
+  `assets/`, `_layouts/`, Docker/Parsel build files), `README.md`,
+  `CONTRIBUTING.md`, the `index.md` homepage, and the `_inactive/`, `wip/`
+  and `deprecated/` trees.
+- **Why this pin:** upstream deleted its LICENSE file in commit `44bdd41`
+  "Major rewrite (!)" (PR #2130, 2024-03-28) — the rights holder's own
+  Jekyll→Astro restructure (24,954 lines churned; verified purely
+  technical, no copyright/takedown context). Current upstream therefore
+  carries no license for redistribution, so we pin the last MIT-licensed
+  revision rather than vendor HEAD.
+- **Newer sheets:** sheets added upstream after the pin are indexed
+  metadata-only in `src/app/cheatsheets-external-data.ts` (slug, title,
+  category, tags — factual metadata regenerated by
+  `scripts/gen-vendor-data.mjs` from pinned tarball
+  `73d424f03ae068d1a8b3045032a49e564fe00382`) and link out to
+  devhints.io. No body text is reproduced from unlicensed revisions.
+- **Modifications:** none on disk. Jekyll/kramdown annotations (`{: …}`)
+  and Liquid tag lines are stripped only at render time by the in-app
+  reader (`src/app/sheet-model.ts`).
 
 ## realabbas/big-companies-interview-questions
 
@@ -72,17 +83,18 @@ into `public/big-companies-interview-questions/`.
 
 - [Background Cubes Grid perspective demo](https://ui.aceternity.com/registry/background-cubes-grid-perspective-demo.json) and its [grid renderer](https://ui.aceternity.com/registry/background-cubes-grid.json). The homepage uses the perspective shaders and pointer ripples, omits the unused isometric renderer, and replaces the example marketing text with the existing Algoground learning workspace. Rendering is bounded and paused when covered or scrolled away.
 - [Floating Navbar](https://ui.aceternity.com/components/floating-navbar). The supplied demo and UI component live in `src/components`. The UI component imports the scoped React JSX type for React 19. The homepage passes Algoground links separately. Unlike upstream, the bar stays visible at all times instead of hiding at the top and while scrolling down, which flickered in and out.
-- [Pointer Highlight demo](https://ui.aceternity.com/registry/pointer-highlight-demo.json), [3D Marquee demo](https://ui.aceternity.com/registry/3d-marquee-demo.json), [SVG Path Morphing](https://ui.aceternity.com/registry/svg-path-morphing.json) and [Fey Cards](https://ui.aceternity.com/registry/fey-cards.json). The components live under `src/components/ui/` with demos under `src/components/`; the payments page composes all four, and the same components are integrated across the site: 3D marquee and FeyCards showcase sections on the homepage, PointerHighlight on key headings (homepage section heads, concept map, algorithm index, cheat sheets, contest guide), morphing play/pause controls in every lab transport, and demos on the floating-navbar preview page. The SVG Path Morphing demo is separated into `svg-path-morphing-demo.tsx` to match this project's demo layout, its button inherits its foreground colour (`text-current`) because this project does not define shadcn's `--foreground` token and its `dark:` variant follows the in-page theme toggle rather than the always-dark card the icon sits on, and its SVG keeps explicit inline width/height so the `size` prop wins over this project's global 18px `button svg` rule. FeyCards' root is `relative` with a fixed 600px height instead of the full-viewport demo sizing, so its absolutely-positioned headline anchors to its own section when embedded mid-page instead of near the top of the document, and the headline scales below the `lg` breakpoint instead of clipping. Images remain plain `<img>` elements as in the Aceternity source, so no `next/image` remote-pattern configuration is required.
+- [Pointer Highlight demo](https://ui.aceternity.com/registry/pointer-highlight-demo.json), [3D Marquee demo](https://ui.aceternity.com/registry/3d-marquee-demo.json), [SVG Path Morphing](https://ui.aceternity.com/registry/svg-path-morphing.json) and [Fey Cards](https://ui.aceternity.com/registry/fey-cards.json). The components live under `src/components/ui/` with demos under `src/components/`; the payments page composes all four, and the same components are integrated across the site: 3D marquee and FeyCards showcase sections on the homepage, PointerHighlight on key headings (homepage section heads, concept map, algorithm index, cheat sheets, contest guide), morphing play/pause controls in every lab transport, and demos on the floating-navbar preview page. The SVG Path Morphing demo is separated into `svg-path-morphing-demo.tsx` to match this project's demo layout, its button inherits its foreground colour (`text-current`) because this project does not define shadcn's `--foreground` token and its `dark:` variant follows the in-page theme toggle rather than the always-dark card the icon sits on, and its SVG keeps explicit inline width/height so the `size` prop wins over this project's global 18px `button svg` rule. FeyCards' root is `relative` with a fixed 600px height instead of the full-viewport demo sizing, so its absolutely-positioned headline anchors to its own section when embedded mid-page instead of near the top of the document, and the headline scales below the `lg` breakpoint instead of clipping. Images remain plain `<img>` elements as in the Aceternity source, so no `next/image` remote-pattern configuration is required. The artwork displayed in the marquee (`public/marquee/*.svg` — sorting bars, graphs, trees, DP tables) is Algoground's own generated illustration work, not third-party content; only the marquee component code comes from Aceternity.
 
 ## Reference Library collections (pinned 2026-12-28)
 
-The eight collections below are vendored as read-only pinned snapshots under
+Five collections below are vendored as read-only pinned snapshots under
 `public/<slug>/`, browsed in-app at `#library` (and `#<slug>/…` per file)
-through the shared vendored-doc reader. Indexes are generated into
-`src/app/collections-data.ts` by `scripts/gen-collections.mjs` — regenerate
-after re-vendoring; keep the SHAs below, the generator pins and this file in
-sync. No vendored file content is modified; front matter is stripped and
-LaTeX is rendered only at display time.
+through the shared vendored-doc reader. Two more (cp-algorithms, doocs) are
+**linked upstream** instead of vendored — see their entries. Indexes are
+generated into `src/app/collections-data.ts` by `scripts/gen-collections.mjs`
+— regenerate after re-vendoring; keep the SHAs below, the generator pins and
+this file in sync. No vendored file content is modified; front matter is
+stripped and LaTeX is rendered only at display time.
 
 ### TheAlgorithms/Python — MIT
 
@@ -105,21 +117,12 @@ LaTeX is rendered only at display time.
 - **Excluded:** `.github/` and formatter/babel configuration files.
 - **License:** MIT.
 
-### TheAlgorithms/JavaScript — GPL-3.0 (isolated tree — read this)
+### TheAlgorithms/JavaScript — GPL-3.0 (removed)
 
-- **Upstream:** [`TheAlgorithms/JavaScript`](https://github.com/TheAlgorithms/JavaScript), branch `master`
-- **Pinned revision:** `5c39e87a9a31f279c60f830ad74a845e4788a517`
-- **Included:** 732 files — all `.js` implementation and test files, top-level
-  Markdown and the upstream `LICENSE` (GPL-3.0).
-- **Excluded:** `.github/`, `.husky/` and formatter configuration files.
-- **License isolation:** unlike the MIT Python/TypeScript trees above, this
-  collection is GPL-3.0. It is vendored as a separate, read-only tree under
-  `public/ta-javascript/`, served as static text for browsing. It is not
-  imported, compiled, linked or merged into Algoground's own source, and no
-  Algoground code is a derivative work of it. Do not copy code from this tree
-  into Algoground (or into any non-GPL-3.0 work) without accepting GPL-3.0 for
-  the result. Redistributing this tree requires keeping its LICENSE and this
-  notice, and GPL-3.0 applies to the tree itself.
+Removed before launch — see "Removed before launch" above. Upstream:
+[`TheAlgorithms/JavaScript`](https://github.com/TheAlgorithms/JavaScript),
+previously pinned `5c39e87a9a31f279c60f830ad74a845e4788a517`. GPL-3.0 code does
+not ship inside the paid product; use the MIT Python/TypeScript trees above.
 
 ### TheAlgorithms/website — MIT (source snapshot)
 
@@ -152,19 +155,17 @@ LaTeX is rendered only at display time.
 - **License:** MIT (© Oleksii Trekhleb). Keep the LICENSE file when
   redistributing.
 
-### cp-algorithms — CC-BY-SA-4.0
+### cp-algorithms — CC-BY-SA-4.0 (linked upstream, not vendored)
 
 - **Upstream:** [`cp-algorithms/cp-algorithms`](https://github.com/cp-algorithms/cp-algorithms), branch `main`
-- **Pinned revision:** `1de899be96f85c365e67e221bd9d964524eeb5b5`
-- **Included:** 241 files — 170 articles under `src/` (`.md`, unmodified,
-  including front matter), their diagram PNGs, standalone `.cpp`/`.py`/`.h`
-  files under `src/`, and the upstream `LICENSE` and `README.md`.
-- **Excluded:** `test/`, `scripts/`, `preview/`, and site-build assets under
-  `src/` (HTML/CSS/JS overrides, favicons).
-- **License:** CC-BY-SA-4.0. Credit the cp-algorithms authors, link the
-  license (vendored `LICENSE`), and release any edited or adapted version of
-  this text under CC-BY-SA-4.0. The vendored copies are verbatim; Algoground's
-  own lessons are independent writing, not adaptations of these articles.
+- **Previously pinned revision:** `1de899be96f85c365e67e221bd9d964524eeb5b5`
+- **Status:** linked upstream, not vendored. Algoground shows an attribution
+  card at `#cp-algorithms` linking to the upstream articles; no article text
+  is reproduced, so no share-alike obligation attaches to Algoground's own
+  writing. (The CRT visualiser that was embedded in the vendored article now
+  lives standalone at `#crt`.)
+- **License (upstream):** CC-BY-SA-4.0. Credit the cp-algorithms authors and
+  follow CC-BY-SA-4.0 for anything taken from upstream.
 
 ### neetcode-gh/leetcode — MIT (solutions only; no problem statements)
 
@@ -184,24 +185,26 @@ LaTeX is rendered only at display time.
   statements are LeetCode's copyrighted material and are **not** reproduced
   here; the in-app index links each problem upstream for its statement.
 
-### doocs/leetcode — CC-BY-SA-4.0 (code-only slice; no problem statements)
+### doocs/leetcode — CC-BY-SA-4.0 (linked upstream, not vendored; no problem statements)
 
 - **Upstream:** [`doocs/leetcode`](https://github.com/doocs/leetcode), branch `main`
-- **Pinned revision:** `3bac10ed2d7f42c636401c8853812fd519c025c4`
-- **Included:** 693 files — `Solution.py`, `Solution.java`, `Solution.cpp`
-  and `Solution.js` for problems 1–199 (`solution/0000-0099/` and
-  `solution/0100-0199/`; 195 problems have at least one of these four
-  languages), the theory articles under `basic/` (13 Markdown files), the
-  upstream `LICENSE`, `README.md` and `README_EN.md` indexes.
-- **Excluded:** everything else — the remaining problem ranges (200–4154),
-  the LCCI/LCOF/LCOF2/LCP/LCS books, all other languages, `images/`,
-  `scripts/` and tooling, and — critically — every per-problem `README.md`.
-  Those upstream READMEs reproduce LeetCode problem statements (in Chinese
-  and English), which the CC-BY-SA license for doocs' own writing does not
-  cover; only problem numbers/titles (from directory names) and solution
-  code are vendored. Full solutions with statements remain upstream.
-- **License:** CC-BY-SA-4.0 for the vendored code and articles. Credit the
-  doocs contributors, link the license (vendored `LICENSE`), and release
-  adaptations of the vendored material under CC-BY-SA-4.0. Upstream also
-  asks those reprinting commercially to contact `@yanglbme`; the vendored
-  tree keeps attribution in-app regardless.
+- **Previously pinned revision:** `3bac10ed2d7f42c636401c8853812fd519c025c4`
+- **Status:** linked upstream, not vendored. Algoground shows an attribution
+  card at `#doocs` linking to the upstream bank; no solution code or article
+  text is reproduced, so CC-BY-SA-4.0 stays upstream. LeetCode problem
+  statements are never reproduced anywhere in Algoground.
+- **License (upstream):** CC-BY-SA-4.0 for doocs contributors' own writing.
+  Upstream also asks those reprinting commercially to contact `@yanglbme`;
+  Algoground links with attribution instead of reprinting.
+
+## Pattern lab and comparison tools
+
+The exercise inventory was informed by the topic and concept index in [dipjul/Grokking-the-Coding-Interview-Patterns-for-Coding-Questions](https://github.com/dipjul/Grokking-the-Coding-Interview-Patterns-for-Coding-Questions). The new catalog contains original exercise wording, inputs, results and implementations. Two board exercises reuse Algoground's own existing solvers. The exercises are variants with their own bounds and ordering rules. No external question descriptions, answer code or visualizer assets were imported for this catalog. Each pack family also carries reference problems (names linked to LeetCode) taken from that index in `src/app/studio/packs/references.ts`; statements themselves stay on LeetCode.
+
+- [Algorithm Visualizer](https://github.com/algorithm-visualizer/algorithm-visualizer) and [OpenDSA](https://github.com/soloshun/opendsa) are external comparison resources. Their code is not bundled into the renderer. Selected pack families deep-link Algorithm Visualizer's MIT `algorithms` repository folders (knapsack, N-Queens, sum of subsets, job scheduling, divide-and-conquer); the OpenDSA deployment is a single-page app, so it is linked at its root.
+- [Pyodide](https://github.com/pyodide/pyodide) (MPL-2.0) runs locally in the learner's browser: `src/app/python.worker.ts` (client: `src/app/pyodide-run.ts`, front door: `src/app/runner.ts`) loads the pinned Pyodide **314.0.8** build (Python 3.14.2) from `https://cdn.jsdelivr.net/npm/pyodide@314.0.8/` into a Web Worker at first Python use, so no Pyodide code is bundled into Algoground's build and no learner code reaches a server. Upstream source: https://github.com/pyodide/pyodide (MPL-2.0; the MPL-2.0 license text ships with the upstream package). If the CDN is unreachable, Python falls back to the Judge0 route below or to a copy-paste starter for the hosted Pyodide console.
+- [Judge0](https://github.com/judge0/judge0) (GPL-3.0) is the optional remote execution service for C++ and Java (Python runs locally via Pyodide). It is deployed separately by the operator and called over HTTP at `/api/execute`; it is not distributed with Algoground. See OPERATIONS.md for the docker-compose quickstart and required gateway controls.
+- Algoground continues to use [CodeMirror](https://codemirror.net/), [quickjs-emscripten](https://github.com/justjake/quickjs-emscripten) and [QuickJS](https://bellard.org/quickjs/), plus [acorn](https://github.com/acornjs/acorn) (MIT, JavaScript instrumentation for the own-code tracer at `#trace-your-code`), through its existing dependencies.
+- User-facing surface: the `Credits / Open Source` page at `#credits` (menu → Resources; Practice footer `Credits` also links here and carries per-project license notes). It lists, with license pills and links: [Pyodide](https://github.com/pyodide/pyodide) (MPL-2.0 — embedded in-browser Python runtime loaded from CDN in a worker; pinned version 314.0.8 in `src/app/python.worker.ts`; no Pyodide code bundled into Algoground's build), [Judge0](https://github.com/judge0/judge0) (GPL-3.0 — separate operator-deployed service for C++/Java called over HTTP at `/api/execute` via `JUDGE0_URL`; not distributed with Algoground; self-host quickstart in OPERATIONS.md), [Algorithm Visualizer](https://github.com/algorithm-visualizer/algorithm-visualizer) (MIT — curated per-family links to its algorithms folders, no code bundled) and [OpenDSA](https://github.com/soloshun/opendsa) (MIT — single-page deployment linked at root, no code bundled), plus the dipjul pattern index (MIT — all 28 families covered plus per-family reference problems; prompts/code/tests original). The page also states the borrowing rule: boring infrastructure openly with attribution; the trace schema, five renderers, predict/race/break modes and original exercise wording are Algoground's own.
+
+The notices for pre-existing imported material above remain applicable. Check the individual collections before redistribution.

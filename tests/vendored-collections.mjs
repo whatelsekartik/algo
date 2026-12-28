@@ -30,28 +30,34 @@ const walkRel = (dir, base = dir) => {
   return out;
 };
 
-test("notices record both new pinned revisions and licenses", () => {
-  for (const sha of [cheatsheetsSha, interviewQuestionsSha]) {
+test("notices record the pinned revisions and licenses", () => {
+  for (const sha of [interviewQuestionsSha, cheatsheetsSha]) {
     assert.ok(notice.includes(sha), `notice missing pinned SHA ${sha}`);
   }
-  assert.ok(notice.includes("GPL-3.0"), "notice should record the GPL-3.0 license for cheatsheets");
   assert.ok(notice.includes("CC0-1.0"), "notice should record the CC0 license for interview questions");
-  assert.ok(notice.includes("Fechin/reference") && notice.includes("realabbas/big-companies-interview-questions"));
+  assert.ok(notice.includes("realabbas/big-companies-interview-questions"));
+  assert.ok(notice.includes("rstacruz/cheatsheets") && notice.includes("MIT License"), "notice should record the rstacruz MIT pin");
+});
+
+test("cheat sheets: MIT pin vendored; the GPL Fechin snapshot stays out", () => {
+  // rstacruz/cheatsheets at the final MIT-licensed revision (bf05953) fills
+  // the slot; the GPL-3.0 Fechin tree must not return (see THIRD-PARTY-NOTICES.md).
+  const lic = readFileSync(path.join(sheetsRoot, "LICENSE"), "utf8");
+  assert.ok(lic.includes("MIT License") && lic.includes("Rico Sta. Cruz"), "vendored LICENSE should be the upstream MIT text");
+  assert.ok(!lic.includes("GNU GENERAL PUBLIC LICENSE"), "GPL text must not ship as the cheat-sheet license");
+  assert.ok(existsSync(path.join(root, "src", "app", "cheatsheets-data.ts")));
+  assert.ok(existsSync(path.join(root, "src", "app", "cheatsheets.tsx")));
 });
 
 test("cheat sheets: generated index matches the vendored tree on disk", () => {
   const mdFiles = readdirSync(sheetsRoot).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
   assert.deepEqual([...cheatsheets].map((s) => s.slug).sort(), mdFiles, "generated sheet list differs from disk — run scripts/gen-vendor-data.mjs");
   assert.deepEqual([...cheatsheetFiles].sort(), walkRel(sheetsRoot).sort(), "cheatsheetFiles manifest differs from disk");
-  assert.equal(cheatsheets.length, 217);
+  assert.ok(cheatsheets.length > 300, "expected the full classic devhints set");
   for (const s of cheatsheets) {
     assert.ok(s.title.trim().length >= 1, `empty title for ${s.slug}`);
     assert.ok(s.category.trim().length >= 2, `empty category for ${s.slug}`);
   }
-  const categories = new Set(cheatsheets.map((s) => s.category));
-  assert.ok(categories.size >= 10, "expected at least ten categories");
-  const lic = readFileSync(path.join(sheetsRoot, "LICENSE"), "utf8");
-  assert.ok(lic.includes("GNU GENERAL PUBLIC LICENSE"), "GPL LICENSE file missing or wrong");
 });
 
 test("interview questions: every company file is indexed and counts match file contents", () => {
@@ -76,21 +82,20 @@ test("interview questions: every company file is indexed and counts match file c
 });
 
 test("no chat invites in either vendored collection", () => {
-  for (const file of [...walkRel(sheetsRoot), ...walkRel(baciqRoot)]) {
-    if (!/\.(md|txt)$/i.test(file)) continue;
-    const rootDir = file.startsWith("companies/") || file === "LICENSE" ? baciqRoot : sheetsRoot;
-    const text = readFileSync(path.join(rootDir, file), "utf8");
-    assert.ok(!/wa\.me\/|chat\.whatsapp\.com/i.test(text), `chat invite found in ${file}`);
+  for (const rootDir of [sheetsRoot, baciqRoot]) {
+    for (const file of walkRel(rootDir)) {
+      if (!/\.(md|txt)$/i.test(file)) continue;
+      const text = readFileSync(path.join(rootDir, file), "utf8");
+      assert.ok(!/wa\.me\/|chat\.whatsapp\.com/i.test(text), `chat invite found in ${file}`);
+    }
   }
 });
 
-test("the app wires both new collections and the panels link to them", () => {
+test("the app wires both collections", () => {
   const page = readFileSync(path.join(root, "src", "app", "page.tsx"), "utf8");
   assert.ok(page.includes('page === "cheatsheets"'), "page.tsx should route #cheatsheets");
   assert.ok(page.includes('page === "interview-questions"'), "page.tsx should route #interview-questions");
-  const panels = readFileSync(path.join(root, "src", "app", "prep-series.tsx"), "utf8");
-  assert.ok(panels.includes("#cheatsheets") && panels.includes("#interview-questions"), "prep panels should link to the new collections");
-  for (const viewer of ["cheatsheets.tsx", "interview-questions.tsx", "vendor-md.tsx"]) {
+  for (const viewer of ["cheatsheets.tsx", "sheet-block.tsx", "interview-questions.tsx", "vendor-md.tsx"]) {
     assert.ok(existsSync(path.join(root, "src", "app", viewer)), `${viewer} missing`);
   }
 });

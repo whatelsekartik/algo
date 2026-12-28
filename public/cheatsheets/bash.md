@@ -1,112 +1,116 @@
 ---
-title: Bash
-date: 2020-11-25 18:28:43
-background: bg-[#3e4548]
-tags:
-  - shell
-  - sh
-  - echo
-  - script
-  - linux
-categories:
-  - Programming
-  - Operating System
-intro: This is a quick reference cheat sheet to getting started with linux bash shell scripting.
-plugins:
-  - copyCode
+title: Bash scripting
+category: CLI
+layout: 2017/sheet
+tags: [Featured]
+updated: 2020-07-05
+keywords:
+  - Variables
+  - Functions
+  - Interpolation
+  - Brace expansions
+  - Loops
+  - Conditional execution
+  - Command substitution
 ---
 
-## Getting Started
+## Getting started
+{: .-three-column}
 
-### hello.sh
+### Introduction
+{: .-intro}
+
+This is a quick reference to getting started with Bash scripting.
+
+- [Learn bash in y minutes](https://learnxinyminutes.com/docs/bash/) _(learnxinyminutes.com)_
+- [Bash Guide](http://mywiki.wooledge.org/BashGuide) _(mywiki.wooledge.org)_
+- [Bash Hackers Wiki](https://web.archive.org/web/20230406205817/https://wiki.bash-hackers.org/) _(wiki.bash-hackers.org)_
+
+### Example
 
 ```bash
-#!/bin/bash
+#!/usr/bin/env bash
 
-VAR="world"
-echo "Hello $VAR!" # => Hello world!
-```
-
-Execute the script
-
-```shell script
-$ bash hello.sh
+name="John"
+echo "Hello $name!"
 ```
 
 ### Variables
 
 ```bash
-NAME="John"
-
-echo ${NAME}    # => John (Variables)
-echo $NAME      # => John (Variables)
-echo "$NAME"    # => John (Variables)
-echo '$NAME'    # => $NAME (Exact string)
-echo "${NAME}!" # => John! (Variables)
-
-NAME = "John"   # => Error (about space)
+name="John"
+echo $name  # see below
+echo "$name"
+echo "${name}!"
 ```
 
-### Comments
+Generally quote your variables unless they contain wildcards to expand or command fragments.
 
 ```bash
-# This is a signle-line (inline) Bash comment.
+wildcard="*.txt"
+options="iv"
+cp -$options $wildcard /tmp
 ```
 
-Single-line comments in Bash start with `#` and continue to the end of the line.
+### String quotes
 
 ```bash
-: '
-This is a
-very neat comment
-in bash
-'
+name="John"
+echo "Hi $name"  #=> Hi John
+echo 'Hi $name'  #=> Hi $name
 ```
 
-Multi-line comments use `:'` to open and `'` to close.
+### Shell execution
 
-> **Note:** Bash does not have true multi-line comments. This works by passing a multi-line string to the no-op builtin `:` (colon), which ignores its argument.
+```bash
+echo "I'm in $(pwd)"
+echo "I'm in `pwd`"  # obsolescent
+# Same
+```
 
-### Arguments {.row-span-2}
+See [Command substitution](https://web.archive.org/web/20230326081741/https://wiki.bash-hackers.org/syntax/expansion/cmdsubst)
 
-| Expression  | Description                           |
-| ----------- | ------------------------------------- |
-| `$1` … `$9` | Parameter 1 ... 9                     |
-| `$0`        | Name of the script itself             |
-| `$1`        | First argument                        |
-| `${10}`     | Positional parameter 10               |
-| `$#`        | Number of arguments                   |
-| `$$`        | Process id of the shell               |
-| `$*`        | All arguments                         |
-| `$@`        | All arguments, starting from first    |
-| `$-`        | Current options                       |
-| `$_`        | Last argument of the previous command |
+### Conditional execution
 
-See: [Special parameters](http://wiki.bash-hackers.org/syntax/shellvars#special_parameters_and_shell_variables)
+```bash
+git commit && git push
+git commit || echo "Commit failed"
+```
 
 ### Functions
+{: id='functions-example'}
 
 ```bash
 get_name() {
-    echo "John"
+  echo "John"
 }
 
 echo "You are $(get_name)"
 ```
 
-See: [Functions](#bash-functions)
+See: [Functions](#functions)
 
-### Conditionals {#conditionals-example}
+### Conditionals
+{: id='conditionals-example'}
 
 ```bash
 if [[ -z "$string" ]]; then
-    echo "String is empty"
+  echo "String is empty"
 elif [[ -n "$string" ]]; then
-    echo "String is not empty"
+  echo "String is not empty"
 fi
 ```
 
-See: [Conditionals](#bash-conditionals)
+See: [Conditionals](#conditionals)
+
+### Strict mode
+
+```bash
+set -euo pipefail
+IFS=$'\n\t'
+```
+
+See: [Unofficial bash strict mode](http://redsymbol.net/articles/unofficial-bash-strict-mode/)
 
 ### Brace expansion
 
@@ -114,384 +118,160 @@ See: [Conditionals](#bash-conditionals)
 echo {A,B}.js
 ```
 
----
+| Expression             | Description           |
+| ---------------------- | --------------------- |
+| `{A,B}`                | Same as `A B`         |
+| `{A,B}.js`             | Same as `A.js B.js`   |
+| `{1..5}`               | Same as `1 2 3 4 5`   |
+| <code>&lcub;{1..3},{7..9}}</code> | Same as `1 2 3 7 8 9` |
 
-| Expression | Description         |
-| ---------- | ------------------- |
-| `{A,B}`    | Same as `A B`       |
-| `{A,B}.js` | Same as `A.js B.js` |
-| `{1..5}`   | Same as `1 2 3 4 5` |
+See: [Brace expansion](https://web.archive.org/web/20230207192110/https://wiki.bash-hackers.org/syntax/expansion/brace)
 
-See: [Brace expansion](http://wiki.bash-hackers.org/syntax/expansion/brace)
+## Parameter expansions
+{: .-three-column}
 
-### Shell execution
-
-```bash
-# => I'm in /path/of/current
-echo "I'm in $(PWD)"
-
-# Same as:
-echo "I'm in `pwd`"
-```
-
-See: [Command substitution](http://wiki.bash-hackers.org/syntax/expansion/cmdsubst)
-
-## Bash Parameter expansions
-
-### Syntax {.row-span-2}
-
-| Code              | Description         |
-| ----------------- | ------------------- |
-| `${FOO%suffix}`   | Remove suffix       |
-| `${FOO#prefix}`   | Remove prefix       |
-| `${FOO%%suffix}`  | Remove long suffix  |
-| `${FOO##prefix}`  | Remove long prefix  |
-| `${FOO/from/to}`  | Replace first match |
-| `${FOO//from/to}` | Replace all         |
-| `${FOO/%from/to}` | Replace suffix      |
-| `${FOO/#from/to}` | Replace prefix      |
-
-#### Substrings
-
-| Expression      | Description                    |
-| --------------- | ------------------------------ |
-| `${FOO:0:3}`    | Substring _(position, length)_ |
-| `${FOO:(-3):3}` | Substring from the right       |
-
-#### Length
-
-| Expression | Description      |
-| ---------- | ---------------- |
-| `${#FOO}`  | Length of `$FOO` |
-
-#### Default values
-
-| Expression        | Description                              |
-| ----------------- | ---------------------------------------- |
-| `${FOO:-val}`     | `$FOO`, or `val` if unset                |
-| `${FOO:=val}`     | Set `$FOO` to `val` if unset             |
-| `${FOO:+val}`     | `val` if `$FOO` is set                   |
-| `${FOO:?message}` | Show message and exit if `$FOO` is unset |
-
-### Substitution
-
-```bash
-echo ${food:-Cake}  #=> $food or "Cake"
-```
-
-```bash
-STR="/path/to/foo.cpp"
-echo ${STR%.cpp}    # /path/to/foo
-echo ${STR%.cpp}.o  # /path/to/foo.o
-echo ${STR%/*}      # /path/to
-
-echo ${STR##*.}     # cpp (extension)
-echo ${STR##*/}     # foo.cpp (basepath)
-
-echo ${STR#*/}      # path/to/foo.cpp
-echo ${STR##*/}     # foo.cpp
-
-echo ${STR/foo/bar} # /path/to/bar.cpp
-```
-
-### Slicing
+### Basics
 
 ```bash
 name="John"
-echo ${name}           # => John
-echo ${name:0:2}       # => Jo
-echo ${name::2}        # => Jo
-echo ${name::-1}       # => Joh
-echo ${name:(-1)}      # => n
-echo ${name:(-2)}      # => hn
-echo ${name:(-2):2}    # => hn
+echo "${name}"
+echo "${name/J/j}"    #=> "john" (substitution)
+echo "${name:0:2}"    #=> "Jo" (slicing)
+echo "${name::2}"     #=> "Jo" (slicing)
+echo "${name::-1}"    #=> "Joh" (slicing)
+echo "${name:(-1)}"   #=> "n" (slicing from right)
+echo "${name:(-2):1}" #=> "h" (slicing from right)
+echo "${food:-Cake}"  #=> $food or "Cake"
+```
 
+```bash
 length=2
-echo ${name:0:length}  # => Jo
+echo "${name:0:length}"  #=> "Jo"
 ```
 
-See: [Parameter expansion](http://wiki.bash-hackers.org/syntax/pe)
-
-### basepath & dirpath
+See: [Parameter expansion](https://web.archive.org/web/20230408142504/https://wiki.bash-hackers.org/syntax/pe)
 
 ```bash
-SRC="/path/to/foo.cpp"
-```
+str="/path/to/foo.cpp"
+echo "${str%.cpp}"    # /path/to/foo
+echo "${str%.cpp}.o"  # /path/to/foo.o
+echo "${str%/*}"      # /path/to
 
-```bash
-BASEPATH=${SRC##*/}
-echo $BASEPATH  # => "foo.cpp"
+echo "${str##*.}"     # cpp (extension)
+echo "${str##*/}"     # foo.cpp (basepath)
 
+echo "${str#*/}"      # path/to/foo.cpp
+echo "${str##*/}"     # foo.cpp
 
-DIRPATH=${SRC%$BASEPATH}
-echo $DIRPATH   # => "/path/to/"
-```
-
-### Transform
-
-```bash
-STR="HELLO WORLD!"
-echo ${STR,}   # => hELLO WORLD!
-echo ${STR,,}  # => hello world!
-
-STR="hello world!"
-echo ${STR^}   # => Hello world!
-echo ${STR^^}  # => HELLO WORLD!
-
-ARR=(hello World)
-echo "${ARR[@],}" # => hello world
-echo "${ARR[@]^}" # => Hello World
-```
-
-## Bash Arrays
-
-### Defining arrays
-
-```bash
-Fruits=('Apple' 'Banana' 'Orange')
-
-Fruits[0]="Apple"
-Fruits[1]="Banana"
-Fruits[2]="Orange"
-
-ARRAY1=(foo{1..2}) # => foo1 foo2
-ARRAY2=({A..D})    # => A B C D
-
-# Merge => foo1 foo2 A B C D
-ARRAY3=(${ARRAY1[@]} ${ARRAY2[@]})
-
-# declare construct
-declare -a Numbers=(1 2 3)
-Numbers+=(4 5) # Append => 1 2 3 4 5
-```
-
-### Indexing
-
-| -                  | -             |
-| ------------------ | ------------- |
-| `${Fruits[0]}`     | First element |
-| `${Fruits[-1]}`    | Last element  |
-| `${Fruits[*]}`     | All elements  |
-| `${Fruits[@]}`     | All elements  |
-| `${#Fruits[@]}`    | Number of all |
-| `${#Fruits}`       | Length of 1st |
-| `${#Fruits[3]}`    | Length of nth |
-| `${Fruits[@]:3:2}` | Range         |
-| `${!Fruits[@]}`    | Keys of all   |
-
-### Iteration
-
-```bash
-Fruits=('Apple' 'Banana' 'Orange')
-
-for e in "${Fruits[@]}"; do
-    echo $e
-done
-```
-
-#### With index
-
-```bash
-for i in "${!Fruits[@]}"; do
-  printf "%s\t%s\n" "$i" "${Fruits[$i]}"
-done
-
-```
-
-### Operations {.col-span-2}
-
-```bash
-Fruits=("${Fruits[@]}" "Watermelon")     # Push
-Fruits+=('Watermelon')                   # Also Push
-Fruits=( ${Fruits[@]/Ap*/} )             # Remove by regex match
-unset Fruits[2]                          # Remove one item
-Fruits=("${Fruits[@]}")                  # Duplicate
-Fruits=("${Fruits[@]}" "${Veggies[@]}")  # Concatenate
-lines=(`cat "logfile"`)                  # Read from file
-```
-
-### Arrays as arguments
-
-```bash
-function extract()
-{
-    local -n myarray=$1
-    local idx=$2
-    echo "${myarray[$idx]}"
-}
-Fruits=('Apple' 'Banana' 'Orange')
-extract Fruits 2     # => Orangle
-```
-
-## Bash Dictionaries
-
-### Defining
-
-```bash
-declare -A sounds
+echo "${str/foo/bar}" # /path/to/bar.cpp
 ```
 
 ```bash
-sounds[dog]="bark"
-sounds[cow]="moo"
-sounds[bird]="tweet"
-sounds[wolf]="howl"
+str="Hello world"
+echo "${str:6:5}"    # "world"
+echo "${str: -5:5}"  # "world"
 ```
-
-### Working with dictionaries
 
 ```bash
-echo ${sounds[dog]} # Dog's sound
-echo ${sounds[@]}   # All values
-echo ${!sounds[@]}  # All keys
-echo ${#sounds[@]}  # Number of elements
-unset sounds[dog]   # Delete dog
+src="/path/to/foo.cpp"
+base=${src##*/}   #=> "foo.cpp" (basepath)
+dir=${src%$base}  #=> "/path/to/" (dirpath)
 ```
 
-### Iteration
+### Prefix name expansion
 
 ```bash
-for val in "${sounds[@]}"; do
-    echo $val
-done
+prefix_a=one
+prefix_b=two
+echo ${!prefix_*}  # all variables names starting with `prefix_`
+prefix_a prefix_b
 ```
 
----
+### Indirection
 
 ```bash
-for key in "${!sounds[@]}"; do
-    echo $key
-done
+name=joe
+pointer=name
+echo ${!pointer}
+joe
 ```
 
-## Bash Conditionals
+### Substitution
 
-### Integer conditions
+| Code              | Description         |
+| ----------------- | ------------------- |
+| `${foo%suffix}`   | Remove suffix       |
+| `${foo#prefix}`   | Remove prefix       |
+| ---               | ---                 |
+| `${foo%%suffix}`  | Remove long suffix  |
+| `${foo/%suffix}`  | Remove long suffix  |
+| `${foo##prefix}`  | Remove long prefix  |
+| `${foo/#prefix}`  | Remove long prefix  |
+| ---               | ---                 |
+| `${foo/from/to}`  | Replace first match |
+| `${foo//from/to}` | Replace all         |
+| ---               | ---                 |
+| `${foo/%from/to}` | Replace suffix      |
+| `${foo/#from/to}` | Replace prefix      |
 
-| Condition           | Description                                 |
-| ------------------- | ------------------------------------------- |
-| `[[ NUM -eq NUM ]]` | <yel>Eq</yel>ual                            |
-| `[[ NUM -ne NUM ]]` | <yel>N</yel>ot <yel>e</yel>qual             |
-| `[[ NUM -lt NUM ]]` | <yel>L</yel>ess <yel>t</yel>han             |
-| `[[ NUM -le NUM ]]` | <yel>L</yel>ess than or <yel>e</yel>qual    |
-| `[[ NUM -gt NUM ]]` | <yel>G</yel>reater <yel>t</yel>han          |
-| `[[ NUM -ge NUM ]]` | <yel>G</yel>reater than or <yel>e</yel>qual |
-| `(( NUM < NUM ))`   | Less than                                   |
-| `(( NUM <= NUM ))`  | Less than or equal                          |
-| `(( NUM > NUM ))`   | Greater than                                |
-| `(( NUM >= NUM ))`  | Greater than or equal                       |
-
-### String conditions
-
-| Condition          | Description                 |
-| ------------------ | --------------------------- |
-| `[[ -z STR ]]`     | Empty string                |
-| `[[ -n STR ]]`     | <yel>N</yel>ot empty string |
-| `[[ STR == STR ]]` | Equal                       |
-| `[[ STR = STR ]]`  | Equal (Same above)          |
-| `[[ STR < STR ]]`  | Less than _(ASCII)_         |
-| `[[ STR > STR ]]`  | Greater than _(ASCII)_      |
-| `[[ STR != STR ]]` | Not Equal                   |
-| `[[ STR =~ STR ]]` | Regexp                      |
-
-### Example {.row-span-3}
-
-#### String
+### Comments
 
 ```bash
-if [[ -z "$string" ]]; then
-    echo "String is empty"
-elif [[ -n "$string" ]]; then
-    echo "String is not empty"
-else
-    echo "This never happens"
-fi
+# Single line comment
 ```
-
-#### Combinations
 
 ```bash
-if [[ X && Y ]]; then
-    ...
-fi
+: '
+This is a
+multi line
+comment
+'
 ```
 
-#### Equal
+### Substrings
+
+| Expression      | Description                    |
+| --------------- | ------------------------------ |
+| `${foo:0:3}`    | Substring _(position, length)_ |
+| `${foo:(-3):3}` | Substring from the right       |
+
+### Length
+
+| Expression | Description      |
+| ---------- | ---------------- |
+| `${#foo}`  | Length of `$foo` |
+
+### Manipulation
 
 ```bash
-if [[ "$A" == "$B" ]]; then
-    ...
-fi
+str="HELLO WORLD!"
+echo "${str,}"   #=> "hELLO WORLD!" (lowercase 1st letter)
+echo "${str,,}"  #=> "hello world!" (all lowercase)
+
+str="hello world!"
+echo "${str^}"   #=> "Hello world!" (uppercase 1st letter)
+echo "${str^^}"  #=> "HELLO WORLD!" (all uppercase)
 ```
 
-#### Regex
+### Default values
 
-```bash
-if [[ '1. abc' =~ ([a-z]+) ]]; then
-    echo ${BASH_REMATCH[1]}
-fi
-```
+| Expression        | Description                                              |
+| ----------------- | -------------------------------------------------------- |
+| `${foo:-val}`     | `$foo`, or `val` if unset (or null)                      |
+| `${foo:=val}`     | Set `$foo` to `val` if unset (or null)                   |
+| `${foo:+val}`     | `val` if `$foo` is set (and not null)                    |
+| `${foo:?message}` | Show error message and exit if `$foo` is unset (or null) |
 
-#### Smaller
+Omitting the `:` removes the (non)nullity checks, e.g. `${foo-val}` expands to `val` if unset otherwise `$foo`.
 
-```bash
-if (( $a < $b )); then
-   echo "$a is smaller than $b"
-fi
-```
-
-#### Exists
-
-```bash
-if [[ -e "file.txt" ]]; then
-    echo "file exists"
-fi
-```
-
-### File conditions {.row-span-2}
-
-| Condition         | Description                            |
-| ----------------- | -------------------------------------- |
-| `[[ -e FILE ]]`   | <yel>E</yel>xists                      |
-| `[[ -d FILE ]]`   | <yel>D</yel>irectory                   |
-| `[[ -f FILE ]]`   | <yel>F</yel>ile                        |
-| `[[ -h FILE ]]`   | Symlink                                |
-| `[[ -s FILE ]]`   | Size is > 0 bytes                      |
-| `[[ -r FILE ]]`   | <yel>R</yel>eadable                    |
-| `[[ -w FILE ]]`   | <yel>W</yel>ritable                    |
-| `[[ -x FILE ]]`   | Executable                             |
-| `[[ f1 -nt f2 ]]` | f1 <yel>n</yel>ewer <yel>t</yel>han f2 |
-| `[[ f1 -ot f2 ]]` | f2 <yel>o</yel>lder <yel>t</yel>han f1 |
-| `[[ f1 -ef f2 ]]` | Same files                             |
-
-### More conditions
-
-| Condition            | Description          |
-| -------------------- | -------------------- | ----- | --- |
-| `[[ -o noclobber ]]` | If OPTION is enabled |
-| `[[ ! EXPR ]]`       | Not                  |
-| `[[ X && Y ]]`       | And                  |
-| `[[ X                |                      | Y ]]` | Or  |
-
-### logical and, or
-
-```bash
-if [ "$1" = 'y' -a $2 -gt 0 ]; then
-    echo "yes"
-fi
-
-if [ "$1" = 'n' -o $2 -lt 0 ]; then
-    echo "no"
-fi
-```
-
-## Bash Loops
+## Loops
+{: .-three-column}
 
 ### Basic for loop
 
 ```bash
 for i in /etc/rc.*; do
-    echo $i
+  echo "$i"
 done
 ```
 
@@ -499,11 +279,11 @@ done
 
 ```bash
 for ((i = 0 ; i < 100 ; i++)); do
-    echo $i
+  echo "$i"
 done
 ```
 
-### Ranges {.row-span-2}
+### Ranges
 
 ```bash
 for i in {1..5}; do
@@ -519,94 +299,24 @@ for i in {5..50..5}; do
 done
 ```
 
-### Continue
-
-```bash {data=3,5}
-for number in $(seq 1 3); do
-    if [[ $number == 2 ]]; then
-        continue;
-    fi
-    echo "$number"
-done
-```
-
-### Break
+### Reading lines
 
 ```bash
-for number in $(seq 1 3); do
-    if [[ $number == 2 ]]; then
-        # Skip entire rest of loop.
-        break;
-    fi
-    # This will only print 1
-    echo "$number"
-done
-```
-
-### Until
-
-```bash
-count=0
-until [ $count -gt 10 ]; do
-    echo "$count"
-    ((count++))
-done
-```
-
-### While with increment
-
-```bash
-i=1
-while [[ $i -lt 4 ]]; do
-    echo "Number: $i"
-    ((i++))
-done
-```
-
-### While with decrement
-
-```bash
-i=3
-while [[ $i -gt 0 ]]; do
-    echo "Number: $i"
-    ((i--))
-done
-```
-
-#### Combined with test
-
-```bash
-i=3
-while ((i--)); do
-    echo "Number: $i"
-done
+while read -r line; do
+  echo "$line"
+done <file.txt
 ```
 
 ### Forever
 
 ```bash
 while true; do
-    # here is some code.
+  ···
 done
 ```
 
-### Forever (shorthand)
-
-```bash
-while :; do
-    # here is some code.
-done
-```
-
-### Reading lines
-
-```bash
-while read line; do
-    echo $line
-done < file.txt
-```
-
-## Bash Functions
+## Functions
+{: .-three-column}
 
 ### Defining functions
 
@@ -618,7 +328,7 @@ myfunc() {
 
 ```bash
 # Same as above (alternate syntax)
-function myfunc() {
+function myfunc {
     echo "hello $1"
 }
 ```
@@ -632,80 +342,263 @@ myfunc "John"
 ```bash
 myfunc() {
     local myresult='some value'
-    echo $myresult
+    echo "$myresult"
 }
 ```
 
 ```bash
-result="$(myfunc)"
+result=$(myfunc)
 ```
 
 ### Raising errors
 
 ```bash
 myfunc() {
-    return 1
+  return 1
 }
 ```
 
 ```bash
 if myfunc; then
-    echo "success"
+  echo "success"
 else
-    echo "failure"
+  echo "failure"
 fi
 ```
 
-## Bash Options {.cols-2}
+### Arguments
+
+| Expression | Description                                    |
+| ---------- | ---------------------------------------------- |
+| `$#`       | Number of arguments                            |
+| `$*`       | All positional arguments (as a single word)    |
+| `$@`       | All positional arguments (as separate strings) |
+| `$1`       | First argument                                 |
+| `$_`       | Last argument of the previous command          |
+
+**Note**: `$@` and `$*` must be quoted in order to perform as described.
+Otherwise, they do exactly the same thing (arguments as separate strings).
+
+See [Special parameters](https://web.archive.org/web/20230318164746/https://wiki.bash-hackers.org/syntax/shellvars#special_parameters_and_shell_variables).
+
+## Conditionals
+{: .-three-column}
+
+### Conditions
+
+Note that `[[` is actually a command/program that returns either `0` (true) or `1` (false). Any program that obeys the same logic (like all base utils, such as `grep(1)` or `ping(1)`) can be used as condition, see examples.
+
+| Condition                | Description           |
+| ------------------------ | --------------------- |
+| `[[ -z STRING ]]`        | Empty string          |
+| `[[ -n STRING ]]`        | Not empty string      |
+| `[[ STRING == STRING ]]` | Equal                 |
+| `[[ STRING != STRING ]]` | Not Equal             |
+| ---                      | ---                   |
+| `[[ NUM -eq NUM ]]`      | Equal                 |
+| `[[ NUM -ne NUM ]]`      | Not equal             |
+| `[[ NUM -lt NUM ]]`      | Less than             |
+| `[[ NUM -le NUM ]]`      | Less than or equal    |
+| `[[ NUM -gt NUM ]]`      | Greater than          |
+| `[[ NUM -ge NUM ]]`      | Greater than or equal |
+| ---                      | ---                   |
+| `[[ STRING =~ STRING ]]` | Regexp                |
+| ---                      | ---                   |
+| `(( NUM < NUM ))`        | Numeric conditions    |
+
+#### More conditions
+
+| Condition            | Description              |
+| -------------------- | ------------------------ |
+| `[[ -o noclobber ]]` | If OPTIONNAME is enabled |
+| ---                  | ---                      |
+| `[[ ! EXPR ]]`       | Not                      |
+| `[[ X && Y ]]`       | And                      |
+| `[[ X || Y ]]`       | Or                       |
+
+### File conditions
+
+| Condition               | Description             |
+| ----------------------- | ----------------------- |
+| `[[ -e FILE ]]`         | Exists                  |
+| `[[ -r FILE ]]`         | Readable                |
+| `[[ -h FILE ]]`         | Symlink                 |
+| `[[ -d FILE ]]`         | Directory               |
+| `[[ -w FILE ]]`         | Writable                |
+| `[[ -s FILE ]]`         | Size is > 0 bytes       |
+| `[[ -f FILE ]]`         | File                    |
+| `[[ -x FILE ]]`         | Executable              |
+| ---                     | ---                     |
+| `[[ FILE1 -nt FILE2 ]]` | 1 is more recent than 2 |
+| `[[ FILE1 -ot FILE2 ]]` | 2 is more recent than 1 |
+| `[[ FILE1 -ef FILE2 ]]` | Same files              |
+
+### Example
+
+```bash
+# String
+if [[ -z "$string" ]]; then
+  echo "String is empty"
+elif [[ -n "$string" ]]; then
+  echo "String is not empty"
+else
+  echo "This never happens"
+fi
+```
+
+```bash
+# Combinations
+if [[ X && Y ]]; then
+  ...
+fi
+```
+
+```bash
+# Equal
+if [[ "$A" == "$B" ]]
+```
+
+```bash
+# Regex
+if [[ "A" =~ . ]]
+```
+
+```bash
+if (( $a < $b )); then
+   echo "$a is smaller than $b"
+fi
+```
+
+```bash
+if [[ -e "file.txt" ]]; then
+  echo "file exists"
+fi
+```
+
+## Arrays
+
+### Defining arrays
+
+```bash
+Fruits=('Apple' 'Banana' 'Orange')
+```
+
+```bash
+Fruits[0]="Apple"
+Fruits[1]="Banana"
+Fruits[2]="Orange"
+```
+
+### Working with arrays
+
+```bash
+echo "${Fruits[0]}"           # Element #0
+echo "${Fruits[-1]}"          # Last element
+echo "${Fruits[@]}"           # All elements, space-separated
+echo "${#Fruits[@]}"          # Number of elements
+echo "${#Fruits}"             # String length of the 1st element
+echo "${#Fruits[3]}"          # String length of the Nth element
+echo "${Fruits[@]:3:2}"       # Range (from position 3, length 2)
+echo "${!Fruits[@]}"          # Keys of all elements, space-separated
+```
+
+### Operations
+
+```bash
+Fruits=("${Fruits[@]}" "Watermelon")    # Push
+Fruits+=('Watermelon')                  # Also Push
+Fruits=( "${Fruits[@]/Ap*/}" )          # Remove by regex match
+unset Fruits[2]                         # Remove one item
+Fruits=("${Fruits[@]}")                 # Duplicate
+Fruits=("${Fruits[@]}" "${Veggies[@]}") # Concatenate
+lines=(`cat "logfile"`)                 # Read from file
+```
+
+### Iteration
+
+```bash
+for i in "${arrayName[@]}"; do
+  echo "$i"
+done
+```
+
+## Dictionaries
+{: .-three-column}
+
+### Defining
+
+```bash
+declare -A sounds
+```
+
+```bash
+sounds[dog]="bark"
+sounds[cow]="moo"
+sounds[bird]="tweet"
+sounds[wolf]="howl"
+```
+
+Declares `sound` as a Dictionary object (aka associative array).
+
+### Working with dictionaries
+
+```bash
+echo "${sounds[dog]}" # Dog's sound
+echo "${sounds[@]}"   # All values
+echo "${!sounds[@]}"  # All keys
+echo "${#sounds[@]}"  # Number of elements
+unset sounds[dog]     # Delete dog
+```
+
+### Iteration
+
+#### Iterate over values
+
+```bash
+for val in "${sounds[@]}"; do
+  echo "$val"
+done
+```
+
+#### Iterate over keys
+
+```bash
+for key in "${!sounds[@]}"; do
+  echo "$key"
+done
+```
+
+## Options
 
 ### Options
 
 ```bash
-# Avoid overlay files
-# (echo "hi" > foo)
-set -o noclobber
-
-# Used to exit upon error
-# avoiding cascading errors
-set -o errexit
-
-# Unveils hidden failures
-set -o pipefail
-
-# Exposes unset variables
-set -o nounset
+set -o noclobber  # Avoid overlay files (echo "hi" > foo)
+set -o errexit    # Used to exit upon error, avoiding cascading errors
+set -o pipefail   # Unveils hidden failures
+set -o nounset    # Exposes unset variables
 ```
 
 ### Glob options
 
 ```bash
-# Non-matching globs are removed
-# ('*.foo' => '')
-shopt -s nullglob
-
-# Non-matching globs throw errors
-shopt -s failglob
-
-# Case insensitive globs
-shopt -s nocaseglob
-
-# Wildcards match dotfiles
-# ("*.sh" => ".foo.sh")
-shopt -s dotglob
-
-# Allow ** for recursive matches
-# ('lib/**/*.rb' => 'lib/a/b/c.rb')
-shopt -s globstar
+shopt -s nullglob    # Non-matching globs are removed  ('*.foo' => '')
+shopt -s failglob    # Non-matching globs throw errors
+shopt -s nocaseglob  # Case insensitive globs
+shopt -s dotglob     # Wildcards match dotfiles ("*.sh" => ".foo.sh")
+shopt -s globstar    # Allow ** for recursive matches ('lib/**/*.rb' => 'lib/a/b/c.rb')
 ```
 
-## Bash History {.cols-2}
+Set `GLOBIGNORE` as a colon-separated list of patterns to be removed from glob
+matches.
+
+## History
 
 ### Commands
 
 | Command               | Description                               |
 | --------------------- | ----------------------------------------- |
 | `history`             | Show history                              |
-| `sudo !!`             | Run the previous command with sudo        |
 | `shopt -s histverify` | Don't execute expanded result immediately |
 
 ### Expansions
@@ -754,11 +647,34 @@ $((a + 200))      # Add 200 to $a
 $(($RANDOM%200))  # Random number 0..199
 ```
 
+```bash
+declare -i count  # Declare as type integer
+count+=1          # Increment
+```
+
 ### Subshells
 
 ```bash
 (cd somedir; echo "I'm now in $PWD")
 pwd # still in first directory
+```
+
+### Redirection
+
+```bash
+python hello.py > output.txt            # stdout to (file)
+python hello.py >> output.txt           # stdout to (file), append
+python hello.py 2> error.log            # stderr to (file)
+python hello.py 2>&1                    # stderr to stdout
+python hello.py 2>/dev/null             # stderr to (null)
+python hello.py >output.txt 2>&1        # stdout and stderr to (file), equivalent to &>
+python hello.py &>/dev/null             # stdout and stderr to (null)
+echo "$0: warning: too many users" >&2  # print diagnostic message to stderr
+```
+
+```bash
+python hello.py < foo.txt      # feed foo.txt to stdin for python
+diff <(ls -r) <(ls)            # Compare two stdout without files
 ```
 
 ### Inspecting commands
@@ -768,48 +684,7 @@ command -V cd
 #=> "cd is a function/alias/whatever"
 ```
 
-### Redirection {.row-span-2 .col-span-2}
-
-```bash
-python hello.py > output.txt   # stdout to (file)
-python hello.py >> output.txt  # stdout to (file), append
-python hello.py 2> error.log   # stderr to (file)
-python hello.py 2>&1           # stderr to stdout
-python hello.py 2>/dev/null    # stderr to (null)
-python hello.py &>/dev/null    # stdout and stderr to (null)
-```
-
-```bash
-python hello.py < foo.txt      # feed foo.txt to stdin for python
-```
-
-### Source relative
-
-```bash
-source "${0%/*}/../share/foo.sh"
-```
-
-### Directory of script
-
-```bash
-DIR="${0%/*}"
-```
-
-### Case/switch
-
-```bash
-case "$1" in
-    start | up)
-    vagrant up
-    ;;
-
-    *)
-    echo "Usage: $0 {start|stop|ssh}"
-    ;;
-esac
-```
-
-### Trap errors {.col-span-2}
+### Trap errors
 
 ```bash
 trap 'echo Error at about $LINENO' ERR
@@ -819,11 +694,31 @@ or
 
 ```bash
 traperr() {
-    echo "ERROR: ${BASH_SOURCE[1]} at about ${BASH_LINENO[0]}"
+  echo "ERROR: ${BASH_SOURCE[1]} at about ${BASH_LINENO[0]}"
 }
 
 set -o errtrace
 trap traperr ERR
+```
+
+### Case/switch
+
+```bash
+case "$1" in
+  start | up)
+    vagrant up
+    ;;
+
+  *)
+    echo "Usage: $0 {start|stop|ssh}"
+    ;;
+esac
+```
+
+### Source relative
+
+```bash
+source "${0%/*}/../share/foo.sh"
 ```
 
 ### printf
@@ -835,97 +730,59 @@ printf "Hello %s, I'm %s" Sven Olga
 printf "1 + 1 = %d" 2
 #=> "1 + 1 = 2"
 
-printf "Print a float: %f" 2
-#=> "Print a float: 2.000000"
+printf "This is how you print a float: %f" 2
+#=> "This is how you print a float: 2.000000"
+
+printf '%s\n' '#!/bin/bash' 'echo hello' >file
+# format string is applied to each group of arguments
+printf '%i+%i=%i\n' 1 2 3  4 5 9
 ```
 
-### Getting options {.col-span-2}
+### Transform strings
+
+| Command option | Description                                         |
+| -------------- | --------------------------------------------------- |
+| `-c`           | Operations apply to characters not in the given set |
+| `-d`           | Delete characters                                   |
+| `-s`           | Replaces repeated characters with single occurrence |
+| `-t`           | Truncates                                           |
+| `[:upper:]`    | All upper case letters                              |
+| `[:lower:]`    | All lower case letters                              |
+| `[:digit:]`    | All digits                                          |
+| `[:space:]`    | All whitespace                                      |
+| `[:alpha:]`    | All letters                                         |
+| `[:alnum:]`    | All letters and digits                              |
+
+#### Example
+
+```bash
+echo "Welcome To Devhints" | tr '[:lower:]' '[:upper:]'
+WELCOME TO DEVHINTS
+```
+
+### Directory of script
+
+```bash
+dir=${0%/*}
+```
+
+### Getting options
 
 ```bash
 while [[ "$1" =~ ^- && ! "$1" == "--" ]]; do case $1 in
-    -V | --version )
-    echo $version
+  -V | --version )
+    echo "$version"
     exit
     ;;
-    -s | --string )
+  -s | --string )
     shift; string=$1
     ;;
-    -f | --flag )
+  -f | --flag )
     flag=1
     ;;
 esac; shift; done
 if [[ "$1" == '--' ]]; then shift; fi
 ```
-
-### Check for command's result {.col-span-2}
-
-```bash
-if ping -c 1 google.com; then
-    echo "It appears you have a working internet connection"
-fi
-```
-
-### Public IP
-
-```bash
-# Show this machine's public IP
-curl myip.dog
-
-# Save the IP for use in a script
-public_ip=$(curl -fsS myip.dog)
-printf '%s\n' "$public_ip"
-```
-
-More IP tools: [myip.dog](https://myip.dog/)
-
-### Special variables {.row-span-2}
-
-| Expression | Description                  |
-| ---------- | ---------------------------- |
-| `$?`       | Exit status of last task     |
-| `$!`       | PID of last background task  |
-| `$$`       | PID of shell                 |
-| `$0`       | Filename of the shell script |
-
-See [Special parameters](http://wiki.bash-hackers.org/syntax/shellvars#special_parameters_and_shell_variables).
-
-### Grep check {.col-span-2}
-
-```bash
-if grep -q 'foo' ~/.bash_history; then
-    echo "You appear to have typed 'foo' in the past"
-fi
-```
-
-### Backslash escapes {.row-span-2}
-
-- &nbsp;
-- \!
-- \"
-- \#
-- \&
-- \'
-- \(
-- \)
-- \,
-- \;
-- \<
-- \>
-- \[
-- \|
-- \\
-- \]
-- \^
-- \{
-- \}
-- \`
-- \$
-- \*
-- \?
-
-{.cols-4 .marker-none}
-
-Escape these special characters with `\`
 
 ### Heredoc
 
@@ -934,6 +791,33 @@ cat <<END
 hello world
 END
 ```
+
+### Reading input
+
+```bash
+echo -n "Proceed? [y/n]: "
+read -r ans
+echo "$ans"
+```
+
+The `-r` option disables a peculiar legacy behavior with backslashes.
+
+```bash
+read -n 1 ans    # Just one character
+```
+
+### Special variables
+
+| Expression         | Description                            |
+| ------------------ | -------------------------------------- |
+| `$?`               | Exit status of last task               |
+| `$!`               | PID of last background task            |
+| `$$`               | PID of shell                           |
+| `$0`               | Filename of the shell script           |
+| `$_`               | Last argument of the previous command  |
+| `${PIPESTATUS[n]}` | return value of piped commands (array) |
+
+See [Special parameters](https://web.archive.org/web/20230318164746/https://wiki.bash-hackers.org/syntax/shellvars#special_parameters_and_shell_variables).
 
 ### Go to previous directory
 
@@ -945,51 +829,27 @@ cd -
 pwd # /home/user/foo
 ```
 
-### Reading input
+### Check for command's result
 
 ```bash
-echo -n "Proceed? [y/n]: "
-read ans
-echo $ans
+if ping -c 1 google.com; then
+  echo "It appears you have a working internet connection"
+fi
 ```
+
+### Grep check
 
 ```bash
-read -n 1 ans    # Just one character
+if grep -q 'foo' ~/.bash_history; then
+  echo "You appear to have typed 'foo' in the past"
+fi
 ```
 
-### Conditional execution
+## Also see
+{: .-one-column}
 
-```bash
-git commit && git push
-git commit || echo "Commit failed"
-```
-
-### Strict mode
-
-```bash
-set -euo pipefail
-IFS=$'\n\t'
-```
-
-See: [Unofficial bash strict mode](http://redsymbol.net/articles/unofficial-bash-strict-mode/)
-
-### Optional arguments
-
-```bash
-args=("$@")
-args+=(foo)
-args+=(bar)
-echo "${args[@]}"
-```
-
-Put the arguments into an array and then append
-
-## Also see {.cols-1}
-
-- [Devhints](https://devhints.io/bash) _(devhints.io)_
-- [Bash-hackers wiki](http://wiki.bash-hackers.org/) _(bash-hackers.org)_
-- [Shell vars](http://wiki.bash-hackers.org/syntax/shellvars) _(bash-hackers.org)_
+- [Bash-hackers wiki](https://web.archive.org/web/20230406205817/https://wiki.bash-hackers.org/) _(bash-hackers.org)_
+- [Shell vars](https://web.archive.org/web/20230318164746/https://wiki.bash-hackers.org/syntax/shellvars) _(bash-hackers.org)_
 - [Learn bash in y minutes](https://learnxinyminutes.com/docs/bash/) _(learnxinyminutes.com)_
 - [Bash Guide](http://mywiki.wooledge.org/BashGuide) _(mywiki.wooledge.org)_
 - [ShellCheck](https://www.shellcheck.net/) _(shellcheck.net)_
-- [shell - Standard Shell](https://devmanual.gentoo.org/tools-reference/bash/index.html) _(devmanual.gentoo.org)_

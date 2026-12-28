@@ -5,7 +5,6 @@ const Studio = dynamic(() => import("./studio/studio"), {
   loading: () => <MorphLoader label="visual lab" />,
 });
 const Player = dynamic(() => import("./studio/player").then((m) => m.Player));
-import Drill from "./drill";
 const HomeNavigation = dynamic(() => import("@/components/home-navigation"), {
   ssr: false,
 });
@@ -52,10 +51,6 @@ const Finder = dynamic(() => import("./finder"));
 
 import { parseRevision } from "./revision";
 import RevisionPanel from "./revision-panel";
-import { PrepSeriesInterviews, PrepSeriesTrack } from "./prep-series";
-const PrepDoc = dynamic(() => import("./prep-doc"), {
-  loading: () => <MorphLoader label="the Intern Prep Series" />,
-});
 const CheatsheetsDoc = dynamic(() => import("./cheatsheets"), {
   loading: () => <MorphLoader label="cheat sheets" />,
 });
@@ -69,7 +64,6 @@ const libraryRoutes = [
   "library",
   "ta-python",
   "ta-typescript",
-  "ta-javascript",
   "ta-website",
   "trekhleb",
   "cp-algorithms",
@@ -106,6 +100,15 @@ const SieveLab = dynamic(() => import("./sieve-lab"), {
 });
 const CrtLab = dynamic(() => import("./crt-lab"), {
   loading: () => <MorphLoader label="chinese remainder lab" />,
+});
+const PatternRaceLab = dynamic(() => import("./pattern-race-lab"), {
+  loading: () => <MorphLoader label="pattern arena" />,
+});
+const CreditsPage = dynamic(() => import("./credits"), {
+  loading: () => <MorphLoader label="credits & open source" />,
+});
+const OwnTraceLab = dynamic(() => import("./own-trace-lab"), {
+  loading: () => <MorphLoader label="trace your code" />,
 });
 const HashLab = dynamic(() => import("./hash-lab"), {
   loading: () => <MorphLoader label="hash table lab" />,
@@ -170,11 +173,17 @@ function FlipWord() {
     return () => clearInterval(timer);
   }, [reduce]);
   return (
-    <span className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
+    // Fixed dimensions: an invisible sizer (the longest word) owns the
+    // grid cell, so swapping words never reflows the headline or shifts
+    // anything below it. All words share the cell (see .flipWord CSS).
+    <span className="flipWord">
+      <span aria-hidden="true" className="flipWordSizer">
+        {heroWords.reduce((a, b) => (a.length >= b.length ? a : b))}
+      </span>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={heroWords[index]}
-          className="inline-block"
+          className="flipWordWord"
           initial={reduce ? false : { y: "60%", opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "-60%", opacity: 0 }}
@@ -197,14 +206,6 @@ function vendoredPath(slug: string | undefined): string | null {
     return null;
   }
 }
-function prepDocPath(slug: string | undefined): string | null {
-  const decoded = vendoredPath(slug);
-  if (!decoded) return null;
-  return decoded.startsWith("Daily Resources/") ||
-    decoded.startsWith("Interviews/")
-    ? decoded
-    : null;
-}
 export default function App() {
   const [replay, showRun] = useState<Run>(),
     [position, seek] = useState(0);
@@ -215,10 +216,6 @@ export default function App() {
   const [route, path] = useState("home"),
     [menu, toggle] = useState(false),
     [search, open] = useState(false),
-    [problemSearch, findProblem] = useState(""),
-    [pathFilter, selectPath] = useState("All"),
-    [filter, filterBy] = useState("All"),
-    [level, difficulty] = useState("All"),
     [large, expand] = useState(false),
     [answer, respond] = useState(-1),
     [demo, pick] = useState("bubble"),
@@ -339,10 +336,6 @@ export default function App() {
       display();
       toggle(false);
       open(false);
-      filterBy("All");
-      findProblem("");
-      selectPath("All");
-      difficulty("All");
       expand(false);
       respond(-1);
       const [section, k] = next.split("/");
@@ -408,6 +401,7 @@ export default function App() {
     page === "knapsack" ||
     page === "sieve" ||
     page === "crt" ||
+    page === "arena" ||
     page === "hash" ||
     page === "algorithms" ||
     page === "edit-distance" ||
@@ -422,9 +416,10 @@ export default function App() {
           page === "correctness" ||
           page === "patterns" ||
           page === "concept-map" ||
-          page === "prep" ||
           page === "cheatsheets" ||
           page === "interview-questions" ||
+          page === "trace-your-code" ||
+          page === "credits" ||
           libraryRoutes.includes(page)
         ? 1
         : page === "solve" || page === "challenge"
@@ -721,7 +716,6 @@ export default function App() {
                       </a>
                       .
                     </p>
-                    <PrepSeriesTrack />
                   </>
                 )}
                 {+slug === 2 && (
@@ -746,7 +740,6 @@ export default function App() {
                         </a>
                       ))}
                     </div>
-                    <PrepSeriesInterviews />
                   </>
                 )}
               </>
@@ -761,7 +754,6 @@ export default function App() {
                       <a href="#algorithms">Visual Lab</a>
                       <a href="#contest">Contest ladder</a>
                       <a href="#cheatsheets">Cheat sheets</a>
-                      <a href="#prep">Internship prep</a>
                       <a href="#interview-questions">Company archive</a>
                       <a href="#library">Reference library</a>
                     </div>
@@ -826,95 +818,7 @@ export default function App() {
             )}
           </div>
         ) : page === "practice" ? (
-          <div className="inside">
-            <h1>Practice</h1>
-            <p>
-              Write a function, run examples, then check edge cases. Evaluation
-              runs locally in JavaScript and through a configured sandbox for
-              Python, C++ and Java.
-            </p>
-            <details>
-              <summary>Warm up with a pattern drill</summary>
-              <Drill />
-            </details>
-            <div className="wrap labnav">
-              <a href="#patterns">Pattern recognition</a>
-              <a href="#contest">Contest ladder</a>
-              <a href="#interview-questions">
-                Filter historical questions by company
-              </a>
-            </div>
-            <label>
-              Find a problem
-              <input
-                value={problemSearch}
-                placeholder="Topic, algorithm, statement…"
-                onChange={(e) => findProblem(e.target.value)}
-              />
-            </label>
-            <div className="wrap tracks">
-              <select
-                aria-label="Learning path"
-                value={pathFilter}
-                onChange={(e) => selectPath(e.target.value)}
-              >
-                <option value="All">All paths</option>
-                {Object.keys(paths).map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
-              <select
-                aria-label="Practice language"
-                value={data.lang || "0"}
-                onChange={(e) => save("lang", e.target.value)}
-              >
-                {languages.map((l, i) => (
-                  <option key={l} value={i}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Topic"
-                value={filter}
-                onChange={(e) => filterBy(e.target.value)}
-              >
-                <option value="All">All topics</option>
-                {groups.map((g) => (
-                  <option key={g}>{g}</option>
-                ))}
-              </select>
-              <select
-                aria-label="Difficulty"
-                value={level}
-                onChange={(e) => difficulty(e.target.value)}
-              >
-                <option value="All">All levels</option>
-                {["Beginner", "Easy", "Intermediate"].map((g) => (
-                  <option key={g}>{g}</option>
-                ))}
-              </select>
-            </div>
-            {list(
-              course
-                .filter(
-                  (y) =>
-                    (pathFilter === "All" ||
-                      paths[pathFilter]?.includes(y.id)) &&
-                    [y.name, y.problem, y.intro, groups[y.group]]
-                      .join(" ")
-                      .toLowerCase()
-                      .includes(problemSearch.toLowerCase().trim()) &&
-                    (filter === "All" || groups[y.group] === filter) &&
-                    (level === "All" || level === y.level),
-                )
-                .map((y) => y.id),
-              "solve",
-            )}
-            <ChallengeList query={problemSearch} data={data} />
-            <h2>Preparation paths</h2>
-            {pathList()}
-          </div>
+          <ChallengeList key={route} section={slug} data={data} save={save} />
         ) : personal ? (
           <div className="inside">
             <h1>My Learning</h1>
@@ -1091,6 +995,8 @@ export default function App() {
           <SieveLab />
         ) : page === "crt" ? (
           <CrtLab />
+        ) : page === "arena" ? (
+          <PatternRaceLab initial={slug} />
         ) : page === "hash" ? (
           <HashLab />
         ) : page === "linkedlist" ? (
@@ -1101,12 +1007,14 @@ export default function App() {
           <SortingLab key={slug} start={slug} />
         ) : page === "segment" ? (
           <SegmentLab />
-        ) : page === "prep" ? (
-          <PrepDoc doc={prepDocPath(slug)} />
         ) : page === "cheatsheets" ? (
           <CheatsheetsDoc doc={vendoredPath(slug)} />
         ) : page === "interview-questions" ? (
           <InterviewQuestionsDoc doc={vendoredPath(slug)} />
+        ) : page === "trace-your-code" ? (
+          <OwnTraceLab />
+        ) : page === "credits" ? (
+          <CreditsPage />
         ) : libraryRoutes.includes(page) ? (
           <Collections route={page} doc={vendoredPath(slug)} />
         ) : page === "concept-map" ? (

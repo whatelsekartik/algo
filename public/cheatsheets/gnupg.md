@@ -1,231 +1,251 @@
 ---
 title: GnuPG
-categories:
-  - Linux Command
-intro: A cheatsheet for GnuPG, the encryption and signing software.
+category: CLI
+layout: 2017/sheet
+tags: []
+updated: 2017-10-22
+weight: 0
+intro: |
+  [GnuPG](https://gnupg.org/) is a complete and free implementation of the OpenPGP standard.
 ---
 
-## Getting Started
+Basics
+---------------
 
-### Software
+### Exporting keys
 
-Gpg4win and the GPG Suite have OS-specific features.
-
-- [GnuPG](https://gnupg.org/)
-- [Gpg4win](https://www.gpg4win.org/) (Windows)
-- [GPG Suite](https://gpgtools.org/) (macOS)
-
-Sometimes GPG keys are referred as PGP keys. They're interchangeable, as they follow the
-[OpenPGP Standard](https://www.rfc-editor.org/rfc/rfc9580.html).
-
-### Create a key-pair
-
-Generate your keys:
-
-```shell script
-$ gpg --generate-key
+```bash
+gpg -o key.gpg --export <KEY ID>
 ```
 
-... or fully configure your keys.
+__Export key in ASCII:__
 
-```shell script
-$ gpg --generate-full-keys
+```bash
+gpg -o key.asc --armor --export <KEY ID>
 ```
 
-**Note:** Choose a strong passphrase! The encryption is only as strong as your passphrase.
+__Note:__ Omitting the `-o|--output` option will print the key to `stdout`.
 
-### Key management
+### Importing keys
 
-List your keys:
-
-```shell script
-$ gpg --list-keys
+```bash
+gpg --import key.gpg
+gpg --import key.asc
 ```
 
-List your secret keys:
+Only merge updates for keys already in key-ring:
 
-```shell script
-$ gpg --list-secret-keys
+```bash
+gpg --import key.asc --import-options merge-only
 ```
 
-Export your public key:
+### Managing your keyring
 
-```shell script
-$ gpg --export --armor <ID>
+Generate a new key:
+{: .-setup}
+
+```bash
+gpg --gen-key
+# or, generate a new key with dialogs for all options
+gpg --full-gen-key
 ```
 
-Export your secret key:
+List public keys:
 
-```shell script
-$ gpg --export-secret-key --armor <ID>
+```bash
+gpg -k
+gpg --list-keys
 ```
 
-Delete your public key:
+List secret keys:
 
-```shell script
-$ gpg --delete-key <ID>
+```bash
+gpg -K
+gpg --list-secret-keys
 ```
 
-Delete your secret key:
 
-```shell script
-$ gpg --delete-secret-key <ID>
+### Using a keyserver
+
+Import keys from keyserver:
+{: .-setup}
+
+```bash
+gpg --receive-keys <KEY IDS>
 ```
 
-## Encryption
+Upload keys to keyserver:
 
-### Symmetric
-
-Encrypt with a passphrase:
-
-```shell script
-$ gpg -c <FILE>
+```bash
+gpg --send-keys <KEY IDS>
 ```
 
-Encrypt as ASCII with `-a` flag:
+Request updates from keyserver for keys already in your keyring:
 
-```shell script
-$ gpg -ac <FILE>
+```bash
+gpg --refresh-keys
 ```
 
-Set output file path with `-o` flag:
+Search keys from keyserver:
 
-```shell script
-$ gpg -c <FILE> -o <PATH>
+```bash
+gpg --search-keys "<SEARCH STRING>"
 ```
 
-Decrypt with a passphrase:
+Override keyserver from `~/.gnupg/gpg.conf`
 
-```shell script
-$ gpg <FILE>
+```bash
+gpg --keyserver <URL> ...
 ```
 
-**Note:** Choose a strong passphrase! The encryption is only as strong as your passphrase.
+### Trusting a key
 
-### Asymmetric
-
-Encrypt using public-private key encryption:
-
-```shell script
-$ gpg -e -r <RECIPIENT> <FILE>
+```bash
+gpg --edit-key <KEY ID>
+# In the interactive prompt:
+gpg> trust
+gpg> save
 ```
 
-Encrypt as ASCII output with `-a` flag:
+__NOTE:__ You can use the owner's email or name (or part thereof) instead of the key ID for `--edit-key`
 
-```shell script
-$ gpg -ea -r <RECIPIENT> <FILE>
+
+Encrypting
+---------
+{: .-two-column}
+
+### Public key encryption
+This will produce an encrypted file, `secret.txt.gpg`, that can only be decrypted by the recipient:
+
+```bash
+gpg -e -o secret.txt.gpg -r <RECIPIENT> secret.txt
 ```
 
-Encrypt and sign with `-s` flag:
+For `<RECIPIENT>` you can use their key ID, their email, or their name (or part thereof).
 
-```shell script
-$ gpg -se -r <RECIPIENT> <FILE>
+```bash
+gpg -e -r <KEY ID> ...
+gpg -e -r "Bez" ...
+gpg -e -r "bezalelhermoso@gmail.com" ...
 ```
 
-Add multiple recipients:
+Specifying multiple recipients
 
-```shell script
-$ gpg -e -r <RECIPIENT1> -r <RECIPIENT2> <FILE>
+```bash
+gpg -e -r <RECIPIENT> -r <ANOTHER RECIPIENT> ... secret.txt
 ```
 
-Set output file path with `-o` flag:
+__NOTE__: Omitting `-o|--output` will produce an encrypted file named `<ORIGINAL FILENAME>.gpg` by default.
 
-```shell script
-$ gpg -e -o <PATH> -r <RECIPIENT> <FILE>
+### Symmetric encryption
+
+Encrypt file using a shared key. You will be prompted for a passphrase.
+
+```bash
+gpg --symmetric secret.txt
+# or
+gpg -c secret.txt
 ```
 
-Decrypt with your private key:
+Decrypting
+---------
+{: .-one-column}
 
-```shell script
-$ gpg <FILE>
+### Decrypting a file
+
+```bash
+gpg -d -o secret.txt secret.txt.gpg
 ```
 
-Replace `<RECIPIENT>` with your intended recipient's [imported public key](#importing-a-public-key) ID.
+If the file is encrypted via symmetric encryption, you will be prompted for the passphrase.
 
-### Importing a public key
+__NOTE__: Omitting `-o|--output` will print the unencrypted contents to `stdout`
 
-Import using a file:
+Signing & Verifying
+---------
+{: .-two-column}
 
-```shell script
-$ gpg --import <FILE>
+### Signing
+
+```bash
+gpg -o signed-file.txt.gpg -s file.txt
 ```
 
-Import using a link (macOS/Linux):
+This can be used during encryption to also sign encrypted files:
 
-```shell script
-$ curl <WEBSITE> | gpg --import
+```bash
+gpg -s -o secret.txt.gpg \
+  -r <RECIPIENT> secret.txt
 ```
 
-Don't forget to sign the imported key:
+### Verifying a signature
 
-```shell script
-$ gpg --sign-key <ID>
+```bash
+gpg --verify file.txt.gpg
 ```
 
-## Commit Signing
+### Viewing content of signed file
 
-### Local Git Setup
-
-Enable GPG signing:
-
-```shell script
-$ git config --global commit.gpgsign true
+```bash
+gpg -d signed-file.txt.gpg
 ```
 
-Set the signing key:
+Miscellaneous
+----------
+{: .-two-column}
 
-```shell script
-$ git config --global user.signingkey <ID>
+### Components
+
+List all components:
+{: .-setup}
+
+```bash
+gpgconf --list-components
 ```
 
-Set location of GPG:
+Kill a component:
 
-```shell script
-$ git config --global gpg.program <PROGRAM>
+```bash
+gpgconf --kill <COMPONENT> # i.e. gpgconf --kill dirmngr
 ```
 
-**Note:** Your name and email must match on Git and GnuPG.
-
-### GPG Program List
-
-Replace `<PROGRAM>` with one of the following:
-
-| Platform    | Value                                      |
-| ----------- | ------------------------------------------ |
-| Windows     | `C:\Program Files (x86)\GnuPG\bin\gpg.exe` |
-| macOS/Linux | /usr/local/bin/gpg                         |
-
-{.left-text}
-
-### Exporting your public key
-
-Export as ASCII:
-
-```shell script
-$ gpg --export --armor <ID>
+Kill all components:
+```bash
+gpgconf --kill all
 ```
 
-**Note:** Platforms, like GitHub, may ask you to verify the email you set in Git and GnuPG.
+### Parsing keyring data
 
-## Windows: Add to Startup Apps {.cols-1}
+Use `--with-colons` to produce an output that can easily be parsed i.e. with `awk`, `grep`. Fields are colon-separated.
 
-### PowerShell Commands
-
-When you do a full restart, the GPG agent might not automatically start. Add the GnuPG's IPC tool to Startup Apps using
-PowerShell:
-
-```shell script
-$ $shell = New-Object -ComObject WScript.Shell
-$ $shortcut = $shell.CreateShortcut("C:\Users\$($Env:UserName)\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\gpg-connect-agent.lnk")
-$ $shortcut.TargetPath = "C:\Program Files (x86)\GnuPG\bin\gpg-connect-agent.exe"
-$ $shortcut.Arguments = "/bye"
-$ $shortcut.Save()
+```bash
+gpg -k --with-colons
 ```
 
-Start up manually instead:
+Field Quick Reference:
 
-```shell script
-$ gpgconf --launch gpg-agent
-```
+| Field # | Description |
+| 1       | Record type |
+| 2       | Validity |
+| 3       | Key length in bits |
+| 4       | Public key algorithm |
+| 5       | Key ID |
+| 6       | Creation date |
+| 7       | Expiry date |
+| 8       | Certificate S/N, UID hash, trust signature info |
+| 9       | Ownertrust |
+| 10      | User ID |
+| 11      | Signature class |
+| 12      | Key capabilities |
+| 13      | Issuer fingerprint |
+| 14      | Flag field |
+| 15      | S/N of token |
+| 16      | Hash algorithm |
+| 17      | Curve name |
+| 18      | Compliance flags |
+| 19      | Last update timestamp |
+| 20      | Origin |
 
-Check if it was successfully added [here](ms-settings:startupapps).
+See [GnuPG Details](https://git.gnupg.org/cgi-bin/gitweb.cgi?p=gnupg.git;a=blob_plain;f=doc/DETAILS) for more details.
+
+

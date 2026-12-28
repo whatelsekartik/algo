@@ -1,73 +1,43 @@
 ---
 title: Sass
-date: 2020-12-20 22:15:43
-background: bg-[#ba6993]
-label: CSS
-tags:
-  - css
-categories:
-  - Programming
-intro: |
-  This is a quick reference cheat sheet that lists the most useful features of [SASS](https://sass-lang.com).
-plugins:
-  - copyCode
-  - runCode
+category: CSS
+layout: 2017/sheet
+tags: [Featured]
+updated: 2020-07-03
+weight: -5
+keywords:
+  - Variables
+  - mixins
+  - darken()
+  - adjust-color()
+  - "@for @each @while @if @else"
+  - "$list: (a b c)"
+  - "$map: (a: b, c: d)"
 ---
 
-## Sass Basics
+## Basics
+{: .-three-column}
 
 ### Introduction
+{: .-intro}
 
-- [Documentation](https://sass-lang.com/documentation) _(sass-lang.com)_
-- [Learn X in Y minutes](https://learnxinyminutes.com/docs/sass/) _(learnxinyminutes.com)_
+This is a quick reference to [Sass stylesheets](https://sass-lang.com).
+
+- [Sass documentation](https://sass-lang.com/documentation) _(sass-lang.com)_
 
 ### Variables
 
 ```scss
-$defaultLinkColor: #46eac2;
-
-a {
-  color: $defaultLinkColor;
-}
+$red: #833;
 ```
-
-### String interpolation
 
 ```scss
-$wk: -webkit-;
-
-.rounded-box {
-  #{$wk}border-radius: 4px;
+body {
+  color: $red;
 }
 ```
 
-### Comments
-
-```scss
-/*
- Block comments
- Block comments
- Block comments
-*/
-
-// Line comments
-```
-
-### Mixins
-
-```scss
-@mixin heading-font {
-  font-family: sans-serif;
-  font-weight: bold;
-}
-h1 {
-  @include heading-font;
-}
-```
-
-See: [Mixins](#sass-mixins)
-
-### Nesting {.row-span-2}
+### Nesting
 
 ```scss
 .markdown-body {
@@ -81,46 +51,36 @@ See: [Mixins](#sass-mixins)
 ```
 
 #### to properties
-
 ```scss
 text: {
-  // like text-align: center
-  align: center;
-  // like text-transform: uppercase
-  transform: uppercase;
+  align: center;          // like text-align: center
+  transform: uppercase;   // like text-transform: uppercase
 }
 ```
 
-### Extend
+### Comments
 
 ```scss
-.button {
-    ···
+/* Block comments */
+// Line comments
+```
+
+### Mixins
+
+```scss
+@mixin heading-font {
+  font-family: sans-serif;
+  font-weight: bold;
 }
 ```
 
 ```scss
-.push-button {
-  @extend .button;
+h1 {
+  @include heading-font;
 }
 ```
 
-### @import
-
-```scss
-@import './other_sass_file';
-@import '/code', 'lists';
-
-// Plain CSS @imports
-@import 'theme.css';
-@import url(theme);
-```
-
-The `.sass` or `.sass` extension is optional.
-
-## Sass Mixins
-
-### Parameters
+#### with parameters
 
 ```scss
 @mixin font-size($n) {
@@ -134,7 +94,7 @@ body {
 }
 ```
 
-### Default values
+#### with default values
 
 ```scss
 @mixin pad($n: 10px) {
@@ -148,21 +108,51 @@ body {
 }
 ```
 
-### Default variable
+#### with a default variable
 
 ```scss
+// Set a default value
 $default-padding: 10px;
+```
 
+```scss
 @mixin pad($n: $default-padding) {
   padding: $n;
 }
+```
 
+```scss
 body {
   @include pad(15px);
 }
 ```
 
-## Sass Color functions {.cols-2}
+### Extend
+
+```scss
+.button {
+  ···
+}
+```
+
+```scss
+.push-button {
+  @extend .button;
+}
+```
+
+### Composing
+
+```scss
+@import './other_sass_file';
+@use './other_sass_file';
+```
+
+The `@import` rule is discouraged because will get eventually [removed from the language](https://sass-lang.com/documentation/at-rules/import).  
+Instead, we should use the [`@use` rule](https://sass-lang.com/documentation/at-rules/use).  
+The `.scss` or `.sass` extension is optional.
+
+## Color functions
 
 ### rgba
 
@@ -199,7 +189,7 @@ invert($color)
 
 ```scss
 fade-in($color, .5)   // aka opacify()
-fade-out($color, .5)  // aka transparentize()
+fade-out($color, .5)  // aka transparentize() - halves the opacity
 rgba($color, .5)      // sets alpha to .5
 ```
 
@@ -208,31 +198,30 @@ rgba($color, .5)      // sets alpha to .5
 #### HSLA
 
 ```scss
-hue($color)         // 0deg..360deg
-saturation($color)  // 0%..100%
-lightness($color)   // 0%..100%
-alpha($color)       // 0..1 (aka opacity())
+hue($color)         // → 0deg..360deg
+saturation($color)  // → 0%..100%
+lightness($color)   // → 0%..100%
+alpha($color)       // → 0..1 (aka opacity())
 ```
 
 #### RGB
 
 ```scss
-red($color)         // 0..255
+red($color)         // → 0..255
 green($color)
 blue($color)
 ```
 
-See: [hue()](http://sass-lang.com/documentation/Sass/Script/Functions.html#hue-instance_method),
-[red()](http://sass-lang.com/documentation/Sass/Script/Functions.html#red-instance_method)
+See: [hue()](http://sass-lang.com/documentation/Sass/Script/Functions.html#hue-instance_method), [red()](http://sass-lang.com/documentation/Sass/Script/Functions.html#red-instance_method)
 
 ### Adjustments
 
 ```scss
 // Changes by fixed amounts
 adjust-color($color, $blue: 5)
-adjust-color($color, $lightness: -30%) // darken(_, 30%)
-adjust-color($color, $alpha: -0.4)     // fade-out(_, .4)
-adjust-color($color, $hue: 30deg)      // adjust-hue(_, 15deg)
+adjust-color($color, $lightness: -30%)   // like darken(_, 30%)
+adjust-color($color, $alpha: -0.4)       // like fade-out(_, .4)
+adjust-color($color, $hue: 30deg)        // like adjust-hue(_, 15deg)
 ```
 
 ```scss
@@ -246,9 +235,9 @@ change-color($color, $hue: 180deg)
 change-color($color, $blue: 250)
 ```
 
-Supported: `$red`, `$green`, `$blue`, `$hue`, `$saturation`, `$lightness`, `$alpha`
+Supported: `$red` `$green` `$blue` `$hue` `$saturation` `$lightness` `$alpha`
 
-## Sass Other functions {.cols-2}
+## Other functions
 
 ### Strings
 
@@ -264,8 +253,8 @@ to-lower-case(hello)
 
 ```scss
 str-length(hello world)
-str-slice(hello, 2, 5)     // "ello" - it's 1-based, not 0-based
-str-insert("abcd", "X", 1) // "Xabcd"
+str-slice(hello, 2, 5)      // "ello" - it's 1-based, not 0-based
+str-insert("abcd", "X", 1)  // "Xabcd"
 ```
 
 ### Units
@@ -315,7 +304,7 @@ selector-replace(...)
 selector-unify(...)
 ```
 
-## Sass Feature checks {.cols-2}
+## Feature checks
 
 ### Feature check
 
@@ -325,37 +314,34 @@ feature-exists(global-variable-shadowing)
 
 ### Features
 
-- global-variable-shadowing
-- extend-selector-pseudoclass
-- units-level-3
-- at-error
+* global-variable-shadowing
+* extend-selector-pseudoclass
+* units-level-3
+* at-error
 
-## Sass Loops
+## Loops
 
 ### For loops
 
 ```scss
 @for $i from 1 through 4 {
-  .item-#{$i} {
-    left: 20px * $i;
-  }
+  .item-#{$i} { left: 20px * $i; }
 }
 ```
 
 ### Each loops (simple)
 
 ```scss
-$menu-items: home about contact;
+$menu-items: home about services contact;
 
 @each $item in $menu-items {
   .photo-#{$item} {
-    background: url('#{$item}.jpg');
+    background: url('images/#{$item}.jpg');
   }
 }
 ```
 
 ### Each loops (nested)
-
 ```scss
 $backgrounds: (home, 'home.jpg'), (about, 'about.jpg');
 
@@ -371,26 +357,26 @@ $backgrounds: (home, 'home.jpg'), (about, 'about.jpg');
 ```scss
 $i: 6;
 @while $i > 0 {
-  .item-#{$i} {
-    width: 2em * $i;
-  }
+  .item-#{$i} { width: 2em * $i; }
   $i: $i - 2;
 }
 ```
 
-## Sass Other features
+## Other features
 
-### Conditionals {.row-span-2}
+### Conditionals
 
 ```scss
 @if $position == 'left' {
-  position: absolute;
-  left: 0;
-} @else if $position == 'right' {
-  position: absolute;
-  right: 0;
-} @else {
-  position: static;
+   position: absolute;
+   left: 0;
+}
+@else if $position == 'right' {
+   position: absolute;
+   right: 0;
+}
+@else {
+   position: static;
 }
 ```
 
@@ -416,10 +402,16 @@ length($list)
 @each $item in $list { ... }
 ```
 
-### Maps {.col-span-2}
+### Maps
 
 ```scss
 $map: (key1: value1, key2: value2, key3: value3);
 
 map-get($map, key1)
 ```
+
+## See also
+{: .-one-column}
+
+- <http://sass-lang.com/documentation/Sass/Script/Functions.html>
+- <http://sass-lang.com/documentation/file.SASS_REFERENCE.html#sassscript>

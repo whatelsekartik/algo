@@ -1,109 +1,50 @@
 ---
-title: Docker
-date: 2020-12-30 10:55:24
-background: bg-[#488fdf]
-tags:
-  - container
-  - virtual
-categories:
-  - Programming
-intro: |
-  This is a quick reference cheat sheet for [Docker](https://docs.docker.com/get-started/). And you can find the most common Docker commands here.
-plugins:
-  - copyCode
+title: Docker CLI
+category: Devops
+layout: 2017/sheet
 ---
 
-## Getting Started {.cols-2}
+Manage images
+-------------
 
-### Getting started
+### `docker build`
 
-Create and run a container in background
-
-```shell script
-$ docker run -d -p 80:80 docker/getting-started
+```yml
+docker build [options] .
+  -t "app/container_name"    # name
+  --build-arg APP_HOME=$APP_HOME    # Set build-time variables
 ```
 
----
+Create an `image` from a Dockerfile.
 
-- `-d` - Run the container in detached mode
-- `-p 80:80` - Map port 80 to port 80 in the container
-- `docker/getting-started` - The image to use
 
-{.marker-none}
+### `docker run`
 
-Create and run a container in foreground
-
-```shell script
-$ docker run -it -p 8001:8080 --name my-nginx nginx
+```yml
+docker run [options] IMAGE
+  # see `docker create` for options
 ```
 
----
+#### Example
 
-- `-it` - Interactive bash mode
-- `-p 8001:8080` - Map port 8001 to port 8080 in the container
-- `--name my-nginx` - Specify a name
-- `nginx` - The image to use
+```
+$ docker run -it debian:buster /bin/bash
+```
+Run a command in an `image`.
 
-{.marker-none}
+Manage containers
+-----------------
 
-### General commands
+### `docker create`
 
-| Example                             | Description                                      |
-| ----------------------------------- | ------------------------------------------------ |
-| `docker ps`                         | List running containers                          |
-| `docker ps -a`                      | List all containers                              |
-| `docker ps -s`                      | List running containers<br>_(with CPU / memory)_ |
-| `docker images`                     | List all images                                  |
-| `docker exec -it <container>  bash` | Connecting to container                          |
-| `docker logs <container>`           | Shows container's console log                    |
-| `docker stop <container>`           | Stop a container                                 |
-| `docker restart <container>`        | Restart a container                              |
-| `docker rm <container>`             | Remove a container                               |
-| `docker port <container>`           | Shows container's port mapping                   |
-| `docker top <container>`            | List processes                                   |
-| `docker kill <container>`           | Kill a container                                 |
-
-Parameter `<container>` can be container id or name
-
-## Docker Containers {.cols-2}
-
-### Starting & Stopping
-
-| Description               | Example                             |
-| ------------------------- | ----------------------------------- |
-| `docker start my-nginx`   | Starting                            |
-| `docker stop my-nginx`    | Stopping                            |
-| `docker restart my-nginx` | Restarting                          |
-| `docker pause my-nginx`   | Pausing                             |
-| `docker unpause my-nginx` | Unpausing                           |
-| `docker wait my-nginx`    | Blocking a Container                |
-| `docker kill my-nginx`    | Sending a SIGKILL                   |
-| `docker attach my-nginx`  | Connecting to an Existing Container |
-
-### Information
-
-| Example                   | Description                            |
-| ------------------------- | -------------------------------------- |
-| `docker ps`               | List running containers                |
-| `docker ps -a`            | List all containers                    |
-| `docker logs my-nginx`    | Container Logs                         |
-| `docker inspect my-nginx` | Inspecting Containers                  |
-| `docker events my-nginx`  | Containers Events                      |
-| `docker port my-nginx`    | Public Ports                           |
-| `docker top my-nginx`     | Running Processes                      |
-| `docker stats my-nginx`   | Container Resource Usage               |
-| `docker diff my-nginx`    | Lists the changes made to a container. |
-
-### Creating
-
-```yaml
+```yml
 docker create [options] IMAGE
   -a, --attach               # attach stdout/err
   -i, --interactive          # attach stdin (interactive)
   -t, --tty                  # pseudo-tty
       --name NAME            # name your image
   -p, --publish 5000:5000    # port map (host:container)
-      --expose 5432          # expose a port to containers
+      --expose 5432          # expose a port to linked containers
   -P, --publish-all          # publish all ports
       --link container:alias # linking
   -v, --volume `pwd`:/app    # mount (absolute paths needed)
@@ -112,238 +53,159 @@ docker create [options] IMAGE
 
 #### Example
 
-```shell script
-$ docker create --name my_redis --expose 6379 redis:3.0.2
+```
+$ docker create --name app_redis_1 \
+  --expose 6379 \
+  redis:3.0.2
 ```
 
-### Manipulating
+Create a `container` from an `image`.
 
-Renaming a Container
+### `docker exec`
 
-```shell script
-docker rename my-nginx my-nginx
+```yml
+docker exec [options] CONTAINER COMMAND
+  -d, --detach        # run in background
+  -i, --interactive   # stdin
+  -t, --tty           # interactive
 ```
 
-Removing a Container
+#### Example
 
-```shell script
-docker rm my-nginx
+```
+$ docker exec app_web_1 tail logs/development.log
+$ docker exec -t -i app_web_1 rails c
 ```
 
-Updating a Container
+Run commands in a `container`.
 
-```shell script
-docker update --cpu-shares 512 -m 300M my-nginx
+
+### `docker start`
+
+```yml
+docker start [options] CONTAINER
+  -a, --attach        # attach stdout/err
+  -i, --interactive   # attach stdin
+
+docker stop [options] CONTAINER
 ```
 
-## Docker Images {.cols-2}
+Start/stop a `container`.
 
-### Manipulating
 
-| `Example`                          | Description                     |
-| ---------------------------------- | ------------------------------- |
-| `docker images`                    | Listing images                  |
-| `docker rmi nginx`                 | Removing an image               |
-| `docker load < ubuntu.tar.gz`      | Loading a tarred repository     |
-| `docker load --input ubuntu.tar`   | Loading a tarred repository     |
-| `docker save busybox > ubuntu.tar` | Save an image to a tar archive  |
-| `docker history`                   | Showing the history of an image |
-| `docker commit nginx`              | Save a container as an image.   |
-| `docker tag nginx eon01/nginx`     | Tagging an image                |
-| `docker push eon01/nginx`          | Pushing an image                |
+### `docker ps`
 
-### Building Images
-
-```shell script
-$ docker build .
-$ docker build github.com/creack/docker-firefox
-$ docker build - < Dockerfile
-$ docker build - < context.tar.gz
-$ docker build -t eon/my-nginx .
-$ docker build -f myOtherDockerfile .
-$ curl example.com/remote/Dockerfile | docker build -f - .
+```
+$ docker ps
+$ docker ps -a
+$ docker kill $ID
 ```
 
-## Docker Networking {.cols-2}
+Manage `container`s using ps/kill.
 
-### Manipulating
 
-Removing a network
+### `docker logs`
 
-```shell script
-docker network rm MyOverlayNetwork
+```
+$ docker logs $ID
+$ docker logs $ID 2>&1 | less
+$ docker logs -f $ID # Follow log output
 ```
 
-Listing networks
+See what's being logged in an `container`.
 
-```shell script
-docker network ls
+
+Images
+------
+
+### `docker images`
+
+```sh
+$ docker images
+  REPOSITORY   TAG        ID
+  ubuntu       12.10      b750fe78269d
+  me/myapp     latest     7b2431a8d968
 ```
 
-Getting information about a network
-
-```shell script
-docker network inspect MyOverlayNetwork
+```sh
+$ docker images -a   # also show intermediate
 ```
 
-Connecting a running container to a network
+Manages `image`s.
 
-```shell script
-docker network connect MyOverlayNetwork nginx
+### `docker rmi`
+
+```yml
+docker rmi b750fe78269d
 ```
 
-Connecting a container to a network when it starts
+Deletes `image`s.
 
-```shell script
-docker run -it -d --network=MyOverlayNetwork nginx
-```
+## Clean up
 
-Disconnecting a container from a network
+### Clean all
 
-```shell script
-docker network disconnect MyOverlayNetwork nginx
-```
-
-### Creating Networks
-
-```shell script
-docker network create -d overlay MyOverlayNetwork
-
-docker network create -d bridge MyBridgeNetwork
-
-docker network create -d overlay \
-  --subnet=192.168.0.0/16 \
-  --subnet=192.170.0.0/16 \
-  --gateway=192.168.0.100 \
-  --gateway=192.170.0.100 \
-  --ip-range=192.168.1.0/24 \
-  --aux-address="my-router=192.168.1.5" \
-  --aux-address="my-switch=192.168.1.6" \
-  --aux-address="my-printer=192.170.1.5" \
-  --aux-address="my-nas=192.170.1.6" \
-  MyOverlayNetwork
-```
-
-## Clean Up {.cols-2}
-
-### Clean All
-
-Cleans up dangling images, containers, volumes, and networks (ie, not associated with a container)
-
-```shell
+```sh
 docker system prune
 ```
 
----
+Cleans up dangling images, containers, volumes, and networks (ie, not associated with a container)
 
-Additionally, remove any stopped containers and all unused images (not just dangling images)
-
-```shell
+```sh
 docker system prune -a
 ```
 
+Additionally remove any stopped containers and all unused images (not just dangling images)
+
 ### Containers
 
-Stop all running containers
-
-```shell
+```sh
+# Stop all running containers
 docker stop $(docker ps -a -q)
-```
 
-Delete stopped containers
-
-```shell
+# Delete stopped containers
 docker container prune
 ```
 
 ### Images
 
-Remove all dangling (not tagged and is not associated with a container) images:
-
-```shell
-docker image prune
+```sh
+docker image prune [-a]
 ```
 
-Remove all images which are not used by existing containers
-
-```shell
-docker image prune -a
-```
+Delete all the images
 
 ### Volumes
 
-```shell
+```sh
 docker volume prune
 ```
 
-Remove all volumes not used by at least one container
+Delete all the volumes
 
-## Miscellaneous {.cols-2}
+### Systems
 
-### Docker Hub
-
-| Docker Syntax               | Description                         |
-| --------------------------- | ----------------------------------- |
-| `docker search search_word` | Search docker hub for images.       |
-| `docker pull user/image   ` | Downloads an image from docker hub. |
-| `docker login             ` | Authenticate to docker hub          |
-| `docker push user/image   ` | Uploads an image to docker hub.     |
-
-### Registry commands {.row-span-3}
-
-Login to a Registry
-
-```shell script
-$ docker login
-$ docker login localhost:8080
+```sh
+docker system df
 ```
 
-Logout from a Registry
+Show docker disk usage
 
-```shell script
-$ docker logout
-$ docker logout localhost:8080
+```sh
+docker system events
 ```
 
-Searching an Image
+Get real time events from the server
 
-```shell script
-$ docker search nginx
-$ docker search nginx --stars=3 --no-trunc busybox
+```sh
+docker system info
 ```
 
-Pulling an Image
+Display system-wide information
 
-```shell script
-$ docker pull nginx
-$ docker pull eon01/nginx localhost:5000/myadmin/nginx
-```
 
-Pushing an Image
 
-```shell script
-$ docker push eon01/nginx
-$ docker push eon01/nginx localhost:5000/myadmin/nginx
-```
+Also see
+--------
 
-### Batch clean
-
-| Example                             | Description             |
-| ----------------------------------- | ----------------------- |
-| `docker stop -f $(docker ps -a -q)` | Stopping all containers |
-| `docker rm -f $(docker ps -a -q)`   | Removing all containers |
-| `docker rmi -f $(docker images -q)` | Removing all images     |
-
-### Volumes
-
-Check volumes
-
-```shell script
-$ docker volume ls
-```
-
-Cleanup unused volumes
-
-```shell script
-$ docker volume prune
-```
+ * [Getting Started](https://www.docker.io/gettingstarted/) _(docker.io)_

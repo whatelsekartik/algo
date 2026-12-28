@@ -1,6 +1,7 @@
 import {
   pgTable,
   index,
+  uniqueIndex,
   text,
   primaryKey,
   timestamp,
@@ -62,3 +63,42 @@ export const history = pgTable(
   },
   (t) => [index("history_recent").on(t.owner, t.created)],
 );
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    provider: text().notNull(),
+    providerSubId: text().notNull(),
+    planCode: text().notNull(),
+    status: text().notNull(),
+    currentPeriodEnd: timestamp({ withTimezone: true }),
+    updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("subscriptions_provider_sub").on(t.providerSubId),
+    index("subscriptions_user").on(t.userId, t.updatedAt),
+  ],
+);
+export const replays = pgTable(
+  "replays",
+  {
+    id: text().primaryKey(),
+    kind: text().notNull(),
+    targetId: text().notNull(),
+    title: text().notNull(),
+    codeSnapshot: text().notNull(),
+    inputJson: text().notNull(),
+    statsJson: text().notNull(),
+    userId: text().references(() => profiles.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("replays_created").on(t.createdAt)],
+);
+export const webhookEvents = pgTable("webhook_events", {
+  eventId: text().primaryKey(),
+  provider: text().notNull(),
+  processedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+});

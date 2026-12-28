@@ -111,16 +111,14 @@ test("crt: validation rejects bad moduli and counts", () => {
   assert.equal(lcm(4, 6), 12);
 });
 
-test("crt: the lab is routed and embedded in the cp-algorithms article", () => {
+test("crt: the lab is routed standalone at #crt", () => {
   const page = readFileSync(path.join(root, "src", "app", "page.tsx"), "utf8");
   assert.ok(page.includes('page === "crt"'), "page.tsx should route #crt");
   assert.ok(page.includes("./crt-lab"), "page.tsx should load the CRT lab");
+  // cp-algorithms is linked upstream now (CC-BY-SA-4.0), so the lab is no
+  // longer embedded in a vendored copy of the article.
   const collections = readFileSync(path.join(root, "src", "app", "collections.tsx"), "utf8");
-  assert.ok(
-    collections.includes("chinese-remainder-theorem.md"),
-    "collections.tsx should embed the visualiser in the CRT article",
-  );
-  assert.ok(collections.includes("CrtLab"), "collections.tsx should render CrtLab");
+  assert.ok(!collections.includes("CrtLab"), "collections.tsx should not embed CrtLab anymore");
   const vendorMd = readFileSync(path.join(root, "src", "app", "vendor-md.tsx"), "utf8");
   assert.ok(vendorMd.includes("normalizeVendoredMath"), "vendored math normalisation missing");
   assert.ok(vendorMd.includes("aligned"), "align→aligned mapping missing");

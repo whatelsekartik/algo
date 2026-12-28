@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   SkipBack,
   SkipForward,
@@ -11,7 +11,49 @@ import { type Scalar, type State, dependencies, timeline } from "./events";
 import type { Run } from "./sandbox";
 import { Network } from "./network";
 import type { Mode } from "./model";
+import { PatternScene } from "./packs/renderers";
+import type { View } from "./packs/define";
 import { Chart } from "../lab";
+import dynamic from "next/dynamic";
+import {
+  analyzeOverlap,
+  cellStatus,
+  type OverlapAnalysis,
+} from "./overlap";
+import { callsToCity, tableToTerrain } from "./layout3d";
+
+const Scene3D = dynamic(() => import("./scene3d"), {
+  ssr: false,
+  loading: () => <p className="help">Loading 3D scene…</p>,
+});
+
+/** Live overlap counters + grayscale legend (shape, not color, encodes status). */
+export function OverlapMeter({ overlap }: { overlap: OverlapAnalysis }) {
+  const c = overlap.counts;
+  if (!c.total) return null;
+  return (
+    <div className="ovlMeter" role="status" aria-label="Overlapping subproblem counters">
+      <span>
+        Total Calls <b>{c.total}</b>
+      </span>
+      <span>
+        Recomputed <b>{c.recomputed}</b>
+      </span>
+      <span>
+        Cache Hits <b>{c.cacheHits}</b>
+      </span>
+      <span>
+        Calls Saved <b>{c.callsSaved}</b>
+      </span>
+      <span className="ovlLegend">
+        <i className="ovlSw ovl-compute" /> first compute
+        <i className="ovlSw ovl-recompute" /> recompute
+        <i className="ovlSw ovl-hit" /> cache hit
+        <i className="ovlSw ovl-shared" /> shared cell
+      </span>
+    </div>
+  );
+}
 const label = (x: Scalar) => (x === null ? "·" : String(x));
 function Strip({
   values,
@@ -48,7 +90,7 @@ function Strip({
     </div>
   );
 }
-function Matrix({ s }: { s: State }) {
+function Matrix({ s, overlap }: { s: State; overlap?: OverlapAnalysis }) {
   const [pin, select] = useState("");
   const last = s.event.cell?.at.join() ?? "";
   const key = s.cells.has(pin) ? pin : last,
@@ -77,12 +119,14 @@ function Matrix({ s }: { s: State }) {
               {row.map((v, j) => {
                 const id = i + "," + j,
                   k = i * row.length + j;
-                const style =
+                const base =
                   key === id || s.active.includes(k)
                     ? "hot"
                     : deps.has(id) || s.fixed.includes(k)
                       ? "depends"
                       : "";
+                const ovl = overlap ? cellStatus(overlap, id) : null;
+                const style = ovl ? (base + " ovl-" + ovl).trim() : base;
                 return (
                   <td key={id} className={style}>
                     {s.cells.has(id) ? (
@@ -122,102 +166,166 @@ function Matrix({ s }: { s: State }) {
 export function SceneView({
   s,
   mode,
+  view,
   layout,
   pick,
+  overlap,
 }: {
   s: State;
   mode: Mode | string;
+  view?: View;
   layout?: string;
   pick?: (i: number) => void;
+  overlap?: OverlapAnalysis;
 }) {
+  const [dim, setDim] = useState<"2d" | "3d">("2d");
+  const eligible =
+    mode === "calls" || mode === "table" || view === "recursion";
+  const terrain = useMemo(
+    () => (eligible && (s.rows.length || s.board.length) ? tableToTerrain(s) : null),
+    [eligible, s],
+  );
+  const city = useMemo(
+    () => (eligible && s.nodes.length ? callsToCity(s.nodes, s.edges) : null),
+    [eligible, s],
+  );
+  const show3d = dim === "3d" && (terrain || city);
+  const matrixNode = <Matrix s={s} overlap={overlap} />;
   return (
     <>
+      {eligible && (terrain || city) && (
+        <div className="wrap dimToggle">
+          <button
+            className={"secondary" + (dim === "2d" ? " hot" : "")}
+            aria-pressed={dim === "2d"}
+            onClick={() => setDim("2d")}
+          >
+            2D blueprint
+          </button>
+          <button
+            className={"secondary" + (dim === "3d" ? " hot" : "")}
+            aria-pressed={dim === "3d"}
+            onClick={() => setDim("3d")}
+          >
+            3D {terrain ? "landscape" : "recursion city"}
+          </button>
+          <small className="help">
+            {terrain
+              ? "Height = cell value · ink ridge = backtracking path"
+              : "Duplicates stack · dashed = recompute · dotted wireframe = cache hit"}
+          </small>
+        </div>
+      )}
       <div className="scene plot">
-        {s.nodes.length > 0 && (
-          <Network
-            s={s}
-            layout={
-              mode === "graph"
-                ? layout
-                : mode === "geometry"
-                  ? "geometry"
-                  : "tree"
-            }
-            pick={pick}
-          />
-        )}
-        {(s.rows.length > 0 || s.board.length > 0) && <Matrix s={s} />}
-        {mode === "ring" ? (
-          <div className="ring">
-            {s.values.map((v, i) => {
-              const t = (2 * Math.PI * i) / s.values.length;
-              return (
-                <b
-                  key={i}
-                  className={s.active.includes(i) ? "hot" : ""}
-                  style={{
-                    left: 130 + 99 * Math.sin(t),
-                    top: 130 - 99 * Math.cos(t),
-                  }}
-                >
-                  {label(v)}
-                  <small>{i}</small>
-                </b>
-              );
-            })}
-          </div>
-        ) : ["bubble", "insertion", "selection"].includes(mode) &&
-          s.values.every(Number.isFinite) ? (
-          <Chart
-            bars
-            f={{
-              a: s.values as number[],
-              active: s.active,
-              fixed: s.fixed,
-              message: "",
-              line: 0,
-              checks: 0,
-              swaps: 0,
-              vars: "",
-            }}
-          />
-        ) : (
-          (s.values.length > 0 ||
-            (!s.nodes.length && !s.rows.length && !s.board.length)) && (
-            <Strip
-              values={s.values}
-              name={
-                mode === "memory"
-                  ? "HEAP · MODEL"
-                  : mode === "text"
-                    ? "TEXT"
-                    : mode === "buckets"
-                      ? "BUCKETS"
-                      : mode === "stack"
-                        ? "STACK"
-                        : mode === "queue"
-                          ? "FRONT → REAR"
-                          : "VALUES"
-              }
-              active={s.active}
-              fixed={s.fixed}
-              labels={s.nodes.length ? [] : s.labels}
-              mode={mode}
+        {show3d ? (
+          terrain ? (
+            <Scene3D kind="table" terrain={terrain} />
+          ) : (
+            <Scene3D
+              kind="city"
+              city={city!}
+              marks={overlap?.nodeMarks}
             />
           )
-        )}
-        {!!s.aux.length && (
-          <Strip
-            values={s.aux}
-            name={mode === "text" ? "PATTERN / WORK" : "WORK"}
+        ) : view ? (
+          <PatternScene
+            s={s}
+            view={view}
+            mode={mode}
+            matrix={matrixNode}
+            overlap={overlap}
           />
+        ) : (
+          <>
+            {s.nodes.length > 0 && (
+              <Network
+                s={s}
+                layout={
+                  mode === "graph"
+                    ? layout
+                    : mode === "geometry"
+                      ? "geometry"
+                      : "tree"
+                }
+                pick={pick}
+              />
+            )}
+            {(s.rows.length > 0 || s.board.length > 0) && matrixNode}
+            {mode === "ring" ? (
+              <div className="ring">
+                {s.values.map((v, i) => {
+                  const t = (2 * Math.PI * i) / s.values.length;
+                  return (
+                    <b
+                      key={i}
+                      className={s.active.includes(i) ? "hot" : ""}
+                      style={{
+                        left: 130 + 99 * Math.sin(t),
+                        top: 130 - 99 * Math.cos(t),
+                      }}
+                    >
+                      {label(v)}
+                      <small>{i}</small>
+                    </b>
+                  );
+                })}
+              </div>
+            ) : ["bubble", "insertion", "selection"].includes(mode) &&
+              s.values.every(Number.isFinite) ? (
+              <Chart
+                bars
+                f={{
+                  a: s.values as number[],
+                  active: s.active,
+                  fixed: s.fixed,
+                  message: "",
+                  line: 0,
+                  checks: 0,
+                  swaps: 0,
+                  vars: "",
+                }}
+              />
+            ) : (
+              (s.values.length > 0 ||
+                (!s.nodes.length && !s.rows.length && !s.board.length)) && (
+                <Strip
+                  values={s.values}
+                  name={
+                    mode === "memory"
+                      ? "HEAP · MODEL"
+                      : mode === "text"
+                        ? "TEXT"
+                        : mode === "buckets"
+                          ? "BUCKETS"
+                          : mode === "stack"
+                            ? "STACK"
+                            : mode === "queue"
+                              ? "FRONT → REAR"
+                              : "VALUES"
+                  }
+                  active={s.active}
+                  fixed={s.fixed}
+                  labels={s.nodes.length ? [] : s.labels}
+                  mode={mode}
+                />
+              )
+            )}
+            {!!s.aux.length && (
+              <Strip
+                values={s.aux}
+                name={mode === "text" ? "PATTERN / WORK" : "WORK"}
+              />
+            )}
+          </>
         )}
       </div>
+      {overlap && <OverlapMeter overlap={overlap} />}
       <div className="inspector">
-        {(s.stack.length > 0 || mode === "calls" || mode === "memory") && (
-          <Strip values={s.stack} name="STACK · TOP LAST" />
-        )}
-        {(s.queue.length > 0 || mode === "graph") && (
+        {view !== "buffer" &&
+          (s.stack.length > 0 || mode === "calls" || mode === "memory") && (
+            <Strip values={s.stack} name="STACK · TOP LAST" />
+          )}
+        {view !== "buffer" && (s.queue.length > 0 || mode === "graph") && (
           <Strip values={s.queue} name="FRONTIER" />
         )}
         <div className="wrap">
@@ -238,44 +346,60 @@ export function Player({
   run,
   mode,
   lines = [],
+  view,
+  locked = false,
   layout,
   pick,
   pos,
   move,
+  onPredict,
 }: {
   run: Run;
   mode: string;
   lines?: string[];
+  view?: View;
+  locked?: boolean;
   layout?: string;
   pick?: (i: number) => void;
   pos: number;
   move: (p: number) => void;
+  /** Fired once per step position with the first prediction's outcome. */
+  onPredict?: (hit: boolean) => void;
 }) {
   const track = useMemo(() => timeline(run.events), [run]);
   const [prediction, predict] = useState(""),
     [verdict, answer] = useState("");
+  const attempted = useRef<Set<number>>(new Set());
   const [speed, setSpeed] = useState(1),
     [playing, play] = useState(false);
   const last = track.events.length - 1;
   const p = Math.max(0, Math.min(last, pos)),
     s = track.at(p + 1),
     ev = s.event;
+  const overlap = useMemo(
+    () =>
+      mode === "calls" || mode === "table" || view === "recursion"
+        ? analyzeOverlap(track.events.slice(0, p + 1))
+        : undefined,
+    [track, p, mode, view],
+  );
   function seek(i: number) {
     play(false);
-    move(Math.max(0, Math.min(last, i)));
+    move(Math.max(0, Math.min(locked ? p : last, i)));
   }
   function toggle() {
+    if (locked) return;
     if (p === last) move(0);
     play(!playing);
   }
   useEffect(() => {
-    if (!playing || p === last) return;
+    if (locked || !playing || p === last) return;
     const timer = setTimeout(() => {
       move(p + 1);
       if (p + 1 === last) play(false);
     }, 820 / speed);
     return () => clearTimeout(timer);
-  }, [playing, p, last, speed, move]);
+  }, [playing, p, last, speed, move, locked]);
   const start = Math.max(0, Math.min(last - 49, p - 20));
   if (last < 0)
     return (
@@ -304,7 +428,7 @@ export function Player({
         }
       }}
     >
-      <SceneView s={s} mode={mode} layout={layout} pick={pick} />
+      <SceneView view={view} s={s} mode={mode} layout={layout} pick={pick} overlap={overlap} />
       <div className="deck wrap">
         <button title="Beginning" className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100" disabled={!p} onClick={() => seek(0)}>
           <SkipBack />
@@ -318,18 +442,18 @@ export function Player({
           playing={playing}
           onToggle={toggle}
           title={playing ? "Pause" : "Play"}
-          disabled={last === 0}
+          disabled={locked || last === 0}
           className="round"
         />
         <button
           title="Next step"
           className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100"
-          disabled={p === last}
+          disabled={locked || p === last}
           onClick={() => seek(p + 1)}
         >
           <StepForward />
         </button>
-        <button title="End" className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100" disabled={p === last} onClick={() => seek(last)}>
+        <button title="End" className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100" disabled={locked || p === last} onClick={() => seek(last)}>
           <SkipForward />
         </button>
         <input
@@ -337,7 +461,7 @@ export function Player({
           aria-label="Execution step"
           type="range"
           min="0"
-          max={last}
+          max={locked ? p : last}
           value={p}
           onChange={(e) => seek(+e.target.value)}
         />
@@ -376,7 +500,7 @@ export function Player({
           </div>
         )}
         {p < last && (
-          <details className="predict" key={p}>
+          <details className="predict" key={p} open={locked || undefined}>
             <summary>Predict the next operation</summary>
             <p className="help">Which recorded event comes next?</p>
             <div className="wrap">
@@ -397,6 +521,20 @@ export function Player({
                     className="secondary"
                     onClick={() => {
                       predict(String(p));
+                      if (!attempted.current.has(p)) {
+                        attempted.current.add(p);
+                        onPredict?.(type === track.events[p + 1].type);
+                      }
+                      if (locked) {
+                        if (type === track.events[p + 1].type) {
+                          move(p + 1);
+                          predict("");
+                        } else
+                          answer(
+                            "Try again. Follow the next branch from the highlighted line.",
+                          );
+                        return;
+                      }
                       answer(
                         (type === track.events[p + 1].type
                           ? "Correct. "
@@ -415,15 +553,17 @@ export function Player({
         <details className="history">
           <summary>Execution history · {run.events.length} events</summary>
           <div>
-            {run.events.slice(start, start + 50).map((e, i) => (
-              <button
-                key={i + start}
-                className={p === i + start ? "lit" : ""}
-                onClick={() => seek(i + start)}
-              >
-                {i + start + 1}. {e.message}
-              </button>
-            ))}
+            {run.events
+              .slice(start, locked ? p + 1 : start + 50)
+              .map((e, i) => (
+                <button
+                  key={i + start}
+                  className={p === i + start ? "lit" : ""}
+                  onClick={() => seek(i + start)}
+                >
+                  {i + start + 1}. {e.message}
+                </button>
+              ))}
           </div>
         </details>
       </div>

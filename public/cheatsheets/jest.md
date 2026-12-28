@@ -1,314 +1,372 @@
 ---
-title: Jest Cheat Sheet
-date: 2022-09-09 00:00:00
-background: bg-blue-500
-description: A complete cheat sheet on  Jest for testing React applications effectively.
-tags: React
-  Testing
-  Jest
-categories:
-  - Testing
-intro:
-  Jest is a JavaScript testing framework designed by Facebook. It works out of the box with modern
-  JavaScript apps especially those built with React or Node.js. Its main goal is to simplify testing by providing all required features in one package test runner, assertion library, mocking, spies, coverage reports, and snapshot testing.
+title: Jest
+category: JavaScript libraries
+layout: 2017/sheet
+updated: 2020-06-17
+weight: -3
+tags: [Featurable]
+intro: |
+  A quick overview to [Jest](https://facebook.github.io/jest/), a test framework for Node.js. This guide targets Jest v20.
 ---
 
----
+Testing
+-------
+{: .-three-column}
 
-## A Quick Overview to Jest
-
-Jest is a delightful JavaScript testing framework maintained by Facebook. It is widely used for **unit testing**, **integration testing**, and even **end-to-end testing** in modern JavaScript and Node.js applications. Jest comes with a powerful set of features, including a built-in test runner, assertion library, mocking utilities, snapshot testing, and test coverage reporting.
-
-This guide targets **Jest v20** and gives a concise yet practical overview of how to use it effectively.
-
-### Key Concepts Explained
-
-- **`describe()`**: Used to group related test cases into a test suite.
-- **`test()` / `it()`**: Define a single test case. `it()` is just a BDD-style alias for `test()`.
-- **`expect()`**: Assertion library that checks whether a value meets expectations.
-- **`beforeEach()` / `afterEach()`**: Runs code before or after every test in a suite.
-- **`beforeAll()` / `afterAll()`**: Runs setup/teardown code once before or after all tests.
-- **`.only` / `.skip`**: Focus or ignore specific tests/suites.
-- **Snapshot testing**: Captures the rendered output and compares it across test runs.
-- **Mock functions**: Simulate function behavior or monitor how functions are called.
-- **Timer mocks**: Test time-based behavior like `setTimeout()` and `setInterval()`.
-- **Async testing**: Write tests that handle Promises or `async/await`.
-
----
-
-### 🚀 Quick Start
+### Quick start
+{: .-prime}
 
 ```bash
 npm install --save-dev jest babel-jest
 ```
+{: data-line="1"}
 
-Add this to your `package.json`:
-
-```json
+```js
+/* Add to package.json */
 "scripts": {
   "test": "jest"
 }
 ```
 
-Run your tests:
-
 ```bash
+# Run your tests
 npm test -- --watch
 ```
 
-📖 See: [Getting Started](https://jestjs.io/docs/getting-started)
+See: [Getting started](https://facebook.github.io/jest/docs/en/getting-started.html)
 
----
-
-## ✍️ Writing Tests
+### Writing tests
 
 ```js
 describe('My work', () => {
   test('works', () => {
-    expect(2).toEqual(2);
-  });
-});
+    expect(2).toEqual(2)
+  })
+})
 ```
 
-- **describe**: Group related tests.
-- **test** or **it**: Define individual test cases.
-- **expect**: Make assertions.
+See: [describe()](https://facebook.github.io/jest/docs/en/api.html#describename-fn), [test()](https://facebook.github.io/jest/docs/en/api.html#testname-fn), [expect()](https://facebook.github.io/jest/docs/en/expect.html#content)
 
-🔄 `it()` is an alias for `test()`.
-
----
-
-## 🔧 Setup Hooks
-
-Use these for setup/teardown routines:
+### BDD syntax
 
 ```js
-beforeEach(() => { ... });
-afterEach(() => { ... });
-beforeAll(() => { ... });
-afterAll(() => { ... });
+describe('My work', () => {
+  it('works', () => {
+    ···
+  })
+})
 ```
 
----
+`it` is an alias for `test`.
+See: [test()](https://facebook.github.io/jest/docs/en/api.html#testname-fn)
 
-## 🎯 Focusing or Skipping Tests
-
-**Focusing tests:**
+### Setup
 
 ```js
-describe.only(...);
-it.only(...); // or fit()
+beforeEach(() => { ... })
+afterEach(() => { ... })
 ```
-
-**Skipping tests:**
 
 ```js
-describe.skip(...);
-it.skip(...); // or xit()
+beforeAll(() => { ... })
+afterAll(() => { ... })
 ```
 
----
+See: [afterAll() and more](https://facebook.github.io/jest/docs/en/api.html#afterallfn)
 
-## 🏁 Optional CLI Flags
-
-| Flag                  | Description                             |
-| --------------------- | --------------------------------------- |
-| `--coverage`          | Show test coverage summary              |
-| `--detectOpenHandles` | Detect unclosed handles (e.g., sockets) |
-| `--runInBand`         | Run tests serially (useful for CI)      |
-
----
-
-## ✅ Expectations (Matchers)
-
-### Basic
+### Focusing tests
 
 ```js
-expect(value).not.toBe(value);
-expect(value).toEqual(value);
-expect(value).toBeTruthy();
+describe.only(···)
+it.only(···) // alias: fit()
 ```
 
-> Note: `toEqual` performs deep equality.
+See: [test.only](https://facebook.github.io/jest/docs/en/api.html#testonlyname-fn)
+
+
+### Skipping tests
+
+```js
+describe.skip(···)
+it.skip(···) // alias: xit()
+```
+
+See: [test.skip](https://facebook.github.io/jest/docs/en/api.html#testskipname-fn)
+
+
+### Optional flags
+
+| Flag                  | Description                              |
+| --------------------- | ---------------------------------------- |
+| `--coverage`          | See a summary of test coverage           |
+| `--detectOpenHandles` | See a summary of ports that didn't close |
+| `--runInBand`         | Run all tests one after the other        |
+
+Expect
+------
+{: .-three-column}
+
+### Basic expectations
+
+```js
+expect(value)
+  .not
+  .toBe(value)
+  .toEqual(value)
+  .toBeTruthy()
+```
+
+Note that `toEqual` is a deep equality check.
+See: [expect()](https://facebook.github.io/jest/docs/en/expect.html#expectvalue)
 
 ### Snapshots
 
 ```js
-expect(value).toMatchSnapshot();
-expect(value).toMatchInlineSnapshot();
+expect(value)
+  .toMatchSnapshot()
+  .toMatchInlineSnapshot()
 ```
 
-> Inline snapshots require Prettier.
+Note that `toMatchInlineSnapshot()` requires Prettier to be set up for the project.
+See: [Inline snapshots](https://jestjs.io/docs/en/snapshot-testing#inline-snapshots)
 
 ### Errors
 
 ```js
-expect(fn).toThrow(error);
-expect(fn).toThrowErrorMatchingSnapshot();
+expect(value)
+  .toThrow(error)
+  .toThrowErrorMatchingSnapshot()
 ```
 
 ### Booleans
 
 ```js
-expect(value).toBeFalsy();
-expect(value).toBeNull();
-expect(value).toBeTruthy();
-expect(value).toBeUndefined();
-expect(value).toBeDefined();
+expect(value)
+  .toBeFalsy()
+  .toBeNull()
+  .toBeTruthy()
+  .toBeUndefined()
+  .toBeDefined()
 ```
 
 ### Numbers
 
 ```js
-expect(value).toBeCloseTo(number, digits);
-expect(value).toBeGreaterThan(number);
-expect(value).toBeLessThanOrEqual(number);
+expect(value)
+  .toBeCloseTo(number, numDigits)
+  .toBeGreaterThan(number)
+  .toBeGreaterThanOrEqual(number)
+  .toBeLessThan(number)
+  .toBeLessThanOrEqual(number)
 ```
 
 ### Objects
 
 ```js
-expect(value).toBeInstanceOf(Class);
-expect(value).toMatchObject(obj);
-expect(value).toHaveProperty('key', value);
+expect(value)
+  .toBeInstanceOf(Class)
+  .toMatchObject(object)
+  .toHaveProperty(keyPath, value)
 ```
 
-### Arrays/Strings
+### Objects
 
 ```js
-expect(value).toContain(item);
-expect(value).toHaveLength(number);
-expect(value).toMatch(/pattern/);
+expect(value)
+  .toContain(item)
+  .toContainEqual(item)
+  .toHaveLength(number)
 ```
 
-### Custom Matchers
+### Strings
 
 ```js
-expect.extend(customMatchers);
-expect.any(Constructor);
-expect.assertions(1);
+expect(value)
+  .toMatch(regexpOrString)
 ```
 
----
-
-## ⏱️ Async Tests
-
-### Promises
+### Others
 
 ```js
-test('resolves correctly', () => {
-  return somePromise().then(data => {
-    expect(data).toEqual(...);
-  });
-});
+expect.extend(matchers)
+expect.any(constructor)
+expect.addSnapshotSerializer(serializer)
+
+expect.assertions(1)
 ```
 
-### Async/Await
+More features
+-------------
+
+### Asynchronous tests
 
 ```js
-test('awaits correctly', async () => {
-  const result = await asyncFunc();
-  expect(result).toBe(...);
-});
+test('works with promises', () => {
+  return new Promise((resolve, reject) => {
+    ···
+  })
+})
 ```
-
-📖 See: [Jest Async Testing](https://jestjs.io/docs/asynchronous)
-
----
-
-## 📸 Snapshot Testing
+{: data-line="2"}
 
 ```js
-it('renders correctly', () => {
-  const output = something();
-  expect(output).toMatchSnapshot();
-});
+test('works with async/await', async () => {
+  const hello = await foo()
+  ···
+})
 ```
+{: data-line="2"}
 
-For React components:
+Return promises, or use async/await.
+See: [Async tutorial](https://facebook.github.io/jest/docs/en/tutorial-async.html)
+
+### Snapshots
+
+```jsx
+it('works', () => {
+  const output = something()
+  expect(output).toMatchSnapshot()
+})
+```
+{: data-line="3"}
+
+First run creates a snapshot. Subsequent runs match the saved snapshot.
+See: [Snapshot testing](https://facebook.github.io/jest/docs/en/snapshot-testing.html)
+
+### React test renderer
+
+```jsx
+import renderer from 'react-test-renderer'
+```
+{: .-setup}
+
+```jsx
+it('works', () => {
+  const tree = renderer.create(
+    <Link page="https://www.facebook.com">Facebook</Link>
+  ).toJSON()
+
+  expect(tree).toMatchSnapshot()
+})
+```
+{: data-line="2,3,4"}
+
+React's test renderer can be used for Jest snapshots.
+See: [Snapshot test](https://facebook.github.io/jest/docs/en/tutorial-react-native.html#snapshot-test)
+
+### Timers
 
 ```js
-import renderer from 'react-test-renderer';
-
-it('matches snapshot', () => {
-  const tree = renderer.create(<Component />).toJSON();
-  expect(tree).toMatchSnapshot();
-});
+jest.useFakeTimers()
 ```
-
----
-
-## ⏲️ Timers
 
 ```js
-jest.useFakeTimers();
-
-it('delays call', () => {
-  jest.runOnlyPendingTimers();
-  jest.runAllTimers();
-});
+it('works', () => {
+  jest.runOnlyPendingTimers()
+  jest.runTimersToTime(1000)
+  jest.runAllTimers()
+})
 ```
 
-📖 See: [Timer Mocks](https://jestjs.io/docs/timer-mocks)
+See: [Timer Mocks](https://facebook.github.io/jest/docs/en/timer-mocks.html)
 
----
+## Mock functions
 
-## 🧪 Mock Functions
-
-### Creating Mocks
+### Mock functions
 
 ```js
-const fn = jest.fn();
-const squared = jest.fn((n) => n * n);
+const fn = jest.fn()
 ```
+
+```js
+const fn = jest.fn(n => n * n)
+```
+
+See: [Mock functions](https://facebook.github.io/jest/docs/en/mock-functions.html#using-a-mock-function)
 
 ### Assertions
 
 ```js
-expect(fn).toHaveBeenCalled();
-expect(fn).toHaveBeenCalledTimes(2);
-expect(fn).toHaveBeenCalledWith(arg1, arg2);
+expect(fn)
+  .toHaveBeenCalled()
+  .toHaveBeenCalledTimes(number)
+  .toHaveBeenCalledWith(arg1, arg2, ...)
+  .toHaveBeenLastCalledWith(arg1, arg2, ...)
 ```
 
-### Flexible Matchers
-
 ```js
-expect(fn).toHaveBeenCalledWith(expect.any(String));
-expect(fn).toHaveBeenCalledWith(expect.arrayContaining([1, 2]));
+expect(fn)
+  .toHaveBeenCalledWith(expect.anything())
+  .toHaveBeenCalledWith(expect.any(constructor))
+  .toHaveBeenCalledWith(expect.arrayContaining([ values ]))
+  .toHaveBeenCalledWith(expect.objectContaining({ props }))
+  .toHaveBeenCalledWith(expect.stringContaining(string))
+  .toHaveBeenCalledWith(expect.stringMatching(regexp))
 ```
 
 ### Instances
 
 ```js
-const MyClass = jest.fn();
-const a = new MyClass();
-const b = new MyClass();
-MyClass.mock.instances; // [a, b]
+const Fn = jest.fn()
+
+a = new Fn()
+b = new Fn()
 ```
 
-### Call Data
+```js
+Fn.mock.instances
+// → [a, b]
+```
+{: data-line="1"}
+
+See: [.mock property](https://facebook.github.io/jest/docs/en/mock-functions.html#mock-property)
+
+### Calls
 
 ```js
-fn.mock.calls.length;
-fn.mock.calls[0][0];
+const fn = jest.fn()
+fn(123)
+fn(456)
 ```
 
-### Return Values
+```js
+fn.mock.calls.length   // → 2
+fn.mock.calls[0][0]    // → 123
+fn.mock.calls[1][0]    // → 456
+```
+{: data-line="1,2,3"}
+
+See: [.mock property](https://facebook.github.io/jest/docs/en/mock-functions.html#mock-property)
+
+### Return values
 
 ```js
-jest.fn().mockReturnValue('hello');
-jest.fn().mockReturnValueOnce('hi');
+const fn = jest.fn(() => 'hello')
 ```
 
-### Mock Implementations
+#### or:
 
 ```js
-const fn = jest
-  .fn()
+jest.fn().mockReturnValue('hello')
+jest.fn().mockReturnValueOnce('hello')
+```
+
+### Mock implementations
+
+```js
+const fn = jest.fn()
   .mockImplementationOnce(() => 1)
-  .mockImplementationOnce(() => 2);
+  .mockImplementationOnce(() => 2)
+```
+{: data-line="2,3"}
+
+```js
+fn()    // → 1
+fn()    // → 2
 ```
 
----
+## References
+{: .-one-column}
 
-This comprehensive guide helps you get started with Jest testing or use it like a pro. It pairs perfectly with the React Testing Library for a user-centric testing workflow.
+- <https://facebook.github.io/jest/>
+{: .-also-see}

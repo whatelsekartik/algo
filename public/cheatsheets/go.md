@@ -1,21 +1,28 @@
 ---
 title: Go
-date: 2020-12-17 21:51:44
-background: bg-[#4ba4cc]
-tags:
-  - Go
-categories:
-  - Programming
-intro: |
-  This cheat sheet provided basic syntax and methods to help you using [Go](https://go.dev/).
-plugins:
-  - copyCode
-  - runCode
+layout: 2017/sheet
+prism_languages: [go, bash]
+weight: -3
+tags: [Featured]
+category: C-like
+updated: 2020-06-21
 ---
 
-## Getting Started
+## Getting started
+{: .-three-column}
 
-### hello.go
+### Introduction
+{: .-intro}
+
+- [A tour of Go](https://tour.golang.org/welcome/1) _(tour.golang.org)_
+- [Go repl](https://repl.it/languages/go) _(repl.it)_
+- [Golang wiki](https://github.com/golang/go/wiki/) _(github.com)_
+
+### Hello world
+{: .-prime}
+
+#### hello.go
+{: .-file}
 
 ```go
 package main
@@ -23,185 +30,133 @@ package main
 import "fmt"
 
 func main() {
-    fmt.Println("Hello, world!")
+  message := greetMe("world")
+  fmt.Println(message)
+}
+
+func greetMe(name string) string {
+  return "Hello, " + name + "!"
 }
 ```
 
-Run directly
-
-```shell script
-$ go run hello.go
-Hello, world!
+```bash
+$ go build
 ```
 
-Or try it out in the [Go repl](https://repl.it/languages/go)
+Or try it out in the [Go repl](https://repl.it/languages/go), or [A Tour of Go](https://tour.golang.org/welcome/1).
 
 ### Variables
 
-```go
-var s1 string
-s1 = "Learn Go!"
-
-// declare multiple variables at once
-var b, c int = 1, 2
-var d = true
-```
-
-Short declaration
+#### Variable declaration
 
 ```go
-s1 := "Learn Go!"        // string
-b, c := 1, 2             // int
-d := true                // bool
+var msg string
+var msg = "Hello, world!"
+var msg string = "Hello, world!"
+var x, y int
+var x, y int = 1, 2
+var x, msg = 1, "Hello, world!"
+msg = "Hello"
 ```
 
-See: [Basic types](#go-basic-types)
+#### Declaration list
 
-### Functions
+``` go
+var (
+  x int
+  y = 20
+  z int = 30
+  d, e = 40, "Hello"
+  f, g string
+)
+```
+
+#### Shortcut of above (Infers type)
 
 ```go
-package main
-
-import "fmt"
-
-// The entry point of the programs
-func main() {
-    fmt.Println("Hello world!")
-    say("Hello Go!")
-}
-
-func say(message string) {
-    fmt.Println("You said: ", message)
-}
+msg := "Hello"
+x, msg := 1, "Hello"
 ```
 
-See: [Functions](#go-functions)
-
-### Comments
+### Constants
 
 ```go
-// Single line comment
-
-/* Multi-
- line comment */
+const Phi = 1.618
+const Size int64 = 1024
+const x, y = 1, 2
+const (
+  Pi = 3.14
+  E  = 2.718
+)
+const (
+  Sunday = iota
+  Monday
+  Tuesday
+  Wednesday
+  Thursday
+  Friday
+  Saturday
+)
 ```
 
-### If statement
+Constants can be character, string, boolean, or numeric values.
 
-```go
-if true {
-    fmt.Println("Yes!")
-}
-```
+See: [Constants](https://tour.golang.org/basics/15)
 
-See: [Flow control](#go-flow-control)
-
-## Go Basic types
+## Basic types
+{: .-three-column}
 
 ### Strings
 
 ```go
-s1 := "Hello" + "World"
+str := "Hello"
+```
 
-s2 := `A "raw" string literal
-can include line breaks.`
-
-// Outputs: 10
-fmt.Println(len(s1))
-
-// Outputs: Hello
-fmt.Println(string(s1[0:5]))
+```go
+str := `Multiline
+string`
 ```
 
 Strings are of type `string`.
 
 ### Numbers
 
-```go
-num := 3         // int
-num := 3.        // float64
-num := 3 + 4i    // complex128
-num := byte('a') // byte (alias: uint8)
+#### Typical types
 
+```go
+num := 3          // int
+num := 3.         // float64
+num := 3 + 4i     // complex128
+num := byte('a')  // byte (alias for uint8)
+```
+
+#### Other types
+
+```go
 var u uint = 7        // uint (unsigned)
 var p float32 = 22.7  // 32-bit float
 ```
 
-#### Operators
+### Arrays
 
 ```go
-x := 5
-x++
-fmt.Println("x + 4 =", x + 4)
-fmt.Println("x * 4 =", x * 4)
+// var numbers [5]int
+numbers := [...]int{0, 0, 0, 0, 0}
 ```
 
-See: [More Operators](#go-operators-and-punctuation)
+Arrays have a fixed size.
 
-### Booleans
+### Slices
 
 ```go
-isTrue   := true
-isFalse  := false
+slice := []int{2, 3, 4}
 ```
-
-#### Operators
 
 ```go
-fmt.Println(true && true)   // true
-fmt.Println(true && false)  // false
-fmt.Println(true || true)   // true
-fmt.Println(true || false)  // true
-fmt.Println(!true)          // false
+slice := []byte("Hello")
 ```
 
-See: [More Operators](#go-operators-and-punctuation)
-
-### Arrays {.row-span-2}
-
-```go
-┌────┬────┬────┬────┬─────┬─────┐
-| 2  | 3  | 5  | 7  | 11  | 13  |
-└────┴────┴────┴────┴─────┴─────┘
-  0    1    2    3     4     5
-```
-
----
-
-```go
-primes := [...]int{2, 3, 5, 7, 11, 13}
-fmt.Println(len(primes)) // => 6
-
-// Outputs: [2 3 5 7 11 13]
-fmt.Println(primes)
-
-// Same as [:3], Outputs: [2 3 5]
-fmt.Println(primes[0:3])
-```
-
----
-
-```go
-var a [2]string
-a[0] = "Hello"
-a[1] = "World"
-
-fmt.Println(a[0], a[1]) //=> Hello World
-fmt.Println(a)   // => [Hello World]
-```
-
-#### 2d array
-
-```go
-var twoDimension [2][3]int
-for i := 0; i < 2; i++ {
-    for j := 0; j < 3; j++ {
-        twoDimension[i][j] = i + j
-    }
-}
-// => 2d:  [[0 1 2] [1 2 3]]
-fmt.Println("2d: ", twoDimension)
-```
+Slices have a dynamic size, unlike arrays.
 
 ### Pointers
 
@@ -211,6 +166,7 @@ func main () {
   fmt.Println("Value is", b)
 }
 ```
+{: data-line="2"}
 
 ```go
 func getPointer () (myPointer *int) {
@@ -218,206 +174,72 @@ func getPointer () (myPointer *int) {
   return &a
 }
 ```
+{: data-line="3"}
 
 ```go
 a := new(int)
 *a = 234
 ```
+{: data-line="2"}
 
-See: [Pointers](https://tour.go.dev/moretypes/1)
+Pointers point to a memory location of a variable. Go is fully garbage-collected.
 
-### Slices
-
-```go
-s := make([]string, 3)
-s[0] = "a"
-s[1] = "b"
-s = append(s, "d")
-s = append(s, "e", "f")
-
-fmt.Println(s)
-fmt.Println(s[1])
-fmt.Println(len(s))
-fmt.Println(s[1:3])
-
-slice := []int{2, 3, 4}
-```
-
-See also: [Slices example](https://gobyexample.com/slices)
-
-### Constants
-
-```go
-const s string = "constant"
-const Phi = 1.618
-const n = 500000000
-const d = 3e20 / n
-fmt.Println(d)
-```
+See: [Pointers](https://tour.golang.org/moretypes/1)
 
 ### Type conversions
 
 ```go
-i := 90
+i := 2
 f := float64(i)
 u := uint(i)
-
-// Will be equal to the character Z
-s := string(i)
 ```
 
-#### How to get int string?
+See: [Type conversions](https://tour.golang.org/basics/13)
 
-```go
-i := 90
-
-// need import "strconv"
-s := strconv.Itoa(i)
-fmt.Println(s) // Outputs: 90
-```
-
-## Go Strings
-
-### Strings function
-
-```go
-package main
-
-import (
-	"fmt"
-	s "strings"
-)
-
-func main() {
-    /* Need to import strings as s */
-	fmt.Println(s.Contains("test", "e"))
-
-    /* Build in */
-    fmt.Println(len("hello"))  // => 5
-    // Outputs: 101
-	fmt.Println("hello"[1])
-    // Outputs: e
-	fmt.Println(string("hello"[1]))
-
-}
-```
-
-### fmt.Printf {.row-span-2 .col-span-2}
-
-```go
-package main
-
-import (
-	"fmt"
-	"os"
-)
-
-type point struct {
-	x, y int
-}
-
-func main() {
-	p := point{1, 2}
-	fmt.Printf("%v\n", p)                        // => {1 2}
-	fmt.Printf("%+v\n", p)                       // => {x:1 y:2}
-	fmt.Printf("%#v\n", p)                       // => main.point{x:1, y:2}
-	fmt.Printf("%T\n", p)                        // => main.point
-	fmt.Printf("%t\n", true)                     // => TRUE
-	fmt.Printf("%d\n", 123)                      // => 123
-	fmt.Printf("%b\n", 14)                       // => 1110
-	fmt.Printf("%c\n", 33)                       // => !
-	fmt.Printf("%x\n", 456)                      // => 1c8
-	fmt.Printf("%f\n", 78.9)                     // => 78.9
-	fmt.Printf("%e\n", 123400000.0)              // => 1.23E+08
-	fmt.Printf("%E\n", 123400000.0)              // => 1.23E+08
-	fmt.Printf("%s\n", "\"string\"")             // => "string"
-	fmt.Printf("%q\n", "\"string\"")             // => "\"string\""
-	fmt.Printf("%x\n", "hex this")               // => 6.86578E+15
-	fmt.Printf("%p\n", &p)                       // => 0xc00002c040
-	fmt.Printf("|%6d|%6d|\n", 12, 345)           // => |    12|   345|
-	fmt.Printf("|%6.2f|%6.2f|\n", 1.2, 3.45)     // => |  1.20|  3.45|
-	fmt.Printf("|%-6.2f|%-6.2f|\n", 1.2, 3.45)   // => |1.20  |3.45  |
-	fmt.Printf("|%6s|%6s|\n", "foo", "b")        // => |   foo|     b|
-	fmt.Printf("|%-6s|%-6s|\n", "foo", "b")      // => |foo   |b     |
-
-	s := fmt.Sprintf("a %s", "string")
-	fmt.Println(s)
-
-	fmt.Fprintf(os.Stderr, "an %s\n", "error")
-}
-
-```
-
-See also: [fmt](https://go.dev/pkg/fmt/)
-
-### Function examples
-
-| Example                       | Result      |
-| ----------------------------- | ----------- |
-| Contains("test", "es")        | true        |
-| Count("test", "t")            | 2           |
-| HasPrefix("test", "te")       | true        |
-| HasSuffix("test", "st")       | true        |
-| Index("test", "e")            | 1           |
-| Join([]string{"a", "b"}, "-") | a-b         |
-| Repeat("a", 5)                | aaaaa       |
-| Replace("foo", "o", "0", -1)  | f00         |
-| Replace("foo", "o", "0", 1)   | f0o         |
-| Split("a-b-c-d-e", "-")       | [a b c d e] |
-| ToLower("TEST")               | test        |
-| ToUpper("test")               | TEST        |
-
-## Go Flow control
+## Flow control
+{: .-three-column}
 
 ### Conditional
 
 ```go
-
-a := 10
-
-if a > 20 {
-    fmt.Println(">")
-} else if a < 20 {
-    fmt.Println("<")
+if day == "sunday" || day == "saturday" {
+  rest()
+} else if day == "monday" && isTired() {
+  groan()
 } else {
-    fmt.Println("=")
+  work()
 }
 ```
+{: data-line="1,3,5"}
+
+See: [If](https://tour.golang.org/flowcontrol/5)
 
 ### Statements in if
 
 ```go
-x := "hello go!"
-
-if count := len(x); count > 0 {
-    fmt.Println("Yes")
-}
-
-```
-
----
-
-```go
-
 if _, err := doThing(); err != nil {
-    fmt.Println("Uh oh")
+  fmt.Println("Uh oh")
 }
 ```
+{: data-line="1"}
+
+A condition in an `if` statement can be preceded with a statement before a `;`. Variables declared by the statement are only in scope until the end of the `if`.
+
+See: [If with a short statement](https://tour.golang.org/flowcontrol/6)
 
 ### Switch
 
-```go {.wrap}
-x := 42.0
-switch x {
-case 0:
-case 1, 2:
-    fmt.Println("Multiple matches")
-case 42:   // Don't "fall through".
-    fmt.Println("reached")
-case 43:
-    fmt.Println("Unreached")
-default:
-    fmt.Println("Optional")
+```go
+switch day {
+  case "sunday":
+    // cases don't "fall through" by default!
+    fallthrough
+
+  case "saturday":
+    rest()
+
+  default:
+    work()
 }
 ```
 
@@ -426,160 +248,65 @@ See: [Switch](https://github.com/golang/go/wiki/Switch)
 ### For loop
 
 ```go
-for i := 0; i <= 10; i++ {
-  fmt.Println("i: ", i)
+for count := 0; count <= 10; count++ {
+  fmt.Println("My counter is at", count)
 }
 ```
+
+See: [For loops](https://tour.golang.org/flowcontrol/1)
 
 ### For-Range loop
 
-```go {.wrap}
-nums := []int{2, 3, 4}
-sum := 0
-for _, num := range nums {
-    sum += num
+```go
+entry := []string{"Jack","John","Jones"}
+for i, val := range entry {
+  fmt.Printf("At position %d, the character %s is present\n", i, val)
 }
-fmt.Println("sum:", sum)
 ```
+
+See: [For-Range loops](https://gobyexample.com/range)
 
 ### While loop
 
 ```go
-i := 1
-for i <= 3 {
-    fmt.Println(i)
-    i++
+n := 0
+x := 42
+for n != x {
+  n := guess()
 }
 ```
 
-### Continue keyword
+See: [Go's "while"](https://tour.golang.org/flowcontrol/3)
+
+## Functions
+{: .-three-column}
+
+### Lambdas
 
 ```go
-for i := 0; i <= 5; i++ {
-    if i % 2 == 0 {
-        continue
-    }
-    fmt.Println(i)
+myfunc := func() bool {
+  return x > 10000
 }
 ```
+{: data-line="1"}
 
-### Break keyword
+Functions are first class objects.
+
+### Multiple return types
 
 ```go
-for {
-    fmt.Println("loop")
-    break
+a, b := getMessage()
+```
+
+```go
+func getMessage() (a string, b string) {
+  return "Hello", "World"
 }
 ```
+{: data-line="2"}
 
-## Go Structs & Maps
 
-### Defining {.row-span-2}
-
-```go
-package main
-
-import (
-	"fmt"
-)
-
-type Vertex struct {
-	X int
-	Y int
-}
-
-func main() {
-	v := Vertex{1, 2}
-	v.X = 4
-	fmt.Println(v.X, v.Y) // => 4 2
-}
-```
-
-See: [Structs](https://tour.go.dev/moretypes/2)
-
-### Literals
-
-```go
-v := Vertex{X: 1, Y: 2}
-// Field names can be omitted
-v := Vertex{1, 2}
-// Y is implicit
-v := Vertex{X: 1}
-```
-
-You can also put field names.
-
-### Maps {.row-span-2}
-
-```go
-m := make(map[string]int)
-m["k1"] = 7
-m["k2"] = 13
-fmt.Println(m) // => map[k1:7 k2:13]
-
-v1 := m["k1"]
-fmt.Println(v1)     // => 7
-fmt.Println(len(m)) // => 2
-
-delete(m, "k2")
-fmt.Println(m) // => map[k1:7]
-
-_, prs := m["k2"]
-fmt.Println(prs) // => false
-
-n := map[string]int{"foo": 1, "bar": 2}
-fmt.Println(n) // => map[bar:2 foo:1]
-```
-
-### Pointers to structs
-
-```go
-v := &Vertex{1, 2}
-v.X = 2
-```
-
-Doing `v.X` is the same as doing `(*v).X`, when `v` is a pointer.
-
-## Go Functions
-
-### Multiple arguments
-
-```go
-func plus(a int, b int) int {
-    return a + b
-}
-func plusPlus(a, b, c int) int {
-    return a + b + c
-}
-fmt.Println(plus(1, 2))
-fmt.Println(plusPlus(1, 2, 3))
-```
-
-### Multiple return
-
-```go
-func vals() (int, int) {
-    return 3, 7
-}
-
-a, b := vals()
-fmt.Println(a)    // => 3
-fmt.Println(b)    // => 7
-```
-
-### Function literals
-
-```go
-r1, r2 := func() (string, string) {
-    x := []string{"hello", "cheatsheets.zip"}
-    return x[0], x[1]
-}()
-
-// => hello cheatsheets.zip
-fmt.Println(r1, r2)
-```
-
-### Naked returns
+### Named return values
 
 ```go
 func split(sum int) (x, y int) {
@@ -587,107 +314,22 @@ func split(sum int) (x, y int) {
   y = sum - x
   return
 }
-
-x, y := split(17)
-fmt.Println(x)   // => 7
-fmt.Println(y)   // => 10
 ```
+{: data-line="4"}
 
-Note that using naked returns hurts readability.
+By defining the return value names in the signature, a `return` (no args) will return variables with those names.
 
-### Variadic functions
+See: [Named return values](https://tour.golang.org/basics/7)
 
-```go
-func sum(nums ...int) {
-    fmt.Print(nums, " ")
-    total := 0
-    for _, num := range nums {
-        total += num
-    }
-    fmt.Println(total)
-}
-sum(1, 2)     //=> [1 2] 3
-sum(1, 2, 3)  // => [1 2 3] 6
+## Packages
+{: .-three-column}
 
-nums := []int{1, 2, 3, 4}
-sum(nums...)  // => [1 2 3 4] 10
-```
-
-### init function
-
-```go
-import --> const --> var --> init()
-```
-
----
-
-```go
-var num = setNumber()
-
-func setNumber() int {
-    return 42
-}
-func init() {
-    num = 0
-}
-func main() {
-    fmt.Println(num) // => 0
-}
-```
-
-### Functions as values
-
-```go
-func main() {
-    // assign a function to a name
-    add := func(a, b int) int {
-        return a + b
-    }
-    // use the name to call the function
-    fmt.Println(add(3, 4)) // => 7
-}
-```
-
-### Closures 1
-
-```go
-func scope() func() int{
-    outer_var := 2
-    foo := func() int {return outer_var}
-    return foo
-}
-
-// Outpus: 2
-fmt.Println(scope()())
-```
-
-### Closures 2
-
-```go
-func outer() (func() int, int) {
-    outer_var := 2
-    inner := func() int {
-        outer_var += 99
-        return outer_var
-    }
-    inner()
-    return inner, outer_var
-}
-inner, val := outer()
-fmt.Println(inner()) // => 200
-fmt.Println(val)     // => 101
-```
-
-## Go Packages
-
-### Importing {.row-span-2}
+### Importing
 
 ```go
 import "fmt"
 import "math/rand"
 ```
-
-#### Same as
 
 ```go
 import (
@@ -696,142 +338,75 @@ import (
 )
 ```
 
-See: [Importing](https://tour.go.dev/basics/1)
+Both are the same.
 
-### Aliases {.row-span-2}
+See: [Importing](https://tour.golang.org/basics/1)
+
+### Aliases
 
 ```go
 import r "math/rand"
 ```
-
----
-
-```go
-import (
-    "fmt"
-    r "math/rand"
-)
-```
-
----
+{: data-line="1"}
 
 ```go
 r.Intn()
 ```
 
-### Packages
-
-```go
-package main
-
-// An internal package may be imported only by another package
-// that is inside the tree rooted at the parent of the internal directory
-package internal
-```
-
-See: [Internal packages](https://go.dev/doc/go1.4#internalpackages)
-
 ### Exporting names
 
 ```go
-// Begin with a capital letter
 func Hello () {
   ···
 }
 ```
 
-See: [Exported names](https://tour.go.dev/basics/3)
+Exported names begin with capital letters.
 
-## Go Concurrency
+See: [Exported names](https://tour.golang.org/basics/3)
 
-### Goroutines {.row-span-2}
+### Packages
 
 ```go
-package main
+package hello
+```
 
-import (
-	"fmt"
-	"time"
-)
+Every package file has to start with `package`.
 
-func f(from string) {
-	for i := 0; i < 3; i++ {
-		fmt.Println(from, ":", i)
-	}
-}
+## Concurrency
+{: .-three-column}
 
+### Goroutines
+
+```go
 func main() {
-	f("direct")
-	go f("goroutine")
+  // A "channel"
+  ch := make(chan string)
 
-	go func(msg string) {
-		fmt.Println(msg)
-	}("going")
+  // Start concurrent routines
+  go push("Moe", ch)
+  go push("Larry", ch)
+  go push("Curly", ch)
 
-	time.Sleep(time.Second)
-	fmt.Println("done")
+  // Read 3 results
+  // (Since our goroutines are concurrent,
+  // the order isn't guaranteed!)
+  fmt.Println(<-ch, <-ch, <-ch)
 }
 ```
-
-See: [Goroutines](https://tour.go.dev/concurrency/1), [Channels](https://tour.go.dev/concurrency/2)
-
-### WaitGroup {.row-span-2}
+{: data-line="3,6,7,8,13"}
 
 ```go
-package main
-
-import (
-	"fmt"
-	"sync"
-	"time"
-)
-
-func w(id int, wg *sync.WaitGroup) {
-	defer wg.Done()
-	fmt.Printf("%d starting\n", id)
-
-	time.Sleep(time.Second)
-	fmt.Printf("%d done\n", id)
-}
-
-func main() {
-	var wg sync.WaitGroup
-	for i := 1; i <= 5; i++ {
-		wg.Add(1)
-		go w(i, &wg)
-	}
-	wg.Wait()
+func push(name string, ch chan string) {
+  msg := "Hey, " + name
+  ch <- msg
 }
 ```
+{: data-line="3"}
 
-See: [WaitGroup](https://go.dev/pkg/sync/#WaitGroup)
+Channels are concurrency-safe communication objects, used in goroutines.
 
-### Closing channels
-
-```go
-ch <- 1
-ch <- 2
-ch <- 3
-close(ch) // Closes a channel
-```
-
----
-
-```go
-// Iterate the channel until closed
-for i := range ch {
-  ···
-}
-```
-
----
-
-```go
-// Closed if `ok == false`
-v, ok := <- ch
-```
-
-See: [Range and close](https://tour.go.dev/concurrency/4)
+See: [Goroutines](https://tour.golang.org/concurrency/1), [Channels](https://tour.golang.org/concurrency/2)
 
 ### Buffered channels
 
@@ -841,12 +416,92 @@ ch <- 1
 ch <- 2
 ch <- 3
 // fatal error:
-// all goroutines are asleep - deadlock
+// all goroutines are asleep - deadlock!
+```
+{: data-line="1"}
+
+Buffered channels limit the amount of messages it can keep.
+
+See: [Buffered channels](https://tour.golang.org/concurrency/3)
+
+### Closing channels
+
+#### Closes a channel
+
+```go
+ch <- 1
+ch <- 2
+ch <- 3
+close(ch)
+```
+{: data-line="4"}
+
+#### Iterates across a channel until its closed
+
+```go
+for i := range ch {
+  ···
+}
+```
+{: data-line="1"}
+
+#### Closed if `ok == false`
+
+```go
+v, ok := <- ch
 ```
 
-See: [Buffered channels](https://tour.go.dev/concurrency/3)
+See: [Range and close](https://tour.golang.org/concurrency/4)
 
-## Go Error control
+### WaitGroup
+
+```go
+import "sync"
+
+func main() {
+  var wg sync.WaitGroup
+  
+  for _, item := range itemList {
+    // Increment WaitGroup Counter
+    wg.Add(1)
+    go doOperation(&wg, item)
+  }
+  // Wait for goroutines to finish
+  wg.Wait()
+  
+}
+```
+{: data-line="1,4,8,12"}
+
+```go
+func doOperation(wg *sync.WaitGroup, item string) {
+  defer wg.Done()
+  // do operation on item
+  // ...
+}
+```
+{: data-line="2"}
+
+A WaitGroup waits for a collection of goroutines to finish. The main goroutine calls Add to set the number of goroutines to wait for. The goroutine calls `wg.Done()` when it finishes.
+See: [WaitGroup](https://golang.org/pkg/sync/#WaitGroup)
+
+
+## Error control
+
+### Defer
+
+```go
+func main() {
+  defer fmt.Println("Done")
+  fmt.Println("Working...")
+}
+```
+{: data-line="2"}
+
+Defers running a function until the surrounding function returns.
+The arguments are evaluated immediately, but the function call is not ran until later.
+
+See: [Defer, panic and recover](https://blog.golang.org/defer-panic-and-recover)
 
 ### Deferring functions
 
@@ -858,8 +513,9 @@ func main() {
   fmt.Println("Working...")
 }
 ```
+{: data-line="2,3,4"}
 
-### Lambda defer
+Lambdas are better suited for defer blocks.
 
 ```go
 func main() {
@@ -871,21 +527,60 @@ func main() {
   d = time.Now().Unix()
 }
 ```
-
+{: data-line="3,4,5"}
 The defer func uses current value of d, unless we use a pointer to get final value at end of main.
 
-### Defer
+## Structs
+{: .-three-column}
+
+### Defining
+
+```go
+type Vertex struct {
+  X int
+  Y int
+}
+```
+{: data-line="1,2,3,4"}
 
 ```go
 func main() {
-  defer fmt.Println("Done")
-  fmt.Println("Working...")
+  v := Vertex{1, 2}
+  v.X = 4
+  fmt.Println(v.X, v.Y)
 }
 ```
 
-See: [Defer, panic and recover](https://blog.go.dev/defer-panic-and-recover)
+See: [Structs](https://tour.golang.org/moretypes/2)
 
-## Go Methods {.cols-2}
+### Literals
+
+```go
+v := Vertex{X: 1, Y: 2}
+```
+
+```go
+// Field names can be omitted
+v := Vertex{1, 2}
+```
+
+```go
+// Y is implicit
+v := Vertex{X: 1}
+```
+
+You can also put field names.
+
+### Pointers to structs
+
+```go
+v := &Vertex{1, 2}
+v.X = 2
+```
+
+Doing `v.X` is the same as doing `(*v).X`, when `v` is a pointer.
+
+## Methods
 
 ### Receivers
 
@@ -900,13 +595,16 @@ func (v Vertex) Abs() float64 {
   return math.Sqrt(v.X * v.X + v.Y * v.Y)
 }
 ```
+{: data-line="1"}
 
 ```go
 v := Vertex{1, 2}
 v.Abs()
 ```
 
-See: [Methods](https://tour.go.dev/methods/1)
+There are no classes, but you can define functions with _receivers_.
+
+See: [Methods](https://tour.golang.org/methods/1)
 
 ### Mutation
 
@@ -916,6 +614,7 @@ func (v *Vertex) Scale(f float64) {
   v.Y = v.Y * f
 }
 ```
+{: data-line="1"}
 
 ```go
 v := Vertex{6, 12}
@@ -923,9 +622,11 @@ v.Scale(0.5)
 // `v` is updated
 ```
 
-See: [Pointer receivers](https://tour.go.dev/methods/4)
+By defining your receiver as a pointer (`*Vertex`), you can do mutations.
 
-## Go Interfaces {.cols-2}
+See: [Pointer receivers](https://tour.golang.org/methods/4)
+
+## Interfaces
 
 ### A basic interface
 
@@ -962,321 +663,25 @@ The methods defined in `Shape` are implemented in `Rectangle`.
 
 ### Interface example
 
-```go {.wrap}
+```go
 func main() {
   var r Shape = Rectangle{Length: 3, Width: 4}
   fmt.Printf("Type of r: %T, Area: %v, Perimeter: %v.", r, r.Area(), r.Perimeter())
 }
-
 ```
 
-## Go generics {.cols-2}
+## References
 
-### example 1
+### Official resources
+{: .-intro}
 
-```go
-// comparable represents types that can be compared.
-type comparable interface {
-	int | float64 | string
-}
+- [A tour of Go](https://tour.golang.org/welcome/1) _(tour.golang.org)_
+- [Golang wiki](https://github.com/golang/go/wiki/) _(github.com)_
+- [Effective Go](https://golang.org/doc/effective_go.html) _(golang.org)_
 
-// Max returns the maximum of two comparable values.
-func Max[T comparable](a, b T) T {
-	if a > b {
-		return a
-	}
-	return b
-}
+### Other links
+{: .-intro}
 
-func main() {
-	// Find the maximum of two integers.
-	maxInt := Max(10, 20)
-	fmt.Println("Max integer:", maxInt)
-
-	// Find the maximum of two floats.
-	maxFloat := Max(3.14, 2.71)
-	fmt.Println("Max float:", maxFloat)
-
-	// Find the maximum of two strings.
-	maxString := Max("apple", "banana")
-	fmt.Println("Max string:", maxString)
-}
-
-```
-
-### example 2
-
-```go
-
-// Pair[T, U] represents a generic pair of values.
-type Pair[T, U any] struct {
-	First  T
-	Second U
-}
-
-func main() {
-	pair := Pair[int, string]{First: 42, Second: "hello"}
-
-	fmt.Println("First:", pair.First)
-	fmt.Println("Second:", pair.Second)
-
-	// Print the types of the values in the pair.
-	fmt.Println("Type of First:", reflect.TypeOf(pair.First))
-	fmt.Println("Type of Second:", reflect.TypeOf(pair.Second))
-}
-
-```
-
-## Go File I/O {.cols-2}
-
-### Reading a File
-
-Read the contents of a file into memory.
-
-```go
-data, err := os.ReadFile("file.txt")
-if err != nil {
-    log.Fatal(err)
-}
-```
-
-### Writing to a File
-
-Write data to a file with specific permissions (e.g., 0644 for read-write).
-
-```go
-err := os.WriteFile("file.txt", []byte("Hello, Go!"), 0644)
-```
-
-## Go Testing {.cols-2}
-
-### Unit Test
-
-Unit Test: A basic unit test follows the below naming convention and uses t.Errorf() to report failures.
-
-```go
-func TestAdd(t *testing.T) {
-    result := add(2, 3)
-    if result != 5 {
-        t.Errorf("Expected 5, got %d", result)
-    }
-}
-```
-
-### Unit Test
-
-Benchmark: Benchmark tests measure performance, using b.N to control iterations.
-
-```go
-func BenchmarkAdd(b *testing.B) {
-    for i := 0; i < b.N; i++ {
-        add(1, 2)
-    }
-}
-```
-
-## Go JSON Handling {.cols-2}
-
-### JSON Encoding
-
-Convert a Go struct to JSON.
-
-```go
-data, _ := json.Marshal(person)
-```
-
-### JSON Decoding
-
-Parse JSON data into a Go struct.
-
-```go
-json.Unmarshal(data, &person)
-```
-
-## Go Server {.cols-2}
-
-### net/http (Standard Library)
-
-```go
-package main
-
-import (
-    "fmt"
-    "net/http"
-)
-
-func handler(w http.ResponseWriter, r *http.Request) {
-    fmt.Fprint(w, "Hello from net/http!")
-}
-
-func main() {
-
-    http.HandleFunc("/", handler)
-
-    http.ListenAndServe(":8080", nil)
-}
-
-```
-
-### gorilla/mux
-
-```go
-package main
-
-import (
-    "fmt"
-    "net/http"
-    "github.com/gorilla/mux"
-)
-
-func main() {
-
-    r := mux.NewRouter()
-
-    r.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-        fmt.Fprint(w, "Hello from Gorilla Mux!")
-    })
-
-    http.ListenAndServe(":8081", r)
-}
-
-```
-
-### chi
-
-```go
-package main
-
-import (
-    "fmt"
-    "net/http"
-    "github.com/go-chi/chi/v5"
-)
-
-func main() {
-
-    r := chi.NewRouter()
-
-    r.Get("/", func(w http.ResponseWriter, r *http.Request) {
-        fmt.Fprint(w, "Hello from Chi!")
-    })
-
-    http.ListenAndServe(":8082", r)
-}
-```
-
-### gin
-
-```go
-package main
-
-import (
-    "github.com/gin-gonic/gin"
-)
-
-func main() {
-
-    r := gin.Default()
-
-    r.GET("/", func(c *gin.Context) {
-        c.String(200, "Hello from Gin!")
-    })
-
-    r.Run(":8083")
-}
-```
-
-### fiber
-
-```go
-package main
-
-import (
-    "github.com/gofiber/fiber/v3"
-)
-
-func main() {
-
-    app := fiber.New()
-
-    app.Get("/", func(c *fiber.Ctx) error {
-        return c.SendString("Hello from Fiber!")
-    })
-
-    app.Listen(":8084")
-}
-```
-
-### beego
-
-```go
-package main
-
-import (
-    "github.com/beego/beego/v2/server/web"
-)
-
-func main() {
-
-    web.Get("/", func(ctx *web.Context) {
-        ctx.Output.Body([]byte("Hello from Beego!"))
-    })
-
-    web.Run()
-}
-
-```
-
-## Miscellaneous
-
-### Keywords
-
-- `break`
-- `default`
-- `func`
-- `interface`
-- `select`
-- `case`
-- `defer`
-- `go`
-- `map`
-- `struct`
-- `chan`
-- `else`
-- `goto`
-- `package`
-- `switch`
-- `const`
-- `fallthrough`
-- `if`
-- `range`
-- `type`
-- `continue`
-- `for`
-- `import`
-- `return`
-- `var`
-- `iota`
-
-{.cols-3 .marker-none}
-
-### Operators and punctuation
-
-|                 |                 |                  |                  |                   |      |       |     |     |
-| --------------- | --------------- | ---------------- | ---------------- | ----------------- | ---- | ----- | --- | --- |
-| `+`             | `&`             | `+=`             | `&=`             | `&&`              | `==` | `!=`  | `(` | `)` |
-| `-`             | <code>\|</code> | `-=`             | <code>\|=</code> | <code>\|\|</code> | `<`  | `<=`  | `[` | `]` |
-| <code>\*</code> | `^`             | <code>\*=</code> | `^=`             | `<-`              | `>`  | `>=`  | `{` | `}` |
-| `/`             | `<<`            | `/=`             | `<<=`            | `++`              | `=`  | `:=`  | `,` | `;` |
-| `%`             | `>>`            | `%=`             | `>>=`            | `--`              | `!`  | `...` | `.` | `:` |
-|                 | `&^`            | `&^=`            |                  |                   |      |       |     |     |
-
-## Also see {.cols-1}
-
-- [Devhints](https://devhints.io/go) _(devhints.io)_
-- [A tour of Go](https://tour.go.dev/welcome/1) _(tour.go.dev)_
-- [Go wiki](https://github.com/golang/go/wiki/) _(github.com)_
-- [Effective Go](https://go.dev/doc/effective_go) _(go.dev)_
 - [Go by Example](https://gobyexample.com/) _(gobyexample.com)_
 - [Awesome Go](https://awesome-go.com/) _(awesome-go.com)_
 - [JustForFunc Youtube](https://www.youtube.com/channel/UC_BzFbxG2za3bp5NRRRXJSw) _(youtube.com)_

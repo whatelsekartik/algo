@@ -1,5 +1,15 @@
 export const destinations = [
   {
+    id: "practice/patterns",
+    name: "Pattern lab",
+    keywords: "interview problems trace practice predictions",
+  },
+  {
+    id: "practice/challenges",
+    name: "Coding challenges",
+    keywords: "solve practice JavaScript tests",
+  },
+  {
     id: "algorithms",
     name: "Algorithm index",
     keywords: "algorithm registry index reference trace complexity map all",
@@ -71,10 +81,28 @@ export const destinations = [
       "sieve eratosthenes prime numbers number theory marking multiples",
   },
   {
+    id: "arena",
+    name: "Pattern Arena — brute vs optimal, predict & break-and-fix",
+    keywords:
+      "pattern arena brute force vs optimal race predict next step break and fix debugging trapping rain water merge intervals course schedule leetcode interview two pointers topological sort kahn",
+  },
+  {
     id: "crt",
     name: "Chinese Remainder Theorem lab",
     keywords:
       "chinese remainder theorem crt congruences congruential system modulo coprime garner merge bezout extended euclid cp-algorithms",
+  },
+  {
+    id: "trace-your-code",
+    name: "Trace your own code — Python & JavaScript visualizer",
+    keywords:
+      "trace my own code paste code visualizer settrace breakpoint step through python javascript debug own solution owntrace",
+  },
+  {
+    id: "credits",
+    name: "Credits / Open Source — Pyodide, Judge0, Algorithm Visualizer, OpenDSA",
+    keywords:
+      "credits open source attribution licenses mpl mit gpl pyodide judge0 algorithm visualizer opendsa dipjul third party notices",
   },
   {
     id: "hash",
@@ -115,16 +143,10 @@ export const destinations = [
       "contest bronze silver prefix sums simulation two pointers intern prep series quant devclub iitd problem of the day 40-day",
   },
   {
-    id: "prep",
-    name: "SDE Intern Prep Series (vendored)",
-    keywords:
-      "intern prep series devclub iitd 40-day quant interview experiences dsa problem of the day solutions",
-  },
-  {
     id: "cheatsheets",
-    name: "Cheat Sheets (vendored)",
+    name: "Cheat Sheets (devhints)",
     keywords:
-      "cheat sheet cheatsheets shortcuts bash git docker python regex reference quick tools keyboard",
+      "cheat sheet cheatsheets devhints rstacruz shortcuts bash git docker python regex reference quick tools keyboard",
   },
   {
     id: "interview-questions",

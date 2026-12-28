@@ -1,192 +1,270 @@
 ---
 title: GraphQL
-date: 2021-07-15 20:51:44
-background: bg-[#cc44a2]
-tags:
-  - query
-  - API
-categories:
-  - Programming
-intro: |
-  This quick reference cheat sheet provides a brief overview of GraphQL.
-plugins:
-  - copyCode
+layout: 2017/sheet
+updated: 2019-07-07
+category: API
 ---
 
-## Getting Started
+## Intro
 
-### Overview
+## Queries
+{: .-three-column}
 
-- An alternative approach to RESTful APIs
-- GraphQL is a query language for APIs
-- Easily describe the shape of the GraphQL API using clear shared terms.
-- Clients issue queries/mutations to read and update data
-- GraphQL syntax can express complex entity relations
-- Libraries to implement GraphQL in [different languages](https://graphql.org/code/)
+### Basic query
 
-[GraphQL](https://graphql.org/) {.link-arrow}
+```js
+{ status }
+```
 
-### Schema
+#### ↓
 
-|                |                                  |
-| -------------- | -------------------------------- |
-| `schema`       | GraphQL schema definition        |
-| `query`        | Read and traverse data           |
-| `mutation`     | Modify data or trigger an action |
-| `subscription` | Run a query when an event occurs |
+```js
+{ status: 'available' }
+```
+{: .-setup}
 
-### Built-in Scalar Types
+### Nesting
 
-|           |                                              |
-| --------- | -------------------------------------------- |
-| `Int`     | Signed 32‐bit integer                        |
-| `Float`   | Signed double-precision floating-point value |
-| `String`  | UTF‐8 character sequence                     |
-| `Boolean` | true or false                                |
-| `ID`      | A Unique identifier                          |
+```js
+{ hero { name height } }
+```
 
-### Type Definitions
+#### ↓
 
-|             |                   |
-| ----------- | ----------------- |
-| `scalar`    | Scalar Type       |
-| `type`      | Object Type       |
-| `interface` | Interface Type    |
-| `union`     | Union Type        |
-| `enum`      | Enum Type         |
-| `input`     | Input Object Type |
+```js
+{ hero:
+    { name: "Luke Skywalker",
+      height: 1.74 } }
+```
+{: .-setup}
 
-### Type Modifiers
+### Lists
 
-|              |                                   |
-| ------------ | --------------------------------- |
-| `String`     | Nullable String                   |
-| `String!`    | Non-null String                   |
-| `[String]`   | List of nullable Strings          |
-| `[String]!`  | Non-null list of nullable Strings |
-| `[String!]!` | Non-null list of non-null Strings |
+```js
+{ friends { name } }
+```
 
-### Input Arguments {.row-span-2}
+#### ↓
 
-#### Basic Input
+```js
+{ friends:
+    [ { name: "Luke Skywalker" },
+      { name: "Han Solo" },
+      { name: "R2D2" } ] }
+```
+{: .-setup}
+
+GraphQL queries look the same for both single items or lists of items.
+
+### Lookups
+
+```js
+{
+  hero(id: "1000") { id name }
+}
+```
+
+#### ↓
+
+```js
+{ hero:
+    { id: "1000",
+    { name: "Luke Skywalker" } }
+```
+{: .-setup}
+
+### Aliases
+
+```js
+{
+  luke: hero(id: "1000") { name }
+  han: hero(id: "1001") { name }
+}
+```
+
+#### ↓
+
+```js
+{ luke:
+    { name: "Luke Skywalker" },
+    han:
+    { name: "Han Solo" } }
+```
+{: .-setup}
+
+### Operation names and variables
+
+#### Query
+```js
+query FindHero($id: String!) {
+  hero(id: $id) { name }
+}
+```
+
+Just to make things less ambiguous. Also, to use variables, you need an operation name.
+
+#### Variables
+
+```js
+{ id: '1000' }
+```
+
+### Mutations
+
+#### Query
+
+```js
+{ createReview($review) { id } }
+```
+
+#### Variables
+
+```js
+{ review: { stars: 5 } }
+```
+
+#### ↓
+
+```js
+{ createReview: { id: 5291 } }
+```
+
+Mutations are just fields that do something when queried.
+
+### Multiple types
+
+```js
+{
+  search(q: "john") {
+    id
+    ... on User { name }
+    ... on Comment { body author { name } }
+  }
+}
+```
+
+Great for searching.
+
+
+Over HTTP
+---------
+
+#### GET
+
+```js
+fetch('http://myapi/graphql?query={ me { name } }')
+```
+
+#### POST
+
+```js
+fetch('http://myapi/graphql', {
+  body: JSON.stringify({
+    query: '...',
+    operationName: '...',
+    variables: { ... }
+  })
+})
+```
+
+Schema
+------
+{: .-three-column}
+
+### Basic schemas
 
 ```js
 type Query {
-    users(limit: Int): [User]
+  me: User
+  users(limit: Int): [User]
+}
+
+type User {
+  id: ID!
+  name: String
 }
 ```
 
-#### Input with default value
+See: [sogko/graphql-shorthand-notation-cheat-sheet](https://raw.githubusercontent.com/sogko/graphql-shorthand-notation-cheat-sheet/master/graphql-shorthand-notation-cheat-sheet.png)
 
-```js
-type Query {
-    users(limit: Int = 10): [User]
-}
-```
+### Built in types
 
-#### Input with multiple arguments
+#### Scalar types
 
-```js
-type Query {
-    users(limit: Int, sort: String): [User]
-}
-```
+| `Int` | Integer |
+| `Float` | Float |
+| `String` | String |
+| `Boolean` | Boolean |
+| `ID` | ID |
 
-#### Input with multiple arguments and default values
+#### Type definitions
 
-```js {.wrap}
-type Query {
-    users(limit: Int = 10, sort: String): [User]
-}
-type Query {
-    users(limit: Int, sort: String = "asc"): [User]
-}
-type Query {
-    users(limit: Int = 10, sort: String = "asc"): [User]
-}
-```
+| `scalar` | Scalar type |
+| `type` | Object type |
+| `interface` | Interface type |
+| `union` | Union type |
+| `enum` | Enumerable type |
+| `input` | Input object type |
 
-### Input Types
+#### Type modifiers
 
-```js
-input ListUsersInput {
-    limit: Int
-    since_id: ID
-}
-```
+| `String` | Nullable string |
+| `String!` | Required string |
+| `[String]` | List of strings |
+| `[String]!` | Required list of strings |
+| `[String!]!` | Required list of required strings |
+
+### Mutations
 
 ```js
 type Mutation {
-    users(params: ListUsersInput): [User]!
-}
-```
-
-### Custom Scalars
-
-```js
-scalar Url
-type User {
-    name: String
-    homepage: Url
+  users(params: ListUsersInput): [User]!
 }
 ```
 
 ### Interfaces
 
 ```js
-interface Foo {
-    is_foo: Boolean
+interface Entity {
+  id: ID!
 }
-interface Goo {
-    is_goo: Boolean
-}
-type Bar implements Foo {
-    is_foo: Boolean
-    is_bar: Boolean
-}
-type Baz implements Foo, Goo {
-    is_foo: Boolean
-    is_goo: Boolean
-    is_baz: Boolean
+
+type User implements Entity {
+  id: ID!
+  name: String
 }
 ```
 
-Object implementing one or more Interfaces
+### Enums
+
+```js
+enum DIRECTION {
+  LEFT
+  RIGHT
+}
+
+type Root {
+  direction: DIRECTION!
+}
+```
+{: data-line="1,2,3,4"}
 
 ### Unions
 
 ```js
-type Foo {
-    name: String
-}
-type Bar {
-    is_bar: String
-}
-union SingleUnion = Foo
-union MultipleUnion = Foo | Bar
-type Root {
-    single: SingleUnion
-    multiple: MultipleUnion
+type Artist { ··· }
+type Album { ··· }
+
+union Result = Artist | Album
+
+type Query {
+  search(q: String): [Result]
 }
 ```
+{: data-line="4"}
 
-Union of one or more Objects
+References
+----------
 
-### Enums
-
-```js {.wrap}
-enum USER_STATE {
-    NOT_FOUND
-    ACTIVE
-    INACTIVE
-    SUSPENDED
-}
-type Root {
-    stateForUser(userID: ID!): USER_STATE!
-    users(state: USER_STATE, limit: Int = 10): [User]
-}
-```
-
-## Also see
-
-- [GraphQL Schema Language Cheat Sheet](https://github.com/sogko/graphql-schema-language-cheat-sheet) _(github.com)_
+- <http://graphql.org/learn/queries/>
+- <http://graphql.org/learn/serving-over-http/>
