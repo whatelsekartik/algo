@@ -76,3 +76,11 @@ AG_TEST_ORIGIN=http://127.0.0.1:3101 node --test tests/storage-integration.mjs
 ## Release and rollback
 
 Review THIRD-PARTY-NOTICES.md and permissions before distributing the snapshots. Deploy the tested commit and lockfile on a staging Node service. Apply the additive migration before enabling accounts. Test the routes in README.md with and without each optional service, including mobile and reduced motion. Check /api/health and /api/work separately. The existing health endpoint probes PostgreSQL and returns 500 in database-free preview. Use / for liveness there. Verify the OAuth flow and real remote execution on the configured staging service. Monitor 4xx/5xx rates, sandbox latency, account write failures and database load. Restrict telemetry to operational metadata. For rollback, disable remote execution and return to the prior app revision while retaining the additive tables. Restore a backup only through a reviewed database recovery procedure.
+
+### Homepage visuals and navigation
+
+The shadcn registry configuration is in `components.json`. Components resolve through `@/components`, with Tailwind v4 in `src/app/globals.css` and class merging in `@/lib/utils`. The app uses its own theme toggle for the Tailwind dark variant. No remote assets or credentials are required for the homepage effects.
+
+Run `npm run build` then `npm run test:browser -- --appearance` for the floating bar and background. The regular browser suite is `npm run test:browser`. Open `/floating-navbar` for the original Home, About and Contact demo. Scroll down, then back up above 5% scroll progress to reveal the bar. Login leads to My Learning. In guest mode the account section explains whether GitHub sign-in is configured.
+
+The homepage loads the perspective renderer separately. WebGL2 with floating-point render targets enables pointer waves. Reduced motion and unsupported browsers get a static grid. The decorative background has a separate pause button from the algorithm player.

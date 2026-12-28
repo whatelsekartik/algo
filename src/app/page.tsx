@@ -6,6 +6,10 @@ const Studio = dynamic(() => import("./studio/studio"), {
 });
 const Player = dynamic(() => import("./studio/player").then((m) => m.Player));
 import Drill from "./drill";
+const HomeNavigation = dynamic(() => import("@/components/home-navigation"), {
+  ssr: false,
+});
+import BackgroundCubesGridPerspectiveDemo from "@/components/background-cubes-grid-perspective-demo";
 import { SiteMenu } from "./site-menu";
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
@@ -587,10 +591,16 @@ export default function App() {
           {status}
         </div>
       )}
+      {page === "home" && !menu && !search && !large && !account && (
+        <HomeNavigation />
+      )}
       <main className="container">
         {page === "home" ? (
           <>
-            <div className="hero">
+            <BackgroundCubesGridPerspectiveDemo
+              light={light}
+              covered={menu || search || large}
+            >
               <div className="heroText">
                 <h1>
                   Algorithms,
@@ -616,7 +626,7 @@ export default function App() {
                 </div>
               </div>
               {player(true)}
-            </div>
+            </BackgroundCubesGridPerspectiveDemo>
             <div className="sectionHead row">
               <h2>Explore by topic</h2>
               <a href="#learn">

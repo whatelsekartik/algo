@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkAppearance } from "./appearance.mjs";
 import { chromium } from "playwright";
 import packaged from "@sparticuz/chromium";
 import { experiments } from "../src/app/studio/registry.ts";
@@ -51,217 +52,221 @@ try {
     await page.keyboard.insertText(text);
     await delay(200);
   };
-  await page.goto(url + "/#studio/dijkstra");
-  await wait(".studio .output, [role=alert]");
-  assert.deepEqual(
-    await page.locator(".studio [role=alert]").allTextContents(),
-    [],
-  );
-  await title("End");
-  assert.equal(
-    await locator(".deck input").inputValue(),
-    await locator(".deck input").getAttribute("max"),
-  );
-  await title("Previous step");
-  await title("Beginning");
-  assert.equal(await locator(".deck input").inputValue(), "0");
-  await title("Play");
-  await page.waitForFunction(
-    () => document.querySelector(".deck input").value !== "0",
-  );
-  await title("Pause");
-  await page.getByLabel("Layout", { exact: true }).selectOption("grid");
-  await click('button:has-text("+ Vertex")');
-  await wait('[aria-label="Vertex 6"]');
-  await click("button:has-text('Shuffle weights')");
-  await wait(".studio .output");
-  await wait('[aria-label="Vertex 6"]');
-  await click('[aria-label="Vertex 6"]');
-  await click("button:has-text('Delete 6')");
-  await wait(".studio .output");
-  await page.getByLabel("Weight", { exact: true }).fill("9");
-  await click("button:has-text('Update edge')");
-  await wait("button:has-text('0–1 (9)')");
-  await wait(".studio .output");
-  await click("button:has-text('Delete edge')");
-  await wait("button:has-text('Add edge')");
-  await click("button:has-text('Add edge')");
-  await wait(".studio .output");
-  console.log("Graph editing and transport passed");
-  await go("lab/binary", ".labSplit .cm-content");
-  await edit("function solve(a,t){\n  emit([42,8],0);\n  return 42;\n}");
-  await click("button:has-text('Run code')");
-  await wait(".transport .hot:has-text('42')");
-  await wait(".cm-line.executing");
-  assert.match(await locator(".output").innerText(), /42/);
-  await edit("function solve(){return 91}");
-  await click("button:has-text('Run code')");
-  await wait(".transport, .panel:has-text('Output only')");
-  await wait(".output:has-text('91')");
-  assert.equal(await page.locator(".transport").count(), 0);
-  await click("button:has-text('Back to reference')");
-  console.log("Edited hooks and output-only run passed");
-  await go("solve/sum", ".cm-content");
-  await edit("function solve(a){return a.reduce((s,v)=>s+v,0)}");
-  await click("button:has-text('Evaluate')");
-  // Evaluation boots an isolated worker for each case. Observe the final
-  // result and include its diagnostics on failure, even on slow CI runners.
-  const evaluation = locator(
-    'pre:has-text("passed"), pre:has-text("Execution error")',
-  );
-  await evaluation.waitFor({ timeout: 60000 });
-  assert.match(await evaluation.innerText(), /12 \/ 12 passed/);
-  await go("lesson/sum", 'textarea[placeholder="Write a note…"]');
-  await title("Bookmark");
-  await locator('textarea[placeholder="Write a note…"]').fill(
-    "Check invariant",
-  );
-  await page.waitForFunction(
-    () =>
-      JSON.parse(localStorage.getItem("algoground-workspace") || "{}")[
-        "note-sum"
-      ] === "Check invariant",
-  );
-  await page.reload();
-  await wait('textarea[placeholder="Write a note…"]');
-  await page.waitForFunction(
-    () =>
-      document.querySelector('textarea[placeholder="Write a note…"]')?.value ===
-      "Check invariant",
-  );
-  await title("Toggle theme");
-  await wait(".app.light");
-  await title("Toggle theme");
-  await title("Search");
-  await page.getByLabel("Search everything").fill("coin change");
-  await page.keyboard.press("Enter");
-  await wait(".studio .matrix");
-  await title("End");
-  await click('[aria-label="Inspect cell 0,6"]');
-  assert.equal(await page.locator(".matrix .depends").count(), 6);
-  await click('button:has-text("Save input")');
-  await wait('button:has-text("Saved ✓")');
-  console.log("Practice, persistence, theme, search and DP passed");
-  await go("languages", ".language-article .cm-content");
-  await click("button:has-text('Run example')");
-  await wait('pre:has-text("Matches the reference")');
-  await click(".language-picker button:has-text('Python')");
-  await wait("textarea[aria-label='Standard input']");
-  await click("button:has-text('Run example')");
-  await wait('pre:has-text("not configured")');
-  await click(".language-picker button:has-text('JavaScript')");
-  assert.equal(await page.locator(".toolrail a").count(), 5);
-  await title("Menu");
-  await wait(".siteMenu[open]");
-  await page.keyboard.press("Escape");
-  await page.locator(".siteMenu").waitFor({ state: "hidden" });
-  await title("Menu");
-  await click('.menuTicket[href="#cheatsheets/git.md"]');
-  await wait(".sheetGrid .sheetBlock");
-  assert.equal(await locator(".sheetBrowse").isVisible(), false);
-  assert.equal(await page.locator(".sheetGrid .sheetBlock").count(), 19);
-  assert.ok(!(await locator(".sheetGrid").innerText()).includes("bg-[#"));
-  const filter = page.getByLabel("Search this sheet");
-  await filter.fill("git status");
-  await wait('.sheetSample:has-text("git status")');
-  assert.ok(!(await locator(".sheetGrid").innerText()).includes("git init"));
-  await filter.clear();
-  await title("Star this sheet");
-  await wait('[title="Remove star"]');
-  await click(".sheetLeft .sheetExtras summary");
-  await page
-    .locator('.sheetLeft [aria-label="Warm-up exercise"]')
-    .selectOption("stack");
-  await click('.sheetLeft [aria-label="Step warm-up"]');
-  await wait('.sheetLeft .warmup a[href="#lab/stack"]:has-text("Push 4")');
-  assert.ok(
-    (await locator(".prep-upstream").getAttribute("href")).includes(
-      "/source/_posts/git.md",
-    ),
-  );
-  await go(
-    "interview-questions/companies%2Famazon%2Famazon.md",
-    ".prep-doc a:has-text('Amazon')",
-  );
-  await go("prep", ".prep-days");
-  await click(".prep-days a");
-  await wait(".prep-doc");
-  await go("contest", ".ladder");
-  await click("button:has-text('Platinum')");
-  await wait(".ladder a[href='#studio/lca']");
-  await go("concept-map", ".mapchain");
-  await go("patterns/dfs", ".pattern-reading");
-  await go("challenge/coins", ".challengeBrief");
-  await wait(".studio .output");
-  await edit("function solve(){return 0}");
-  await click("button:has-text('Check 3 cases')");
-  await wait('pre:has-text("Expected 2")');
-  console.log("Language, reader, map, contest and challenge checks passed");
-  for (const x of experiments) {
-    await page.evaluate((hash) => {
-      location.hash = hash;
-    }, "studio/" + x.id);
-    await page.waitForFunction(
-      (name) =>
-        document.querySelector(".studio h1")?.textContent === name &&
-        !!document.querySelector(".studio .output, .studio [role=alert]"),
-      x.name,
+  if (process.argv.includes("--appearance")) {
+    await checkAppearance(page, url);
+  } else {
+    await page.goto(url + "/#studio/dijkstra");
+    await wait(".studio .output, [role=alert]");
+    assert.deepEqual(
+      await page.locator(".studio [role=alert]").allTextContents(),
+      [],
     );
-    const message = await page
-      .locator(".studio [role=alert]")
-      .allTextContents();
-    assert.deepEqual(message, [], x.id + " " + message);
     await title("End");
     assert.equal(
-      (await locator(".studio .output").textContent()).split("　").at(-1),
-      JSON.stringify(x.examples[0].expected),
-      x.id,
+      await locator(".deck input").inputValue(),
+      await locator(".deck input").getAttribute("max"),
     );
-  }
-  console.log(
-    experiments.length,
-    "studio routes rendered with expected final output",
-  );
-  for (const w of [390, 820]) {
-    await page.setViewportSize({ width: w, height: 850 });
-    for (const [path, selector] of [
-      ["home", ".hero"],
-      ["learn", ".inside"],
-      ["algorithms", ".featured"],
-      ["studio/avl", ".studio .network"],
-      ["studio/coins", ".studio .matrix"],
-      ["cheatsheets/git.md", ".sheetGrid .sheetBlock"],
-      ["practice", ".challengeGroup"],
-      ["me", ".revision-panel"],
-      ["sorting/radix", ".sorting-panel"],
-      ["lab/binary", ".labSplit .cm-content"],
-    ]) {
-      await go(path, selector);
-      if (path.startsWith("cheatsheets") && w === 390) {
-        await click(".sheetBrowse");
-        await wait(".sheetMain dialog[open] .sheetShelf");
-        await title("Close library");
-        await title("Menu");
-        await wait(".menuRoutes");
-        await title("Close menu");
-      }
-      await delay(100);
-      const outside = await page.evaluate(() =>
-        [
-          ...document.querySelectorAll(
-            "main > div, .labSplit > section, .readhero",
-          ),
-        ]
-          .filter(
-            (e) => e.getBoundingClientRect().right > window.innerWidth + 2,
-          )
-          .map((e) => e.className),
+    await title("Previous step");
+    await title("Beginning");
+    assert.equal(await locator(".deck input").inputValue(), "0");
+    await title("Play");
+    await page.waitForFunction(
+      () => document.querySelector(".deck input").value !== "0",
+    );
+    await title("Pause");
+    await page.getByLabel("Layout", { exact: true }).selectOption("grid");
+    await click('button:has-text("+ Vertex")');
+    await wait('[aria-label="Vertex 6"]');
+    await click("button:has-text('Shuffle weights')");
+    await wait(".studio .output");
+    await wait('[aria-label="Vertex 6"]');
+    await click('[aria-label="Vertex 6"]');
+    await click("button:has-text('Delete 6')");
+    await wait(".studio .output");
+    await page.getByLabel("Weight", { exact: true }).fill("9");
+    await click("button:has-text('Update edge')");
+    await wait("button:has-text('0–1 (9)')");
+    await wait(".studio .output");
+    await click("button:has-text('Delete edge')");
+    await wait("button:has-text('Add edge')");
+    await click("button:has-text('Add edge')");
+    await wait(".studio .output");
+    console.log("Graph editing and transport passed");
+    await go("lab/binary", ".labSplit .cm-content");
+    await edit("function solve(a,t){\n  emit([42,8],0);\n  return 42;\n}");
+    await click("button:has-text('Run code')");
+    await wait(".transport .hot:has-text('42')");
+    await wait(".cm-line.executing");
+    assert.match(await locator(".output").innerText(), /42/);
+    await edit("function solve(){return 91}");
+    await click("button:has-text('Run code')");
+    await wait(".transport, .panel:has-text('Output only')");
+    await wait(".output:has-text('91')");
+    assert.equal(await page.locator(".transport").count(), 0);
+    await click("button:has-text('Back to reference')");
+    console.log("Edited hooks and output-only run passed");
+    await go("solve/sum", ".cm-content");
+    await edit("function solve(a){return a.reduce((s,v)=>s+v,0)}");
+    await click("button:has-text('Evaluate')");
+    // Evaluation boots an isolated worker for each case. Observe the final
+    // result and include its diagnostics on failure, even on slow CI runners.
+    const evaluation = locator(
+      'pre:has-text("passed"), pre:has-text("Execution error")',
+    );
+    await evaluation.waitFor({ timeout: 60000 });
+    assert.match(await evaluation.innerText(), /12 \/ 12 passed/);
+    await go("lesson/sum", 'textarea[placeholder="Write a note…"]');
+    await title("Bookmark");
+    await locator('textarea[placeholder="Write a note…"]').fill(
+      "Check invariant",
+    );
+    await page.waitForFunction(
+      () =>
+        JSON.parse(localStorage.getItem("algoground-workspace") || "{}")[
+          "note-sum"
+        ] === "Check invariant",
+    );
+    await page.reload();
+    await wait('textarea[placeholder="Write a note…"]');
+    await page.waitForFunction(
+      () =>
+        document.querySelector('textarea[placeholder="Write a note…"]')
+          ?.value === "Check invariant",
+    );
+    await title("Toggle theme");
+    await wait(".app.light");
+    await title("Toggle theme");
+    await title("Search");
+    await page.getByLabel("Search everything").fill("coin change");
+    await page.keyboard.press("Enter");
+    await wait(".studio .matrix");
+    await title("End");
+    await click('[aria-label="Inspect cell 0,6"]');
+    assert.equal(await page.locator(".matrix .depends").count(), 6);
+    await click('button:has-text("Save input")');
+    await wait('button:has-text("Saved ✓")');
+    console.log("Practice, persistence, theme, search and DP passed");
+    await go("languages", ".language-article .cm-content");
+    await click("button:has-text('Run example')");
+    await wait('pre:has-text("Matches the reference")');
+    await click(".language-picker button:has-text('Python')");
+    await wait("textarea[aria-label='Standard input']");
+    await click("button:has-text('Run example')");
+    await wait('pre:has-text("not configured")');
+    await click(".language-picker button:has-text('JavaScript')");
+    assert.equal(await page.locator(".toolrail a").count(), 5);
+    await title("Menu");
+    await wait(".siteMenu[open]");
+    await page.keyboard.press("Escape");
+    await page.locator(".siteMenu").waitFor({ state: "hidden" });
+    await title("Menu");
+    await click('.menuTicket[href="#cheatsheets/git.md"]');
+    await wait(".sheetGrid .sheetBlock");
+    assert.equal(await locator(".sheetBrowse").isVisible(), false);
+    assert.equal(await page.locator(".sheetGrid .sheetBlock").count(), 19);
+    assert.ok(!(await locator(".sheetGrid").innerText()).includes("bg-[#"));
+    const filter = page.getByLabel("Search this sheet");
+    await filter.fill("git status");
+    await wait('.sheetSample:has-text("git status")');
+    assert.ok(!(await locator(".sheetGrid").innerText()).includes("git init"));
+    await filter.clear();
+    await title("Star this sheet");
+    await wait('[title="Remove star"]');
+    await click(".sheetLeft .sheetExtras summary");
+    await page
+      .locator('.sheetLeft [aria-label="Warm-up exercise"]')
+      .selectOption("stack");
+    await click('.sheetLeft [aria-label="Step warm-up"]');
+    await wait('.sheetLeft .warmup a[href="#lab/stack"]:has-text("Push 4")');
+    assert.ok(
+      (await locator(".prep-upstream").getAttribute("href")).includes(
+        "/source/_posts/git.md",
+      ),
+    );
+    await go(
+      "interview-questions/companies%2Famazon%2Famazon.md",
+      ".prep-doc a:has-text('Amazon')",
+    );
+    await go("prep", ".prep-days");
+    await click(".prep-days a");
+    await wait(".prep-doc");
+    await go("contest", ".ladder");
+    await click("button:has-text('Platinum')");
+    await wait(".ladder a[href='#studio/lca']");
+    await go("concept-map", ".mapchain");
+    await go("patterns/dfs", ".pattern-reading");
+    await go("challenge/coins", ".challengeBrief");
+    await wait(".studio .output");
+    await edit("function solve(){return 0}");
+    await click("button:has-text('Check 3 cases')");
+    await wait('pre:has-text("Expected 2")');
+    console.log("Language, reader, map, contest and challenge checks passed");
+    for (const x of experiments) {
+      await page.evaluate((hash) => {
+        location.hash = hash;
+      }, "studio/" + x.id);
+      await page.waitForFunction(
+        (name) =>
+          document.querySelector(".studio h1")?.textContent === name &&
+          !!document.querySelector(".studio .output, .studio [role=alert]"),
+        x.name,
       );
-      assert.deepEqual(outside, [], w + "px · " + path + " " + outside);
+      const message = await page
+        .locator(".studio [role=alert]")
+        .allTextContents();
+      assert.deepEqual(message, [], x.id + " " + message);
+      await title("End");
+      assert.equal(
+        (await locator(".studio .output").textContent()).split("　").at(-1),
+        JSON.stringify(x.examples[0].expected),
+        x.id,
+      );
     }
+    console.log(
+      experiments.length,
+      "studio routes rendered with expected final output",
+    );
+    for (const w of [390, 820]) {
+      await page.setViewportSize({ width: w, height: 850 });
+      for (const [path, selector] of [
+        ["home", ".hero"],
+        ["learn", ".inside"],
+        ["algorithms", ".featured"],
+        ["studio/avl", ".studio .network"],
+        ["studio/coins", ".studio .matrix"],
+        ["cheatsheets/git.md", ".sheetGrid .sheetBlock"],
+        ["practice", ".challengeGroup"],
+        ["me", ".revision-panel"],
+        ["sorting/radix", ".sorting-panel"],
+        ["lab/binary", ".labSplit .cm-content"],
+      ]) {
+        await go(path, selector);
+        if (path.startsWith("cheatsheets") && w === 390) {
+          await click(".sheetBrowse");
+          await wait(".sheetMain dialog[open] .sheetShelf");
+          await title("Close library");
+          await title("Menu");
+          await wait(".menuRoutes");
+          await title("Close menu");
+        }
+        await delay(100);
+        const outside = await page.evaluate(() =>
+          [
+            ...document.querySelectorAll(
+              "main > div, .labSplit > section, .readhero",
+            ),
+          ]
+            .filter(
+              (e) => e.getBoundingClientRect().right > window.innerWidth + 2,
+            )
+            .map((e) => e.className),
+        );
+        assert.deepEqual(outside, [], w + "px · " + path + " " + outside);
+      }
+    }
+    console.log("Mobile and tablet route checks passed");
   }
   assert.deepEqual(errors, []);
-  console.log("Mobile and tablet route checks passed");
 } finally {
   await browser?.close();
   server.kill();

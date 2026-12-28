@@ -613,3 +613,81 @@ html:has(dialog[open]) {
     clip-path: none;
   }
 }
+
+/* Full-bleed scene behind the live experiment, kept out of hit testing. */
+.app .cubeHero {
+  padding-block: clamp(60px, 6vw, 108px) clamp(108px, 9vw, 162px);
+}
+.cubeField {
+  left: calc(50% - 50vw);
+  width: 100vw;
+  background: var(--bg);
+  perspective: 580px;
+}
+.cubeStill {
+  position: absolute;
+  inset: -35% -45%;
+  transform: rotateX(56deg) rotateZ(-8deg);
+  background:
+    linear-gradient(var(--line2) 1px, transparent 1px) 0 0 / 54px 54px,
+    linear-gradient(90deg, var(--line2) 1px, transparent 1px) 0 0 / 54px 54px,
+    linear-gradient(var(--bg) 4px, transparent 4px) 0 0 / 54px 54px,
+    linear-gradient(90deg, var(--bg) 4px, transparent 4px) 0 0 / 54px 54px,
+    radial-gradient(ellipse 14% 11% at 58% 66%, var(--brand), transparent),
+    var(--panel);
+}
+.cubeShade {
+  background:
+    radial-gradient(
+      ellipse 47% 58% at 26% 47%,
+      var(--bg) 12%,
+      color-mix(in srgb, var(--bg) 78%, transparent) 55%,
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      var(--bg),
+      transparent 23%,
+      transparent 78%,
+      var(--bg) 100%
+    );
+}
+.app .cubeHero .demo {
+  box-shadow: 0 14px 42px #0004;
+}
+.cubeHero .secondary {
+  background: var(--panel);
+}
+.cubeHero .heroText p {
+  color: var(--muted);
+}
+.cubeToggle {
+  position: absolute;
+  bottom: 21px;
+  right: 0;
+  height: 34px;
+  width: 34px;
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  background: var(--panel);
+}
+.cubeToggle svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 820px) {
+  .app .cubeHero {
+    padding-block: 54px 78px;
+    gap: 75px;
+  }
+  .cubeShade {
+    background: linear-gradient(
+      to bottom,
+      var(--bg),
+      color-mix(in srgb, var(--bg) 83%, transparent) 28%,
+      transparent 51%,
+      transparent 85%,
+      var(--bg)
+    );
+  }
+}
