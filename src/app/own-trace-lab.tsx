@@ -13,6 +13,16 @@ import {
 } from "./own-trace";
 import { runPython } from "./pyodide-run";
 import type { Run } from "./studio/sandbox";
+import {
+  findFailureFrame,
+  generateEdgeCases,
+  oneLineDiagnosis,
+  pickBreakCandidate,
+  type BreakResult,
+} from "./failure";
+import { shareReplay } from "./replay-share";
+
+type Once = { run: Run | null; error: string | null };
 
 const PY_EXAMPLE = `def solve(data):
     nums = data["nums"]
@@ -64,61 +74,181 @@ export default function OwnTraceLab() {
     setPos(0);
   }
 
-  async function trace() {
-    setBusy(true);
-    setError("");
-    setRun(null);
-    setPos(0);
+  const [diagnosis, setDiagnosis] = useState("");
+  const [shareNote, setShareNote] = useState("");
+
+  /** One trace of (code, input) in the current language. Never throws. */
+  async function runOnce(forCode: string, forInput: string): Promise<Once> {
     try {
-      let data: unknown;
-      try {
-        data = JSON.parse(inputText);
-      } catch {
-        throw Error("Input is not valid JSON.");
-      }
-      const lineCount = code.split("\n").length;
+      const lineCount = forCode.split("\n").length;
       if (lang === "python") {
-        const out = await runPython(buildPythonTraceScript(code, inputText));
+        const out = await runPython(buildPythonTraceScript(forCode, forInput));
         const parsed = parsePythonTraceOutput(out.stdout);
-        if (parsed.error && parsed.frames.length === 0) {
-          throw Error(
-            parsed.error + (parsed.log ? "\n" + parsed.log : ""),
-          );
-        }
-        setRun(
-          framesToRun(
+        if (parsed.error && parsed.frames.length === 0)
+          return {
+            run: null,
+            error: parsed.error + (parsed.log ? "\n" + parsed.log : ""),
+          };
+        return {
+          run: framesToRun(
             parsed.frames,
             lineCount,
             parsed.result,
             parsed.log,
             Boolean(parsed.error),
           ),
-        );
-        if (parsed.error) {
-          setError(parsed.error + " — showing the partial trace.");
-        }
-      } else {
-        const raw = await execute(
-          buildJavaScriptHarness(code, data),
-          null,
-          0,
-          true,
-        );
-        setRun(
-          framesToRun(
-            runToFrames(raw),
-            lineCount,
-            raw.result,
-            raw.log,
-            raw.truncated,
-          ),
-        );
+          error: parsed.error,
+        };
       }
-      setSeq((s) => s + 1);
+      let data: unknown;
+      try {
+        data = JSON.parse(forInput);
+      } catch {
+        return { run: null, error: "Input is not valid JSON." };
+      }
+      const raw = await execute(buildJavaScriptHarness(forCode, data), null, 0, true);
+      return {
+        run: framesToRun(
+          runToFrames(raw),
+          lineCount,
+          raw.result,
+          raw.log,
+          raw.truncated,
+        ),
+        error: null,
+      };
     } catch (e) {
-      setError(String((e as Error)?.message || e));
-    } finally {
+      return { run: null, error: String((e as Error)?.message || e) };
+    }
+  }
+
+  function failureOf(r: Run | null) {
+    if (!r) return null;
+    const frames = r.events.map((e) => ({
+      type: e.type,
+      message: e.message,
+      line: e.line || e.source,
+    }));
+    const hit = findFailureFrame(frames, { truncated: r.truncated });
+    return hit
+      ? { ...hit, text: oneLineDiagnosis(frames[hit.index], hit.reason) }
+      : null;
+  }
+
+  function showRun(r: Run, note?: string) {
+    setRun(r);
+    setSeq((s) => s + 1);
+    const f = failureOf(r);
+    if (f) {
+      setPos(f.index);
+      setDiagnosis((note ? note + " — " : "") + f.text);
+    } else {
+      setPos(0);
+      setDiagnosis(note || "");
+    }
+  }
+
+  async function trace() {
+    setBusy(true);
+    setError("");
+    setDiagnosis("");
+    setShareNote("");
+    setRun(null);
+    setPos(0);
+    try {
+      JSON.parse(inputText);
+    } catch {
+      setError("Input is not valid JSON.");
       setBusy(false);
+      return;
+    }
+    const { run: r, error: err } = await runOnce(code, inputText);
+    if (!r) setError(err || "Trace failed.");
+    else {
+      showRun(r);
+      if (err) setError(err + " — showing the partial trace.");
+    }
+    setBusy(false);
+  }
+
+  function jumpToFailure() {
+    const f = failureOf(run);
+    if (!f) return;
+    setPos(f.index);
+    setDiagnosis(f.text);
+  }
+
+  /** Deterministic edge-case sweep: run every candidate, inspect the worst. */
+  async function breakCode() {
+    setBusy(true);
+    setError("");
+    setShareNote("");
+    let parsedInput: unknown;
+    try {
+      parsedInput = JSON.parse(inputText);
+    } catch {
+      setError("Input is not valid JSON.");
+      setBusy(false);
+      return;
+    }
+    const candidates = generateEdgeCases(parsedInput);
+    if (!candidates.length) {
+      setError(
+        "No array found in the input to mutate — add one (e.g. \"nums\": [...]).",
+      );
+      setBusy(false);
+      return;
+    }
+    const results: (BreakResult & { run: Run | null })[] = [];
+    for (const c of candidates) {
+      const { run: r, error: err } = await runOnce(code, JSON.stringify(c.input));
+      results.push({
+        name: c.name,
+        input: c.input,
+        failed: !r || Boolean(err) || r.truncated,
+        frames: r ? r.events.length : 0,
+        ...(err ? { error: err } : {}),
+        run: r,
+      });
+    }
+    const pick = pickBreakCandidate(results);
+    const winner = results[pick];
+    setInputText(JSON.stringify(winner.input, null, 2));
+    const anyFailed = results.some((r) => r.failed);
+    const verdict = anyFailed
+      ? "Break-Your-Code: smallest failing input is the " + winner.name + " case"
+      : "Break-Your-Code: nothing failed — worst case is " +
+        winner.name +
+        " (" +
+        winner.frames +
+        " frames)";
+    if (winner.run) showRun(winner.run, verdict);
+    else {
+      setRun(null);
+      setDiagnosis(verdict + (winner.error ? " — " + winner.error : ""));
+    }
+    setBusy(false);
+  }
+
+  async function share() {
+    setShareNote("Copying link…");
+    const outcome = await shareReplay({
+      kind: "trace",
+      targetId: lang,
+      title: "Trace replay · " + lang,
+      codeSnapshot: code,
+      inputJson: inputText.length <= 4096 ? inputText : "{}",
+      statsJson: JSON.stringify({
+        lang,
+        frames: run ? run.events.length : 0,
+        failed: run ? run.truncated : false,
+      }),
+    });
+    try {
+      await navigator.clipboard.writeText(outcome.url);
+      setShareNote("Replay link copied: " + outcome.url);
+    } catch {
+      setShareNote("Replay link: " + outcome.url);
     }
   }
 
@@ -176,11 +306,33 @@ export default function OwnTraceLab() {
         <button className="primary" disabled={busy} onClick={trace}>
           {busy ? "Tracing…" : "Trace my code"}
         </button>{" "}
+        <button className="secondary" disabled={busy || !run} onClick={jumpToFailure}>
+          Jump to failure
+        </button>{" "}
+        <button className="secondary" disabled={busy} onClick={breakCode}>
+          Break your code
+        </button>{" "}
+        <button className="secondary" disabled={busy || !run} onClick={share}>
+          Share replay
+        </button>{" "}
         <small>
           Up to {OWN_TRACE_FRAME_CAP} frames. Keep inputs small; if the
-          partial trace stops early, the limit was hit.
+          partial trace stops early, the limit was hit. Break sweeps eight
+          deterministic edge cases inside the sandbox bounds and opens the
+          smallest failing input at the exact breaking frame.
         </small>
       </div>
+      {diagnosis && (
+        <p className="failureBanner" role="alert">
+          <small>FAILURE FRAME · STEP {pos + 1}</small>
+          {diagnosis}
+        </p>
+      )}
+      {shareNote && (
+        <p role="status">
+          <code>{shareNote}</code>
+        </p>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}

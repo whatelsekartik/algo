@@ -234,8 +234,8 @@ test("own-trace route is wired: page, menu, search, python+js engines", async ()
   assert.match(read("src/app/site-menu.tsx"), /\["trace-your-code", "Trace Your Code"\]/);
   assert.match(read("src/app/search-index.ts"), /id: "trace-your-code"/);
   const lab = read("src/app/own-trace-lab.tsx");
-  assert.match(lab, /buildPythonTraceScript\(code, inputText\)/);
-  assert.match(lab, /buildJavaScriptHarness\(code, data\)/);
+  assert.match(lab, /buildPythonTraceScript\(forCode, forInput\)/);
+  assert.match(lab, /buildJavaScriptHarness\(forCode, data\)/);
   assert.match(lab, /<Player/);
   const core = read("src/app/own-trace.ts");
   assert.match(core, /sys\.settrace/);

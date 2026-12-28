@@ -22,6 +22,29 @@ import {
   type RaceStep,
   type TrapStep,
 } from "./pattern-race-engine";
+import { firstDivergence } from "./failure";
+import { shareReplay } from "./replay-share";
+import { drawExportCard, downloadCanvasPng, opsSeries } from "./export-card";
+
+type ExpId = "brute" | "optimal" | "broken";
+const EXP_LABEL: Record<ExpId, string> = {
+  brute: "Brute force",
+  optimal: "Optimal",
+  broken: "Broken",
+};
+function runExp(
+  problem: ProblemId,
+  id: ExpId,
+  trap: number[],
+  iv: Interval[],
+  course: CourseInput,
+): RaceStep[] {
+  if (problem === "trap")
+    return (id === "brute" ? trapBrute(trap) : id === "broken" ? trapBroken(trap) : trapOptimal(trap)) as RaceStep[];
+  if (problem === "intervals")
+    return (id === "brute" ? intervalsBrute(iv) : id === "broken" ? intervalsBroken(iv) : intervalsOptimal(iv)) as RaceStep[];
+  return (id === "brute" ? courseBrute(course) : courseKahn(course, id === "broken")) as RaceStep[];
+}
 
 type ProblemId = "trap" | "intervals" | "course";
 type Variant = "optimal" | "broken";
@@ -81,7 +104,7 @@ const PROBLEMS: {
 
 /* ---------------- boards ---------------- */
 
-function TrapBoard({ step }: { step: TrapStep }) {
+export function TrapBoard({ step }: { step: TrapStep }) {
   const unit = 150 / Math.max(1, ...step.heights);
   return (
     <div>
@@ -117,7 +140,7 @@ function TrapBoard({ step }: { step: TrapStep }) {
   );
 }
 
-function IntervalBoard({ step }: { step: IntervalStep }) {
+export function IntervalBoard({ step }: { step: IntervalStep }) {
   const max = Math.max(step.maxEnd, 1);
   return (
     <div>
@@ -154,7 +177,7 @@ function IntervalBoard({ step }: { step: IntervalStep }) {
   );
 }
 
-function CourseBoard({ step, uid }: { step: CourseStep; uid: string }) {
+export function CourseBoard({ step, uid }: { step: CourseStep; uid: string }) {
   const cx = 170;
   const cy = 108;
   const radius = step.n <= 4 ? 66 : 78;
@@ -293,6 +316,11 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
     PROBLEMS.some((p) => p.id === initial) ? (initial as ProblemId) : "trap",
   );
   const [variant, setVariant] = useState<Variant>("optimal");
+  const [custom, setCustom] = useState(false);
+  const [laneA, setLaneA] = useState<ExpId>("brute");
+  const [laneB, setLaneB] = useState<ExpId>("optimal");
+  const [jumpNote, setJumpNote] = useState("");
+  const [shareNote, setShareNote] = useState("");
   const [predict, setPredict] = useState(false);
   const [tick, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -317,31 +345,22 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
 
   const meta = PROBLEMS.find((p) => p.id === problem)!;
 
-  const runs = useMemo(() => {
-    if (problem === "trap")
-      return {
-        leftSteps: trapBrute(trapInput) as RaceStep[],
-        rightSteps: (variant === "broken" ? trapBroken(trapInput) : trapOptimal(trapInput)) as RaceStep[],
-        expectedSteps: trapOptimal(trapInput) as RaceStep[],
-      };
-    if (problem === "intervals")
-      return {
-        leftSteps: intervalsBrute(ivInput) as RaceStep[],
-        rightSteps: (variant === "broken" ? intervalsBroken(ivInput) : intervalsOptimal(ivInput)) as RaceStep[],
-        expectedSteps: intervalsOptimal(ivInput) as RaceStep[],
-      };
-    return {
-      leftSteps: courseBrute(courseInput) as RaceStep[],
-      rightSteps: courseKahn(courseInput, variant === "broken") as RaceStep[],
-      expectedSteps: courseKahn(courseInput) as RaceStep[],
-    };
-  }, [problem, trapInput, ivInput, courseInput, variant]);
+  const leftId: ExpId = custom ? laneA : "brute";
+  const rightId: ExpId = custom ? laneB : variant === "broken" ? "broken" : "optimal";
+  const runs = useMemo(
+    () => ({
+      leftSteps: runExp(problem, leftId, trapInput, ivInput, courseInput),
+      rightSteps: runExp(problem, rightId, trapInput, ivInput, courseInput),
+      expectedSteps: runExp(problem, "optimal", trapInput, ivInput, courseInput),
+    }),
+    [problem, leftId, rightId, trapInput, ivInput, courseInput],
+  );
 
   const maxTick = Math.max(runs.leftSteps.length, runs.rightSteps.length) - 1;
   const clampedTick = Math.min(tick, maxTick);
 
   const quizKey = (side: "left" | "right", idx: number) =>
-    `${problem}:${side}:${variant}:${idx}`;
+    `${problem}:${side}:${leftId}:${rightId}:${idx}`;
   const leftStep = runs.leftSteps[Math.min(clampedTick, runs.leftSteps.length - 1)];
   const rightStep = runs.rightSteps[Math.min(clampedTick, runs.rightSteps.length - 1)];
   const pendingSide: "left" | "right" | null =
@@ -373,7 +392,7 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
     return { asked, right };
     // quizKey is deterministic from problem/variant/tick
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runs, answers, problem, variant]);
+  }, [runs, answers, problem, leftId, rightId]);
 
   // Predict mode gates playback derivatively: while a quiz is pending the
   // race is paused without an effect-driven state update.
@@ -391,7 +410,77 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
 
   function seek(n: number) {
     setPlaying(false);
+    setJumpNote("");
     setTick(Math.max(0, Math.min(maxTick, n)));
+  }
+  function laneLabel(id: ExpId) {
+    return id === "broken" ? meta.brokenLabel : id === "optimal" ? meta.optimalLabel : meta.bruteLabel;
+  }
+  function jumpToFailure() {
+    const shots: { lane: string; at: number; msg: string }[] = [];
+    if (leftId === "broken") {
+      const d = firstDivergence(runs.leftSteps, runs.expectedSteps);
+      if (d) shots.push({ lane: "left", at: d.index, msg: runs.leftSteps[d.index]?.message ?? "" });
+    }
+    if (rightId === "broken") {
+      const d = firstDivergence(runs.rightSteps, runs.expectedSteps);
+      if (d) shots.push({ lane: "right", at: d.index, msg: runs.rightSteps[d.index]?.message ?? "" });
+    }
+    if (!shots.length) return;
+    shots.sort((a, b) => a.at - b.at);
+    const first = shots[0];
+    setPlaying(false);
+    setTick(Math.min(first.at, maxTick));
+    setJumpNote(
+      "Jumped to first divergence (" + first.lane + " lane, tick " + (first.at + 1) + "): " + first.msg,
+    );
+  }
+  function exportCard() {
+    const leftFinal = runs.leftSteps.at(-1);
+    const rightFinal = runs.rightSteps.at(-1);
+    const canvas = drawExportCard({
+      title: meta.title,
+      subtitle: meta.source + " · " + meta.pattern,
+      left: {
+        label: laneLabel(leftId),
+        metric: (leftFinal?.ops ?? 0) + " ops",
+        series: opsSeries(runs.leftSteps.map((s) => s.ops)),
+      },
+      right: {
+        label: laneLabel(rightId),
+        metric: (rightFinal?.ops ?? 0) + " ops",
+        series: opsSeries(runs.rightSteps.map((s) => s.ops)),
+      },
+      footer: [
+        "left " + (leftFinal?.result ?? "") + " · right " + (rightFinal?.result ?? ""),
+        "same input, synchronized stepping · algoground.in",
+      ],
+    });
+    downloadCanvasPng(canvas, "arena-" + problem + ".png");
+  }
+  async function share() {
+    setShareNote("Copying link…");
+    const input =
+      problem === "trap" ? trapInput : problem === "intervals" ? ivInput : courseInput;
+    const outcome = await shareReplay({
+      kind: "arena",
+      targetId: problem,
+      title: meta.title + " race replay",
+      codeSnapshot: "",
+      inputJson: JSON.stringify(input),
+      statsJson: JSON.stringify({
+        left: leftId,
+        right: rightId,
+        leftOps: runs.leftSteps.at(-1)?.ops ?? 0,
+        rightOps: runs.rightSteps.at(-1)?.ops ?? 0,
+      }),
+    });
+    try {
+      await navigator.clipboard.writeText(outcome.url);
+      setShareNote("Replay link copied: " + outcome.url);
+    } catch {
+      setShareNote("Replay link: " + outcome.url);
+    }
   }
   function switchProblem(id: ProblemId) {
     setProblem(id);
@@ -427,16 +516,15 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
   const bothDone = clampedTick >= maxTick;
   const expected = runs.expectedSteps.at(-1)?.result;
   const rightFinal = runs.rightSteps.at(-1);
+  const leftFinal = runs.leftSteps.at(-1);
   const brokenMismatch =
-    variant === "broken" && bothDone && rightFinal?.result !== expected;
+    bothDone &&
+    ((leftId === "broken" && leftFinal?.result !== expected) ||
+      (rightId === "broken" && rightFinal?.result !== expected));
   const statsLine = bothDone
-    ? variant === "broken"
-      ? `Break & Fix verdict: broken answer “${rightFinal?.result}” ≠ expected “${expected}”. Flip Break back to Optimal and re-race.`
-      : `Race result: optimal took ${rightFinal?.ops} ops / ${runs.rightSteps.length} steps vs brute force ${runs.leftSteps.at(-1)?.ops} ops / ${runs.leftSteps.length} steps — same answer, ${
-          runs.leftSteps.length > 1
-            ? `${(runs.leftSteps.at(-1)!.ops / Math.max(1, rightFinal!.ops)).toFixed(1)}× fewer operations`
-            : "fewer operations"
-        }.`
+    ? brokenMismatch
+      ? `Break & Fix verdict: broken answer “${rightId === "broken" ? rightFinal?.result : leftFinal?.result}” ≠ expected “${expected}”. Jump to failure to see where it departs, then un-break it and re-race.`
+      : `Race result: ${laneLabel(rightId)} took ${rightFinal?.ops} ops / ${runs.rightSteps.length} steps vs ${laneLabel(leftId)} ${leftFinal?.ops} ops / ${runs.leftSteps.length} steps — same answer “${expected}”.`
     : null;
 
   const renderBoard = (step: RaceStep, side: "left" | "right"): ReactNode => {
@@ -490,6 +578,7 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
           <input
             type="checkbox"
             checked={variant === "broken"}
+            disabled={custom}
             onChange={(e) => {
               setVariant(e.target.checked ? "broken" : "optimal");
               setTick(0);
@@ -498,6 +587,61 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
           />{" "}
           Break the optimal solution
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={custom}
+            onChange={(e) => {
+              setCustom(e.target.checked);
+              setTick(0);
+              setPlaying(false);
+            }}
+          />{" "}
+          Custom race
+        </label>
+        {custom && (
+          <>
+            <label>
+              Lane A{" "}
+              <select
+                aria-label="Custom race lane A"
+                value={laneA}
+                onChange={(e) => {
+                  setLaneA(e.target.value as ExpId);
+                  setTick(0);
+                  setPlaying(false);
+                }}
+              >
+                {(["brute", "optimal", "broken"] as ExpId[]).map((id) => (
+                  <option key={id} value={id}>
+                    {EXP_LABEL[id]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Lane B{" "}
+              <select
+                aria-label="Custom race lane B"
+                value={laneB}
+                onChange={(e) => {
+                  setLaneB(e.target.value as ExpId);
+                  setTick(0);
+                  setPlaying(false);
+                }}
+              >
+                {(["brute", "optimal", "broken"] as ExpId[]).map((id) => (
+                  <option key={id} value={id}>
+                    {EXP_LABEL[id]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <span className="help">
+              both lanes run the same preset, stepping in sync
+            </span>
+          </>
+        )}
         {predict && quizStats.asked > 0 && (
           <span className="help">
             predictions: {quizStats.right}/{quizStats.asked} correct
@@ -614,19 +758,20 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
 
       <div className="race-grid">
         <Pane
-          title={meta.bruteLabel}
-          subtitle={meta.bruteComplex}
+          title={laneLabel(leftId)}
+          subtitle={leftId === "broken" ? "spot the bug · then un-break it" : leftId === "brute" ? meta.bruteComplex : meta.optimalComplex}
           steps={runs.leftSteps}
           tick={clampedTick}
+          broken={leftId === "broken"}
         >
           {(s) => renderBoard(s, "left")}
         </Pane>
         <Pane
-          title={variant === "broken" ? meta.brokenLabel : meta.optimalLabel}
-          subtitle={variant === "broken" ? "spot the bug · then un-break it" : meta.optimalComplex}
+          title={laneLabel(rightId)}
+          subtitle={rightId === "broken" ? "spot the bug · then un-break it" : rightId === "brute" ? meta.bruteComplex : meta.optimalComplex}
           steps={runs.rightSteps}
           tick={clampedTick}
-          broken={variant === "broken"}
+          broken={rightId === "broken"}
         >
           {(s) => renderBoard(s, "right")}
         </Pane>
@@ -635,7 +780,7 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
       {predict && pendingQuiz && pendingKey && (
         <section className="panel quiz-card" aria-live="polite">
           <small>
-            PREDICT THE NEXT STEP · {pendingSide === "left" ? "brute-force" : variant === "broken" ? "broken" : "optimal"} pane
+            PREDICT THE NEXT STEP · {pendingSide === "left" ? EXP_LABEL[leftId] : EXP_LABEL[rightId]} pane
           </small>
           <h3>{pendingQuiz.question}</h3>
           <div className="wrap">
@@ -667,6 +812,17 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
       {statsLine && (
         <p className={"race-verdict panel" + (brokenMismatch ? " mismatch" : "")} role="status">
           {statsLine}
+        </p>
+      )}
+      {jumpNote && (
+        <p className="failureBanner" role="alert">
+          <small>JUMP TO FAILURE</small>
+          {jumpNote}
+        </p>
+      )}
+      {shareNote && (
+        <p role="status">
+          <code>{shareNote}</code>
         </p>
       )}
 
@@ -705,6 +861,17 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
           </button>
           <button className="secondary" onClick={() => seek(maxTick)}>
             End
+          </button>
+          {(leftId === "broken" || rightId === "broken") && (
+            <button className="secondary" onClick={jumpToFailure}>
+              Jump to failure
+            </button>
+          )}
+          <button className="secondary" onClick={exportCard}>
+            Export card PNG
+          </button>
+          <button className="secondary" onClick={share}>
+            Share replay
           </button>
           <label>
             Speed{" "}
@@ -751,8 +918,13 @@ export default function PatternRaceLab({ initial }: { initial?: string }) {
           >
             {meta.pattern}
           </a>
-          . Coming next on this roadmap: recursion/DP-tree highlighting for
-          overlapping subproblems, and bring-your-own-code tracing.
+          . <strong>Custom race</strong> pits any two built-in experiments
+          (brute force, optimal, broken) on the same preset with synchronized
+          stepping; <strong>Jump to failure</strong> lands on the first tick
+          where a broken lane departs from the optimal trace;{" "}
+          <strong>Export card PNG</strong> downloads a shareable B/W summary,
+          and <strong>Share replay</strong> copies a link that re-runs this
+          exact race.
         </p>
       </article>
     </div>

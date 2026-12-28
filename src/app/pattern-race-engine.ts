@@ -61,6 +61,9 @@ export const TRAP_PRESETS = [
   { name: "Classic · [0,1,0,2,1,0,1,3,2,1,2,1]", input: "0,1,0,2,1,0,1,3,2,1,2,1" },
   { name: "Simple basin · [3,0,1,0,2]", input: "3,0,1,0,2" },
   { name: "No trap · [1,2,3,4]", input: "1,2,3,4" },
+  { name: "Duplicates flat · [4,4,0,4,4]", input: "4,4,0,4,4" },
+  { name: "Sorted rise · [1,2,3,4,5]", input: "1,2,3,4,5" },
+  { name: "Reverse slope · [9,7,5,3,1]", input: "9,7,5,3,1" },
 ];
 
 export function trapOptimal(heights: number[]): TrapStep[] {
@@ -370,6 +373,8 @@ export const INTERVAL_PRESETS = [
   { name: "Classic · 1-3, 2-6, 8-10, 15-18", input: "1-3,2-6,8-10,15-18" },
   { name: "Shuffled · 8-10, 1-3, 2-6, 15-18", input: "8-10,1-3,2-6,15-18" },
   { name: "Chain overlap · 1-4, 4-6, 5-9, 12-14", input: "1-4,4-6,5-9,12-14" },
+  { name: "Duplicates · 2-5, 2-5, 3-4", input: "2-5,2-5,3-4" },
+  { name: "Reverse order · 15-18, 8-10, 2-6, 1-3", input: "15-18,8-10,2-6,1-3" },
 ];
 
 const fmtIv = (iv: Interval) => `[${iv.start},${iv.end}]`;
@@ -556,6 +561,10 @@ export const COURSE_PRESETS: { name: string; input: CourseInput }[] = [
   {
     name: "Chain of five · 1←0, 2←1, 3←2, 4←3",
     input: { n: 5, req: [[1, 0], [2, 1], [3, 2], [4, 3]] },
+  },
+  {
+    name: "Fork-join · 3 needs 1 and 2, 4 needs 3",
+    input: { n: 5, req: [[1, 0], [2, 0], [3, 1], [3, 2], [4, 3]] },
   },
 ];
 

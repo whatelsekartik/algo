@@ -12,6 +12,9 @@ import type { Run } from "./sandbox";
 import { Operations } from "./operations";
 import Source from "./source";
 import { Bookmark, Play, RotateCcw, Maximize, Minimize } from "lucide-react";
+import { analyzeOverlap } from "./overlap";
+import { drawExportCard, downloadCanvasPng, opsSeries } from "../export-card";
+import { shareReplay } from "../replay-share";
 const print = (x: unknown) => JSON.stringify(x) ?? "undefined";
 type Replay = {
   run: Run;
@@ -46,7 +49,8 @@ function Workshop({
   const [layout, arrange] = useState("circle"),
     [selected, pick] = useState(0),
     [wide, expand] = useState(false),
-    [score, report] = useState("");
+    [score, report] = useState(""),
+    [shareNote, setShareNote] = useState("");
   const starter = challenge
     ? "function solve(input) {\n  // Return the requested value.\n}"
     : item.code;
@@ -337,6 +341,86 @@ function Workshop({
                   )}
                 </div>
               )}
+              <div className="wrap">
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    const events = replay.run.events;
+                    const ovl = analyzeOverlap(events);
+                    const cumulative = new Array(events.length).fill(0);
+                    let run = 0;
+                    const occByStep = new Map<number, number>();
+                    ovl.occurrences.forEach((o) =>
+                      occByStep.set(o.step, (occByStep.get(o.step) ?? 0) + 1),
+                    );
+                    events.forEach((_, i) => {
+                      run += occByStep.get(i) ?? 0;
+                      cumulative[i] = run;
+                    });
+                    downloadCanvasPng(
+                      drawExportCard({
+                        title: item.name,
+                        subtitle: item.category + " · " + item.mode,
+                        left: {
+                          label: "TRACE EVENTS",
+                          metric: events.length + " steps",
+                          series: opsSeries(events.map((_, i) => i + 1)),
+                        },
+                        right: {
+                          label: "SUBPROBLEM CALLS",
+                          metric: ovl.counts.callsSaved + " saved",
+                          series: opsSeries(cumulative),
+                        },
+                        footer: [
+                          "total " +
+                            ovl.counts.total +
+                            " · recomputed " +
+                            ovl.counts.recomputed +
+                            " · cache hits " +
+                            ovl.counts.cacheHits +
+                            " · " +
+                            item.complexity.time,
+                          "result " + print(replay.run.result).slice(0, 80),
+                        ],
+                      }),
+                      "studio-" + item.id + ".png",
+                    );
+                  }}
+                >
+                  Export card PNG
+                </button>
+                <button
+                  className="secondary"
+                  onClick={async () => {
+                    setShareNote("Copying link…");
+                    const ovl = analyzeOverlap(replay.run.events);
+                    const outcome = await shareReplay({
+                      kind: "studio",
+                      targetId: item.id,
+                      title: item.name + " replay",
+                      codeSnapshot: replay.code,
+                      inputJson: replay.raw,
+                      statsJson: JSON.stringify({
+                        events: replay.run.events.length,
+                        overlap: ovl.counts,
+                      }),
+                    });
+                    try {
+                      await navigator.clipboard.writeText(outcome.url);
+                      setShareNote("Replay link copied: " + outcome.url);
+                    } catch {
+                      setShareNote("Replay link: " + outcome.url);
+                    }
+                  }}
+                >
+                  Share replay
+                </button>
+                {shareNote && (
+                  <small role="status">
+                    <code>{shareNote}</code>
+                  </small>
+                )}
+              </div>
               <Player
                 key={replay.seq + "-" + locked}
                 view={item.view}

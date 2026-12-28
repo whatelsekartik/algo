@@ -14,6 +14,46 @@ import type { Mode } from "./model";
 import { PatternScene } from "./packs/renderers";
 import type { View } from "./packs/define";
 import { Chart } from "../lab";
+import dynamic from "next/dynamic";
+import {
+  analyzeOverlap,
+  cellStatus,
+  type OverlapAnalysis,
+} from "./overlap";
+import { callsToCity, tableToTerrain } from "./layout3d";
+
+const Scene3D = dynamic(() => import("./scene3d"), {
+  ssr: false,
+  loading: () => <p className="help">Loading 3D scene…</p>,
+});
+
+/** Live overlap counters + grayscale legend (shape, not color, encodes status). */
+export function OverlapMeter({ overlap }: { overlap: OverlapAnalysis }) {
+  const c = overlap.counts;
+  if (!c.total) return null;
+  return (
+    <div className="ovlMeter" role="status" aria-label="Overlapping subproblem counters">
+      <span>
+        Total Calls <b>{c.total}</b>
+      </span>
+      <span>
+        Recomputed <b>{c.recomputed}</b>
+      </span>
+      <span>
+        Cache Hits <b>{c.cacheHits}</b>
+      </span>
+      <span>
+        Calls Saved <b>{c.callsSaved}</b>
+      </span>
+      <span className="ovlLegend">
+        <i className="ovlSw ovl-compute" /> first compute
+        <i className="ovlSw ovl-recompute" /> recompute
+        <i className="ovlSw ovl-hit" /> cache hit
+        <i className="ovlSw ovl-shared" /> shared cell
+      </span>
+    </div>
+  );
+}
 const label = (x: Scalar) => (x === null ? "·" : String(x));
 function Strip({
   values,
@@ -50,7 +90,7 @@ function Strip({
     </div>
   );
 }
-function Matrix({ s }: { s: State }) {
+function Matrix({ s, overlap }: { s: State; overlap?: OverlapAnalysis }) {
   const [pin, select] = useState("");
   const last = s.event.cell?.at.join() ?? "";
   const key = s.cells.has(pin) ? pin : last,
@@ -79,12 +119,14 @@ function Matrix({ s }: { s: State }) {
               {row.map((v, j) => {
                 const id = i + "," + j,
                   k = i * row.length + j;
-                const style =
+                const base =
                   key === id || s.active.includes(k)
                     ? "hot"
                     : deps.has(id) || s.fixed.includes(k)
                       ? "depends"
                       : "";
+                const ovl = overlap ? cellStatus(overlap, id) : null;
+                const style = ovl ? (base + " ovl-" + ovl).trim() : base;
                 return (
                   <td key={id} className={style}>
                     {s.cells.has(id) ? (
@@ -127,22 +169,71 @@ export function SceneView({
   view,
   layout,
   pick,
+  overlap,
 }: {
   s: State;
   mode: Mode | string;
   view?: View;
   layout?: string;
   pick?: (i: number) => void;
+  overlap?: OverlapAnalysis;
 }) {
+  const [dim, setDim] = useState<"2d" | "3d">("2d");
+  const eligible =
+    mode === "calls" || mode === "table" || view === "recursion";
+  const terrain = useMemo(
+    () => (eligible && (s.rows.length || s.board.length) ? tableToTerrain(s) : null),
+    [eligible, s],
+  );
+  const city = useMemo(
+    () => (eligible && s.nodes.length ? callsToCity(s.nodes, s.edges) : null),
+    [eligible, s],
+  );
+  const show3d = dim === "3d" && (terrain || city);
+  const matrixNode = <Matrix s={s} overlap={overlap} />;
   return (
     <>
+      {eligible && (terrain || city) && (
+        <div className="wrap dimToggle">
+          <button
+            className={"secondary" + (dim === "2d" ? " hot" : "")}
+            aria-pressed={dim === "2d"}
+            onClick={() => setDim("2d")}
+          >
+            2D blueprint
+          </button>
+          <button
+            className={"secondary" + (dim === "3d" ? " hot" : "")}
+            aria-pressed={dim === "3d"}
+            onClick={() => setDim("3d")}
+          >
+            3D {terrain ? "landscape" : "recursion city"}
+          </button>
+          <small className="help">
+            {terrain
+              ? "Height = cell value · ink ridge = backtracking path"
+              : "Duplicates stack · dashed = recompute · dotted wireframe = cache hit"}
+          </small>
+        </div>
+      )}
       <div className="scene plot">
-        {view ? (
+        {show3d ? (
+          terrain ? (
+            <Scene3D kind="table" terrain={terrain} />
+          ) : (
+            <Scene3D
+              kind="city"
+              city={city!}
+              marks={overlap?.nodeMarks}
+            />
+          )
+        ) : view ? (
           <PatternScene
             s={s}
             view={view}
             mode={mode}
-            matrix={<Matrix s={s} />}
+            matrix={matrixNode}
+            overlap={overlap}
           />
         ) : (
           <>
@@ -159,7 +250,7 @@ export function SceneView({
                 pick={pick}
               />
             )}
-            {(s.rows.length > 0 || s.board.length > 0) && <Matrix s={s} />}
+            {(s.rows.length > 0 || s.board.length > 0) && matrixNode}
             {mode === "ring" ? (
               <div className="ring">
                 {s.values.map((v, i) => {
@@ -228,6 +319,7 @@ export function SceneView({
           </>
         )}
       </div>
+      {overlap && <OverlapMeter overlap={overlap} />}
       <div className="inspector">
         {view !== "buffer" &&
           (s.stack.length > 0 || mode === "calls" || mode === "memory") && (
@@ -284,6 +376,13 @@ export function Player({
   const p = Math.max(0, Math.min(last, pos)),
     s = track.at(p + 1),
     ev = s.event;
+  const overlap = useMemo(
+    () =>
+      mode === "calls" || mode === "table" || view === "recursion"
+        ? analyzeOverlap(track.events.slice(0, p + 1))
+        : undefined,
+    [track, p, mode, view],
+  );
   function seek(i: number) {
     play(false);
     move(Math.max(0, Math.min(locked ? p : last, i)));
@@ -329,7 +428,7 @@ export function Player({
         }
       }}
     >
-      <SceneView view={view} s={s} mode={mode} layout={layout} pick={pick} />
+      <SceneView view={view} s={s} mode={mode} layout={layout} pick={pick} overlap={overlap} />
       <div className="deck wrap">
         <button title="Beginning" className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100" disabled={!p} onClick={() => seek(0)}>
           <SkipBack />

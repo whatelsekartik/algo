@@ -1,6 +1,11 @@
 import { useId, useEffect, useRef, type ReactNode } from "react";
 import { Network } from "../network";
 import type { State, Scalar } from "../events";
+import {
+  canonicalKey,
+  parseCallTag,
+  type OverlapAnalysis,
+} from "../overlap";
 import type { View } from "./define";
 
 const pointers = [
@@ -221,19 +226,46 @@ function Canvas({
     return <Network s={s} layout={mode === "tree" ? "tree" : "circle"} />;
   return <Range s={s} />;
 }
-function Calls({ s, matrix }: { s: State; matrix: ReactNode }) {
+function Calls({
+  s,
+  matrix,
+  overlap,
+}: {
+  s: State;
+  matrix: ReactNode;
+  overlap?: OverlapAnalysis;
+}) {
   if (s.rows.length || s.board.length) return matrix;
-  if (s.nodes.length) return <Network s={s} layout="tree" />;
+  if (s.nodes.length)
+    return (
+      <Network
+        s={s}
+        layout="tree"
+        marks={overlap ? new Map(overlap.nodeMarks) : undefined}
+      />
+    );
   return (
     <>
       <Range s={s} />
       <div className="packCalls">
-        {s.stack.map((entry, i) => (
-          <code key={i} style={{ marginLeft: i * 14 }}>
-            {i > 0 ? "↳ " : ""}
-            {format(entry)}
-          </code>
-        ))}
+        {s.stack.map((entry, i) => {
+          const parsed =
+            typeof entry === "string" ? parseCallTag(entry) : null;
+          const status = parsed
+            ? overlap?.byKey.get(canonicalKey(parsed.fn, parsed.args))
+            : undefined;
+          return (
+            <code
+              key={i}
+              style={{ marginLeft: i * 14 }}
+              className={status ? "ovl-" + status : undefined}
+              title={status ? "subproblem: " + status : undefined}
+            >
+              {i > 0 ? "↳ " : ""}
+              {format(entry)}
+            </code>
+          );
+        })}
       </div>
     </>
   );
@@ -243,11 +275,13 @@ export function PatternScene({
   mode,
   view,
   matrix,
+  overlap,
 }: {
   s: State;
   mode: string;
   view: View;
   matrix: ReactNode;
+  overlap?: OverlapAnalysis;
 }) {
   return (
     <div data-view={view} className="packScene">
@@ -260,7 +294,7 @@ export function PatternScene({
       ) : view === "canvas" ? (
         <Canvas s={s} mode={mode} matrix={matrix} />
       ) : (
-        <Calls s={s} matrix={matrix} />
+        <Calls s={s} matrix={matrix} overlap={overlap} />
       )}
       {view !== "buffer" && <Tray name="Work buffer" items={s.aux} />}
     </div>

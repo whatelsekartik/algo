@@ -32,10 +32,13 @@ export function Network({
   s,
   layout = "circle",
   pick,
+  marks,
 }: {
   s: State;
   layout?: string;
   pick?: (i: number) => void;
+  /** Per-node overlap status: compute=solid, recompute=dashed, hit=dotted. */
+  marks?: Map<number, string>;
 }) {
   const n = s.nodes.length;
   const pts: Point[] =
@@ -142,8 +145,15 @@ export function Network({
             <circle
               r="21"
               fill={s.current.includes(i) ? "var(--tint)" : "var(--surface)"}
-              strokeWidth="2.5"
+              strokeWidth={marks?.get(i) === "recompute" ? "4" : "2.5"}
               stroke={color}
+              strokeDasharray={
+                marks?.get(i) === "recompute"
+                  ? "7 3"
+                  : marks?.get(i) === "hit"
+                    ? "2 3"
+                    : undefined
+              }
             />
             <text fill="var(--ink)">{String(v)}</text>
             {s.labels[i] != null && (

@@ -82,6 +82,21 @@ export const subscriptions = pgTable(
     index("subscriptions_user").on(t.userId, t.updatedAt),
   ],
 );
+export const replays = pgTable(
+  "replays",
+  {
+    id: text().primaryKey(),
+    kind: text().notNull(),
+    targetId: text().notNull(),
+    title: text().notNull(),
+    codeSnapshot: text().notNull(),
+    inputJson: text().notNull(),
+    statsJson: text().notNull(),
+    userId: text().references(() => profiles.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("replays_created").on(t.createdAt)],
+);
 export const webhookEvents = pgTable("webhook_events", {
   eventId: text().primaryKey(),
   provider: text().notNull(),
