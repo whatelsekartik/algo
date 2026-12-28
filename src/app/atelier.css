@@ -86,7 +86,6 @@ body {
   display: inline-grid;
   vertical-align: bottom;
   overflow: hidden;
-  max-width: 100%;
   padding-bottom: 0.12em;
   margin-bottom: -0.12em;
 }
@@ -637,6 +636,7 @@ html:has(dialog[open]) {
 /* Full-bleed scene behind the live experiment, kept out of hit testing. */
 .app .cubeHero {
   padding-block: clamp(60px, 6vw, 108px) clamp(108px, 9vw, 162px);
+  overflow-x: clip;
 }
 .cubeField {
   left: calc(50% - 50vw);
