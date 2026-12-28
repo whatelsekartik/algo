@@ -291,6 +291,22 @@ function Workshop({
           )}
           {replay && (
             <>
+              <Player
+                key={replay.seq + "-" + locked}
+                view={item.view}
+                locked={locked}
+                run={replay.run}
+                mode={item.mode}
+                layout={layout}
+                pick={graph && replay.raw === raw ? pick : undefined}
+                pos={pos}
+                move={move}
+                lines={replay.code === item.code ? item.pseudocode : []}
+                onPredict={(hit) =>
+                  save("prediction-" + item.id, hit ? "hit" : "miss")
+                }
+              />
+              <details className="replayOptions" open={locked || undefined}><summary>Prediction, export and sharing</summary>
               {replay.run.events.length > 1 && (
                 <div className="wrap inset">
                   <button
@@ -421,21 +437,7 @@ function Workshop({
                   </small>
                 )}
               </div>
-              <Player
-                key={replay.seq + "-" + locked}
-                view={item.view}
-                locked={locked}
-                run={replay.run}
-                mode={item.mode}
-                layout={layout}
-                pick={graph && replay.raw === raw ? pick : undefined}
-                pos={pos}
-                move={move}
-                lines={replay.code === item.code ? item.pseudocode : []}
-                onPredict={(hit) =>
-                  save("prediction-" + item.id, hit ? "hit" : "miss")
-                }
-              />
+              </details>
               {data["prediction-" + item.id] === "miss" && (
                 <p className="help" role="status">
                   Your last prediction on this lab missed — it is saved to

@@ -67,37 +67,6 @@ export default function AlgorithmIndex() {
           </p>
         </div>
       </div>
-      <div className="vendor-filter">
-        <input
-          aria-label="Filter algorithms"
-          placeholder="Filter by name, family, or complexity…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <small>{filtered.length + interactive.length} matches</small>
-      </div>
-      <div
-        className="wrap catalogFilter"
-        role="group"
-        aria-label="Algorithm family"
-      >
-        {[
-          "All",
-          ...new Set([
-            ...experiments.map((x) => x.category),
-            ...Object.values(familyNames),
-          ]),
-        ].map((f) => (
-          <button
-            key={f}
-            className={family === f ? "primary" : "secondary"}
-            aria-pressed={family === f}
-            onClick={() => setFamily(f)}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
       {family === "All" && !q && (
         <div className="featured">
           {["dijkstra", "coins", "avl"].map((id, i) => (
@@ -197,6 +166,39 @@ export default function AlgorithmIndex() {
           ))}
         </div>
       )}
+      <div className="vendor-filter">
+        <input
+          aria-label="Filter algorithms"
+          placeholder="Filter by name, family, or complexity…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <small>{filtered.length + interactive.length} matches</small>
+      </div>
+      <details className="familyPicker"><summary>Algorithm family · {family}</summary>
+      <div
+        className="wrap catalogFilter"
+        role="group"
+        aria-label="Algorithm family"
+      >
+        {[
+          "All",
+          ...new Set([
+            ...experiments.map((x) => x.category),
+            ...Object.values(familyNames),
+          ]),
+        ].map((f) => (
+          <button
+            key={f}
+            className={family === f ? "primary" : "secondary"}
+            aria-pressed={family === f}
+            onClick={() => setFamily(f)}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+</details>
       {interactive.length > 0 && (
         <section className="experimentList">
           <h2>Editable experiments</h2>

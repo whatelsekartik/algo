@@ -136,6 +136,8 @@ export default function Practice({
         typeof window !== "undefined" &&
         window.matchMedia("(max-width:820px)").matches,
     );
+  const [filtersOpen,setFiltersOpen] = useState(false);
+  const activeFilters=[topic,level,path,status].filter(value=>value!=="All").length;
   const rows = sets[tab],
     categories = [...new Set(rows.map((x) => x.category))],
     levels = [...new Set(rows.map((x) => x.difficulty))];
@@ -283,7 +285,8 @@ export default function Practice({
             <Undo2 />
           </button>
         </div>
-        <div className="deskFilters">
+        <button className="secondary phoneFilters" aria-controls="practice-filters" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(!filtersOpen)}>Filters{activeFilters ? ` (${activeFilters})` : ""}</button>
+        <div id="practice-filters" className="deskFilters" data-expanded={filtersOpen}>
           <select
             aria-label="Topic"
             value={topic}
