@@ -63,11 +63,12 @@ test("library: LICENSE files are present with the expected license", () => {
 
 test("launch: GPL and unlicensed trees are absent from the commercial bundle", () => {
   // Removed before launch (see THIRD-PARTY-NOTICES.md): TheAlgorithms/JavaScript
-  // and Fechin cheatsheets are GPL-3.0; the Intern Prep Series has no license;
-  // cp-algorithms and doocs are CC-BY-SA-4.0 and are linked upstream instead.
+  // and the Fechin cheatsheets are GPL-3.0; the Intern Prep Series has no
+  // license; cp-algorithms and doocs are CC-BY-SA-4.0 and are linked upstream
+  // instead. (The cheat-sheet slot is now filled by the MIT-licensed
+  // rstacruz pin — see tests/vendored-collections.mjs.)
   for (const slug of [
     "ta-javascript",
-    "cheatsheets",
     "intern-prep-series-25",
     "cp-algorithms",
     "doocs",

@@ -51,6 +51,7 @@ const resources = [
   ["Concept map", "#concept-map"],
   ["Contest ladder", "#contest"],
   ["Company archive", "#interview-questions"],
+  ["Cheat sheets", "#cheatsheets"],
 ];
 const core = course.map((x) => ({
   id: x.id,

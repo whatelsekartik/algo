@@ -12,7 +12,7 @@ export const slugify = (s: string) =>
     .replace(/\s+/g, "-");
 const titleOf = (s: string) =>
   s
-    .replace(/\s*\{[.#][^{}]*\}\s*$/, "")
+    .replace(/\s*\{[:.#][^{}]*\}\s*$/, "")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[*\x60]/g, "")
     .trim();
@@ -69,7 +69,12 @@ export function splitSheet(source: string) {
       }
       line = line.slice(line.indexOf("-->") + 3);
     }
-    if (/^\s*\{[.#][^{}]*\}\s*$/.test(line)) continue;
+    // Hexo ({.row}) and kramdown ({: .intro}) attribute lines, plus any
+    // Liquid/Jekyll tag line ({% ... %}), carry no reader content. The
+    // closing brace is optional: spacemacs.md ships one unclosed
+    // "{: .-shortcuts" line in the MIT snapshot.
+    if (/^\s*\{[:.#][^{}]*\}?\s*$/.test(line)) continue;
+    if (/^\s*\{%[^%]*%\}\s*$/.test(line)) continue;
     const heading = line.match(/^(#{1,3})\s+(.+)/);
     if (heading) {
       flush();
@@ -83,7 +88,8 @@ export function splitSheet(source: string) {
     body.push(
       line
         .replace(/<\/?(?:yel|red|green|blue|kbd|sup|sub)>/gi, "")
-        .replace(/<br\s*\/?>/gi, " · "),
+        .replace(/<br\s*\/?>/gi, " · ")
+        .replace(/\s*\{:[^{}]*\}\s*$/, ""),
     );
   }
   flush();

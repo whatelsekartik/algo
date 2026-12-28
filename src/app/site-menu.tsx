@@ -8,10 +8,19 @@ import {
   Network,
   Braces,
   Boxes,
+  Terminal,
 } from "lucide-react";
 import { Logo } from "./art";
 
 const picks = [
+  [
+    "Bash",
+    "Shell",
+    "Variables, loops, conditionals and one-liners.",
+    "cheatsheets/bash.md",
+    "Cheat sheet",
+    Terminal,
+  ],
   [
     "Dijkstra",
     "Graphs",
@@ -108,6 +117,7 @@ export function SiteMenu({
           <small>Resources</small>
           {[
             ["concept-map", "Concept Map"],
+            ["cheatsheets", "Cheat Sheets"],
             ["interview-questions", "Company Archive"],
             ["library", "Reference Library"],
             ["trace-your-code", "Trace Your Code"],

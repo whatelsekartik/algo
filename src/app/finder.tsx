@@ -6,6 +6,7 @@ import { course, paths, groups } from "./course";
 import { languageTopics, languageNames } from "./language-content";
 import { focusLessons } from "./language-focus-content";
 import { interviewCompanies } from "./interview-questions-data";
+import { cheatsheets } from "./cheatsheets-data";
 import { program } from "./programs";
 import { allExperiments as experiments } from "./studio/registry";
 import { destinations } from "./search-index";
@@ -72,6 +73,13 @@ languageNames.forEach((l, i) =>
     ),
   ),
 );
+for (const sheet of cheatsheets)
+  add(
+    "Reference",
+    sheet.title,
+    "cheatsheets/" + encodeURIComponent(sheet.slug + ".md"),
+    sheet.tags.join(" "),
+  );
 for (const company of interviewCompanies)
   if (company.path)
     add(

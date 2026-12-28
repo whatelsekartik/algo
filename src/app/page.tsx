@@ -51,6 +51,9 @@ const Finder = dynamic(() => import("./finder"));
 
 import { parseRevision } from "./revision";
 import RevisionPanel from "./revision-panel";
+const CheatsheetsDoc = dynamic(() => import("./cheatsheets"), {
+  loading: () => <MorphLoader label="cheat sheets" />,
+});
 const InterviewQuestionsDoc = dynamic(() => import("./interview-questions"), {
   loading: () => <MorphLoader label="the interview question bank" />,
 });
@@ -407,6 +410,7 @@ export default function App() {
           page === "correctness" ||
           page === "patterns" ||
           page === "concept-map" ||
+          page === "cheatsheets" ||
           page === "interview-questions" ||
           page === "trace-your-code" ||
           page === "credits" ||
@@ -532,7 +536,11 @@ export default function App() {
   }
   return (
     <div
-      className={"app" + (light ? " light" : "")}
+      className={
+        "app" +
+        (light ? " light" : "") +
+        (page === "cheatsheets" ? " sheetMode" : "")
+      }
     >
       <div aria-hidden="true" className="h-[74px]" />
       {menu && (
@@ -739,6 +747,7 @@ export default function App() {
                       <a href="#concept-map">Concept map</a>
                       <a href="#algorithms">Visual Lab</a>
                       <a href="#contest">Contest ladder</a>
+                      <a href="#cheatsheets">Cheat sheets</a>
                       <a href="#interview-questions">Company archive</a>
                       <a href="#library">Reference library</a>
                     </div>
@@ -992,6 +1001,8 @@ export default function App() {
           <SortingLab key={slug} start={slug} />
         ) : page === "segment" ? (
           <SegmentLab />
+        ) : page === "cheatsheets" ? (
+          <CheatsheetsDoc doc={vendoredPath(slug)} />
         ) : page === "interview-questions" ? (
           <InterviewQuestionsDoc doc={vendoredPath(slug)} />
         ) : page === "trace-your-code" ? (
