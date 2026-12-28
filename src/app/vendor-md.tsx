@@ -7,7 +7,7 @@ import { ReadingBanner, ReaderTools, CopyBlock } from "./reading";
  * pinned upstream revision — see THIRD-PARTY-NOTICES.md.
  */
 import { useEffect, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, {type Components} from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowUpRight, FileCode, FileText } from "lucide-react";
 
@@ -110,11 +110,13 @@ export function Markdown({
   files,
   path,
   text,
+  overrides,
 }: {
   collection: Collection;
   files: Set<string>;
   path: string;
   text: string;
+  overrides?:Components;
 }) {
   return (
     <ReactMarkdown
@@ -160,9 +162,10 @@ export function Markdown({
             </span>
           );
         },
+        ...overrides,
       }}
     >
-      {stripHexoAttrs(text)}
+      {overrides ? text : stripHexoAttrs(text)}
     </ReactMarkdown>
   );
 }

@@ -166,7 +166,7 @@ export function ReadingBanner({
     </header>
   );
 }
-function Warmup({ initial }: { initial: string }) {
+export function Warmup({ initial }: { initial: string }) {
   const [id, choose] = useState(initial);
   const frames = trace(
     id,

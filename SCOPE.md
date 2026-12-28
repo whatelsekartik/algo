@@ -54,4 +54,6 @@ Limits favor legibility. Graphs allow 1–10 vertices and 30 distinct edges, wit
 
 Practice results are for private self-study. Core evaluation uses 10 or 12 inputs. The 81 extra challenges use 190 published examples in total, with exact serialized output comparisons and specified reference ordering. Passing does not establish general correctness. Progress history is per account. The revision scheduler covers core lessons, with separate retry lists for experiments.
 
+Use the quick access bar to open the concept map, graph editor, internship series, cheat sheets or company archive. The menu opens a larger directory with featured experiments and references. Cheat sheets open on Git by default. Select a sheet, press `/` to search its topics and commands, then copy snippets or print the filtered view. Stars stay in this browser. The original deep links and pinned source links still work.
+
 The three existing snapshots include 217 cheat sheets, 40 prep days, 24 interview reports and 365 company entries, 364 with local files. They are historical materials. Reports do not establish current interview policy or question frequency. The reader's animated exercises are original teaching aids, independent of upstream code. See [Third-party notices](THIRD-PARTY-NOTICES.md) before redistribution.

@@ -1,0 +1,937 @@
+/* Site-wide resource rail */
+.app > nav:first-child {
+  z-index: 9;
+}
+.app > nav:first-child > .container {
+  height: 64px;
+}
+.toolrail {
+  background: color-mix(in srgb, var(--panel) 68%, var(--bg));
+  z-index: 3;
+}
+.toolinner {
+  width: min(91.6%, 1376px);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.5vw, 38px);
+  min-height: 46px;
+}
+.toolinner a,
+.toolinner small,
+.sheetDesk
+  :is(
+    .shelfName,
+    .lookup,
+    .shelfActions,
+    .shelfActions :where(label),
+    .sheetHead,
+    .sheetTools,
+    .sheetActions,
+    .sheetActions :where(a),
+    .sheetBlockTitle,
+    .sheetView,
+    .chapterBar,
+    .chapterTabs,
+    .sheetBrowse,
+    .shelfResults :where(a)
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.toolinner a {
+  font-weight: 520;
+  color: var(--muted);
+  font-size: 13px;
+  position: relative;
+  align-self: stretch;
+  white-space: nowrap;
+}
+.toolinner a b {
+  display: none;
+}
+.toolinner a:hover,
+.toolinner a[aria-current] {
+  color: var(--blue);
+}
+.toolinner a[aria-current]:after {
+  content: "";
+  height: 2px;
+  background: currentColor;
+  position: absolute;
+  bottom: -1px;
+  width: 100%;
+}
+.toolinner small {
+  margin-left: auto;
+  font: 11px "JetBrains Mono Variable";
+  color: var(--muted);
+}
+.toolinner small:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.syncAlert {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 5px 10px;
+  background: var(--surface);
+}
+@media (max-width: 980px) {
+  .toolinner {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .toolinner small {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .toolinner {
+    width: 96%;
+    gap: 0;
+  }
+  .toolinner a {
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+    min-height: 57px;
+  }
+  .toolinner a span {
+    display: none;
+  }
+  .toolinner a b {
+    display: block;
+    font-size: 11px;
+    font-weight: 550;
+  }
+}
+@media (max-width: 355px) {
+  .toolinner a b {
+    font-size: 10px;
+  }
+}
+/* The active reference stays in view while the library scrolls independently. */
+.sheetMode.app {
+  overflow: clip;
+}
+.sheetMode main.container {
+  width: min(95%, 1600px);
+}
+.sheetDesk {
+  --orange: #ff896e;
+  --purple: #bba2ff;
+  --gold: #f2c869;
+  --ice: #77befd;
+  --mono: "JetBrains Mono Variable", monospace;
+  display: grid;
+  grid-template-columns: clamp(215px, 18vw, 265px) minmax(0, 1fr);
+  gap: clamp(20px, 2.4vw, 44px);
+  align-items: start;
+}
+.light .sheetDesk {
+  --orange: #b63e22;
+  --purple: #7445c5;
+  --gold: #995508;
+  --ice: #155ea6;
+}
+.sheetLeft {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  max-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  padding: 26px 18px 12px 0;
+  min-height: 0;
+  min-width: 0;
+}
+.sheetShelf {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.sheetDesk .shelfName {
+  font-size: 17px;
+  font-weight: 660;
+  letter-spacing: -0.5px;
+  gap: 10px;
+  margin-bottom: 19px;
+}
+.shelfName svg {
+  color: var(--blue);
+}
+.shelfName small {
+  font: 11px var(--mono);
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.sheetDesk :is(input, select) {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.25;
+  box-shadow: none;
+  height: auto;
+}
+.sheetDesk select option {
+  background: var(--panel);
+  color: var(--ink);
+}
+.sheetDesk .lookup {
+  font-size: 13px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 0 12px;
+  height: 39px;
+  color: var(--muted);
+  min-width: 0;
+  flex-shrink: 0;
+}
+.lookup input {
+  flex: 1;
+  outline: none;
+}
+.lookup input::placeholder {
+  color: var(--dim);
+}
+.sheetDesk .lookup:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.sheetDesk .shelfActions {
+  margin: 10px 0 16px;
+  gap: 6px;
+}
+.sheetDesk .shelfActions label {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sheetDesk .shelfActions label svg {
+  position: absolute;
+  pointer-events: none;
+}
+.shelfActions label svg:first-child {
+  left: 9px;
+}
+.shelfActions label svg:last-child {
+  right: 8px;
+}
+.sheetDesk .shelfActions label select {
+  appearance: none;
+  padding: 8px 24px 8px 30px;
+  width: 100%;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sheetDesk
+  :is(
+    .shelfActions select,
+    .shelfActions button,
+    .sheetActions button,
+    .sheetActions :where(a),
+    .sheetZoom,
+    .sheetView,
+    .goUp,
+    .sheetBrowse
+  ) {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--muted);
+  height: 34px;
+  padding: 0 10px;
+  justify-content: center;
+}
+.sheetDesk :is(button, a):hover {
+  color: var(--ink);
+}
+.sheetDesk :is(button, a):focus-visible {
+  outline-offset: -2px;
+}
+.sheetDesk :is(.shelfActions, .sheetActions) button[aria-pressed="true"],
+.shelfResults a > svg {
+  color: var(--gold);
+}
+.sheetDesk .shelfResults {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line2) transparent;
+  flex: 1;
+  padding-right: 5px;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.shelfResults h3 {
+  font: 600 10.5px var(--mono);
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 6px 0 10px 10px;
+}
+.shelfResults a + h3 {
+  margin-top: 24px;
+}
+.sheetDesk .shelfResults a {
+  padding: 8px 10px;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 510;
+  border-radius: 7px;
+  min-width: 0;
+  margin: 2px 0;
+}
+.shelfResults a span:nth-child(2) {
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sheetDesk .shelfResults a:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.sheetDesk .shelfResults a[aria-current] {
+  background: var(--tint);
+  color: var(--ink);
+  box-shadow: inset 3px 0 var(--blue);
+}
+.tone0 {
+  --tone: var(--accent);
+}
+.tone1 {
+  --tone: var(--ice);
+}
+.tone2 {
+  --tone: var(--purple);
+}
+.tone3 {
+  --tone: var(--orange);
+}
+.tone4 {
+  --tone: var(--gold);
+}
+.bs-git {
+  --tone: var(--orange);
+}
+.bs-python,
+.bs-typescript,
+.bs-cpp {
+  --tone: var(--ice);
+}
+.bs-javascript {
+  --tone: var(--gold);
+}
+.bs-bash {
+  --tone: var(--accent);
+}
+.bs-java {
+  --tone: var(--orange);
+}
+.sheetBadge {
+  font: 700 12px var(--mono);
+  background: color-mix(in srgb, var(--tone) 14%, var(--panel));
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--tone);
+  border-radius: 6px;
+  letter-spacing: -0.05em;
+}
+.sheetBadge svg {
+  width: 68%;
+  height: 68%;
+  stroke-width: 2.3;
+}
+.sheetExtras {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.sheetExtras summary {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  gap: 6px;
+  color: var(--muted);
+  padding: 6px 0;
+}
+.sheetExtras summary:after {
+  content: "+";
+  margin-left: auto;
+}
+.sheetExtras[open] summary:after {
+  content: "−";
+}
+.sheetExtras .bookfriend {
+  width: 66px;
+}
+.sheetExtras .warmup {
+  padding: 8px;
+  min-height: 0;
+}
+.sheetExtras .warmup .row small {
+  display: none;
+}
+.sheetExtras .warmup select {
+  max-width: 60%;
+  flex: 1;
+}
+.sheetMain,
+.sheetReader {
+  min-width: 0;
+}
+.sheetMain {
+  padding-bottom: 60px;
+}
+.sheetDesk .sheetHead {
+  gap: 15px;
+  margin: 26px 0 22px;
+}
+.sheetHead .sheetBadge {
+  width: 55px;
+  height: 55px;
+  border-radius: 14px;
+  font-size: 23px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 23%, transparent);
+}
+.sheetHead .sheetBadge.bs-git {
+  background: #f46646;
+  color: #191722;
+  transform: rotate(-6deg);
+}
+.sheetHead .sheetBadge.bs-git svg {
+  transform: rotate(6deg);
+}
+.sheetName {
+  min-width: 0;
+  flex: 1;
+}
+.sheetName h1 {
+  font-size: clamp(26px, 2.5vw, 38px);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.sheetName h1 span {
+  font-weight: 470;
+  color: var(--muted);
+}
+.sheetName small {
+  display: block;
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.sheetName small span {
+  margin: 0 4px;
+}
+.sheetDesk .sheetActions a {
+  font: 500 13px "Inter Variable";
+  text-decoration: none;
+  gap: 6px;
+  margin: 0;
+}
+.sheetDesk .sheetActions button,
+.sheetDesk .shelfActions button {
+  width: 34px;
+}
+.sheetDesk .sheetActions button svg,
+.sheetDesk .shelfActions button svg,
+.sheetDesk .sheetView svg,
+.sheetDesk .goUp svg {
+  width: 16px;
+}
+.sheetDesk .sheetActions :is(a, button):hover,
+.sheetDesk .goUp:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.sheetDesk .sheetTools {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 0;
+  background: var(--bg);
+  margin-top: -10px;
+}
+.sheetTools .lookup {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  gap: 11px;
+  font-size: 14px;
+}
+.lookup kbd {
+  font: 12px var(--mono);
+  border: 1px solid var(--line2);
+  border-radius: 5px;
+  color: var(--dim);
+  padding: 2px 6px;
+}
+.sheetDesk .sheetZoom,
+.sheetDesk .sheetView,
+.sheetDesk .goUp {
+  height: 42px;
+  font-size: 13px;
+}
+.sheetDesk .sheetView {
+  padding: 4px;
+  gap: 3px;
+}
+.sheetView button {
+  border-radius: 5px;
+  width: 33px;
+  height: 32px;
+}
+.sheetView [aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--blue);
+}
+.sheetDesk .chapterBar {
+  margin: 0 0 18px;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.sheetDesk .chapterTabs {
+  gap: 24px;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.chapterTabs button {
+  padding: 12px 0 13px;
+  border-bottom: 2px solid transparent;
+  font-weight: 520;
+}
+.chapterTabs [aria-pressed="true"] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.sheetDesk .chapterBar select {
+  max-width: 135px;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  padding: 9px 0;
+  font-size: 12px;
+}
+.chapterBar select[aria-label="Filter section"]:not(.manyChapters) {
+  display: none;
+}
+.sheetGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 4px;
+  gap: 0 14px;
+  align-items: start;
+}
+.sheetBlock {
+  min-width: 0;
+  scroll-margin-top: 74px;
+  grid-row: span var(--rows, 100);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 11px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.sheetBlock:hover {
+  border-color: color-mix(in srgb, var(--tone) 48%, var(--line));
+}
+.sheetBlock:target {
+  border-color: var(--tone);
+}
+.sheetDesk .sheetBlockTitle {
+  font-size: 14px;
+  padding: 12px 15px;
+  background: color-mix(in srgb, var(--tone) 6%, var(--panel));
+  color: var(--tone);
+  border-bottom: 1px solid color-mix(in srgb, var(--tone) 16%, var(--line));
+  letter-spacing: -0.015em;
+}
+.sheetBlockTitle h3 {
+  line-height: 1.45;
+  font-size: 1.04em;
+  letter-spacing: inherit;
+}
+.sheetBody {
+  line-height: 1.56;
+  min-width: 0;
+  color: var(--muted);
+  padding: 13px 14px;
+}
+.sheetBody p,
+.sheetBody li {
+  font: inherit;
+  color: var(--muted);
+  margin: 0;
+}
+.sheetBody :is(h4, h5, h6, strong) {
+  color: var(--ink);
+}
+.sheetBody :is(ul, ol) {
+  margin: 0;
+  padding-left: 17px;
+  list-style: disc;
+}
+.sheetBody ol {
+  list-style: decimal;
+}
+.sheetBody li + li {
+  margin-top: 6px;
+}
+.sheetBody a,
+.sheetJump,
+.sheetFooter a {
+  color: var(--blue);
+  text-align: left;
+}
+.sheetBody a:hover,
+.sheetJump:hover,
+.sheetFooter a:hover {
+  text-decoration: underline;
+}
+.sheetBody > :not(:first-child) {
+  margin-top: 9px;
+}
+.sheetBody p + .sheetSample {
+  margin-top: 6px;
+}
+.sheetBody .sheetSample + p {
+  margin-top: 15px;
+}
+.sheetBody :not(pre) > code {
+  font: 0.94em var(--mono);
+  color: var(--ice);
+  background: var(--surface);
+  padding: 1px 4px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.sheetSample {
+  position: relative;
+  margin: 0;
+}
+.sheetBody pre {
+  margin: 0;
+  font: 0.97em/1.65 var(--mono);
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--bg) 85%, var(--panel));
+  padding: 9px 31px 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  tab-size: 2;
+}
+.sheetBody pre code {
+  font: inherit;
+}
+.sheetSample button {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  color: var(--dim);
+  width: 27px;
+  height: 28px;
+  border-radius: 5px;
+}
+.sheetSample button svg {
+  width: 14px;
+}
+.sheetSample button span {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  border-radius: 6px;
+  padding: 4px 9px;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 3px 12px var(--shadow);
+}
+.sheetSample button:hover {
+  background: var(--surface);
+}
+.sheetSample .com,
+.sheetSample .prompt {
+  color: var(--dim);
+}
+.sheetSample .kw {
+  color: var(--accent);
+}
+.sheetSample .flag {
+  color: var(--purple);
+}
+.sheetSample .arg {
+  color: var(--ice);
+}
+.sheetSample .literal {
+  color: var(--gold);
+}
+.sheetTable {
+  overflow: auto;
+  scrollbar-width: thin;
+  max-width: 100%;
+}
+.sheetTable table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: inherit;
+  text-align: left;
+}
+.sheetTable tr + tr,
+.sheetTable thead + tbody {
+  border-top: 1px solid var(--line);
+}
+.sheetTable td,
+.sheetTable th {
+  padding: 8px 6px;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+.sheetTable th {
+  font-size: 0.9em;
+  color: var(--ink);
+}
+.sheetTable tr:hover {
+  background: var(--surface);
+}
+.sheetTable td:first-child code {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 0.91em;
+  padding: 2px 5px;
+  border: 1px solid var(--line2);
+  box-shadow: 0 1px var(--line2);
+  margin: 0 0 3px;
+}
+.sheetFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  padding: 20px 0;
+  color: var(--dim);
+}
+.sheetGrid.readingWidth {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 910px;
+  margin: auto;
+}
+.sheetMain .sheetBrowse,
+.mobileBreak {
+  display: none;
+}
+.sheetMain dialog {
+  color: var(--ink);
+  margin: auto;
+  background: var(--panel);
+  width: min(92vw, 430px);
+  height: 80svh;
+  max-height: 85svh;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  padding: 19px;
+  overflow: hidden;
+}
+.sheetMain dialog::backdrop {
+  background: #05070bc9;
+}
+.sheetMain dialog .sheetShelf {
+  height: 100%;
+}
+.sheetMain dialog .shelfName {
+  padding-right: 36px;
+}
+.sheetMain dialog > button {
+  position: absolute;
+  top: 12px;
+  right: 13px;
+  padding: 9px;
+}
+.refEmpty {
+  font-size: 14px;
+  padding: 22px 10px;
+  color: var(--muted);
+}
+.refEmpty :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--blue);
+}
+@media (max-width: 1230px) {
+  .sheetGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 950px) {
+  .sheetLeft {
+    display: none;
+  }
+  .sheetDesk {
+    display: block;
+  }
+  .sheetMain .sheetBrowse {
+    display: flex;
+    padding: 0 12px;
+    margin: 18px 0 12px;
+    width: 100%;
+    justify-content: flex-start;
+    font-size: 13px;
+    height: 40px;
+  }
+  .sheetBrowse svg:last-child {
+    margin-left: auto;
+  }
+  .mobileBreak {
+    display: block;
+  }
+  .sheetDesk .sheetHead {
+    margin-top: 18px;
+  }
+  .sheetDesk .chapterTabs {
+    display: none;
+  }
+  .sheetDesk .chapterBar select {
+    max-width: 48%;
+    font-size: 13px;
+    display: block !important;
+  }
+  .sheetDesk .chapterBar {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 660px) {
+  .sheetMode main.container {
+    width: 92%;
+  }
+  .sheetGrid {
+    display: block;
+  }
+  .sheetBlock {
+    margin-bottom: 13px;
+  }
+  .sheetDesk .sheetHead {
+    gap: 9px;
+    margin: 12px 0 15px;
+  }
+  .sheetHead .sheetBadge {
+    width: 37px;
+    height: 37px;
+    border-radius: 9px;
+    font-size: 16px;
+  }
+  .sheetName h1 {
+    font-size: 22px;
+  }
+  .sheetName h1 span,
+  .sheetActions a span,
+  .sheetDesk .sheetView,
+  .sheetDesk .goUp {
+    display: none;
+  }
+  .sheetDesk .sheetActions {
+    gap: 4px;
+  }
+  .sheetDesk .sheetActions a {
+    width: 34px;
+    padding: 0;
+  }
+  .sheetTools .lookup {
+    font-size: 13px;
+  }
+  .lookup kbd {
+    display: none;
+  }
+  .sheetDesk .sheetZoom {
+    padding: 0 5px;
+  }
+  .sheetName small {
+    font-size: 11px;
+  }
+}
+@media print {
+  .sheetMode
+    :is(
+      nav,
+      .sheetLeft,
+      .sheetActions,
+      .sheetTools,
+      .chapterBar,
+      .sheetSample button,
+      .sheetExtras,
+      .sheetBrowse,
+      .syncAlert
+    ) {
+    display: none !important;
+  }
+  .sheetMode.app {
+    --bg: white;
+    --panel: white;
+    --ink: #141414;
+    --muted: #222;
+    --line: #bbb;
+    --surface: #eee;
+    --ice: #0a4892;
+    --blue: #053e7a;
+    --accent: #036454;
+    --purple: #66359a;
+    --gold: #795500;
+    --orange: #92311c;
+    overflow: visible;
+    color-scheme: light;
+  }
+  .sheetDesk,
+  .sheetGrid {
+    display: block;
+  }
+  .sheetGrid {
+    columns: 2;
+    column-gap: 12pt;
+    font-size: 9pt !important;
+  }
+  .sheetBlock {
+    break-inside: avoid;
+    overflow: visible;
+    margin-bottom: 10pt;
+  }
+  .sheetBody,
+  .sheetBlockTitle {
+    padding: 5pt !important;
+  }
+  .sheetTable {
+    overflow: visible;
+  }
+  .sheetTable td:first-child code {
+    white-space: normal;
+  }
+}

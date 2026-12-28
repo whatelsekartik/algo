@@ -1,0 +1,615 @@
+/* A graphite shell and a single warm action color. The algorithms keep
+   distinct colors for states that must be read side by side. */
+body {
+  background: #161615;
+}
+.app {
+  --bg: #161615;
+  --panel: #222221;
+  --surface: #2b2b29;
+  --line: #383836;
+  --line2: #4a4a47;
+  --ink: #f9f8f5;
+  --muted: #c1c0ba;
+  --dim: #a6a59f;
+  --blue: #ff8154;
+  --tint: #41291f;
+  --brand: #ff5b24;
+  --accent: #85dfbd;
+  --shadow: #0003;
+  letter-spacing: -0.012em;
+  --ticket: polygon(
+    0 7px,
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0 calc(100% - 7px)
+  );
+}
+.app.light {
+  --bg: #efeee9;
+  --panel: #fdfcf9;
+  --surface: #e8e7e1;
+  --line: #d8d6cf;
+  --line2: #bcb9b0;
+  --ink: #171716;
+  --muted: #52514e;
+  --dim: #65645e;
+  --blue: #b8390d;
+  --tint: #ffe2d3;
+  --accent: #006449;
+  --shadow: #25180f12;
+}
+.app :is(h1, h2) {
+  font-weight: 530;
+  letter-spacing: -0.047em;
+}
+.app .brand {
+  letter-spacing: -0.065em;
+  font-weight: 605;
+}
+.app .avatar {
+  filter: grayscale(1);
+  border-color: var(--line2);
+}
+.app .hamb {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  flex-shrink: 0;
+}
+.app .hamb:hover {
+  background: var(--brand);
+  color: #111;
+}
+.app .hero h1 {
+  font-size: clamp(48px, 5.55vw, 86px);
+  font-weight: 500;
+  line-height: 0.99;
+  letter-spacing: -0.077em;
+}
+.app .hero em {
+  color: var(--dim);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.app .hero h1 em:after {
+  content: ".";
+  color: var(--brand);
+}
+.app .hero:before {
+  display: none;
+}
+.app .heroText p {
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.5;
+  letter-spacing: -0.025em;
+}
+.app .primary,
+.app .round {
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+.app .primary:hover:not(:disabled),
+.app .round:hover:not(:disabled) {
+  background: var(--brand);
+  color: #171717;
+}
+.app :is(.primary, .secondary, .panel, .topic, .featured a) {
+  border-radius: 6px;
+}
+.app .panel.demo {
+  background: var(--panel);
+  box-shadow: none;
+  border: 0;
+  clip-path: var(--ticket);
+}
+.app .block {
+  box-shadow: none;
+  background: #72726e;
+  border-radius: 2px;
+}
+.app .bars .block {
+  background: color-mix(in srgb, var(--muted) 68%, var(--surface));
+}
+.app .active .block {
+  background: var(--brand);
+  box-shadow: none;
+}
+.app .bars .active b {
+  color: var(--blue);
+}
+.app .cells .active b {
+  color: #161615;
+}
+.app .settled .block {
+  background: #387960;
+}
+.app .actions .primary {
+  background: var(--brand);
+  color: #151514;
+}
+.app .actions .primary:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.app .topic {
+  background: var(--panel);
+  border: 0;
+  clip-path: var(--ticket);
+  border-radius: 0;
+}
+.app .topic:before {
+  opacity: 0.3;
+}
+.app .topic .art {
+  filter: saturate(0.6);
+  transition: transform 0.3s ease;
+}
+.app .topic:hover .art {
+  filter: saturate(1);
+  transform: scale(1.04);
+}
+.app .topic h3 {
+  font-weight: 520;
+  letter-spacing: -0.035em;
+}
+.app .search {
+  border-radius: 5px;
+}
+.app .toolrail {
+  background: var(--bg);
+}
+.app .toolinner a[aria-current],
+.app .navlinks a.current {
+  color: var(--ink);
+}
+.app .toolinner a[aria-current]:after,
+.app .current:after {
+  background: var(--brand);
+}
+.app .toolinner a[aria-current] svg {
+  color: var(--blue);
+}
+.app .toolinner small:before {
+  background: var(--blue);
+}
+.sheetMode .sheetHead .sheetBadge.bs-git {
+  transform: none;
+  background: var(--brand);
+  color: #fff;
+  border-radius: 9px;
+}
+.sheetMode .sheetHead .sheetBadge.bs-git svg {
+  transform: none;
+}
+.sheetMode .sheetName h1 {
+  font-weight: 510;
+  letter-spacing: -0.058em;
+}
+.sheetMode .sheetBlock {
+  border: 0;
+  clip-path: var(--ticket);
+  border-radius: 0;
+}
+.sheetMode .sheetBlockTitle {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+  padding: 13px 15px;
+}
+.sheetMode .sheetBlockTitle h3 {
+  font-weight: 570;
+  font-size: 1.13em;
+  letter-spacing: -0.03em;
+}
+.sheetMode .sheetBlockTitle svg {
+  color: var(--tone);
+}
+.sheetMode .sheetSample pre {
+  border: 0;
+  background: color-mix(in srgb, var(--bg) 97%, black);
+}
+.sheetMode .sheetBody .prompt {
+  color: var(--blue);
+}
+.sheetMode .sheetBody .kw {
+  color: var(--ink);
+  font-weight: 640;
+}
+.sheetMode .sheetBody .arg {
+  color: var(--gold);
+}
+.sheetMode .sheetLeft .shelfName {
+  font-size: 21px;
+  letter-spacing: -0.055em;
+  font-weight: 550;
+}
+.sheetMode .sheetLeft .shelfName svg {
+  display: none;
+}
+.sheetMode .sheetDesk .shelfResults a[aria-current] {
+  box-shadow: none;
+  background: var(--surface);
+}
+.sheetMode .sheetDesk .shelfResults a[aria-current]:after {
+  content: "↘";
+  color: var(--blue);
+  font-size: 16px;
+}
+.sheetMode .sheetDesk .shelfResults .bs-git {
+  background: var(--brand);
+  color: white;
+}
+.sheetMode .sheetDesk .shelfResults .bs-javascript {
+  background: #eada67;
+  color: #181818;
+}
+.sheetMode .sheetDesk .shelfResults .bs-python {
+  background: #eeeae0;
+  color: #171717;
+}
+.sheetMode .sheetDesk .shelfResults .bs-cpp {
+  background: #2b539b;
+  color: #fff;
+}
+.sheetMode .sheetDesk .shelfResults a {
+  margin: 1px 0;
+  font-size: 14px;
+  letter-spacing: -0.025em;
+}
+.sheetMode .sheetTools .lookup {
+  border-color: var(--line);
+  background: var(--panel);
+}
+.sheetMode .sheetBlock:focus-within .sheetBlockTitle {
+  color: var(--blue);
+}
+@media (max-width: 1150px) and (min-width: 821px) {
+  .app > nav > .container {
+    gap: 12px;
+  }
+  .app .navlinks {
+    gap: 15px;
+    margin-left: 5px;
+  }
+  .app .search {
+    width: 34px;
+    height: 34px;
+    justify-content: center;
+    padding: 0;
+  }
+  .app .search span,
+  .app .search kbd {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .app .avatar {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .app .hero h1 {
+    font-size: clamp(45px, 13.4vw, 66px);
+  }
+}
+@media (max-width: 370px) {
+  .app > nav > .container {
+    gap: 8px;
+  }
+  .app .brand {
+    font-size: 17px;
+  }
+  .app .hamb {
+    width: 29px;
+    height: 29px;
+  }
+}
+
+/* Full navigation doubles as a directory. Native dialog provides keyboard
+   focus containment and Escape handling. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.siteMenu {
+  --space: clamp(10px, 1.1vw, 18px);
+  --pad: clamp(16px, 3.2vw, 52px);
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--pad);
+  background: transparent;
+  border: 0;
+  overflow: auto;
+  isolation: isolate;
+  color: white;
+}
+.siteMenu[open] {
+  display: grid;
+  grid-template-columns: minmax(370px, 37vw) minmax(340px, 30vw);
+  grid-template-areas: "picks pane";
+  gap: var(--space);
+  justify-content: end;
+  grid-template-rows: minmax(595px, 1fr);
+}
+.siteMenu::backdrop {
+  background: #161616a8;
+}
+.menuBackdrop {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: #48484462;
+  overflow: hidden;
+}
+.menuFins {
+  position: absolute;
+  top: 0;
+  left: 27%;
+  width: 100%;
+  height: 100%;
+  opacity: 0.71;
+  filter: brightness(0.48);
+}
+.menuFins i {
+  display: block;
+  position: absolute;
+  top: 12%;
+  width: 100%;
+  height: 18%;
+  clip-path: polygon(0 50%, 93% 0, 100% 100%, 15% 88%);
+  background:
+    linear-gradient(172deg, #fff 0%, #fff3 38%, #0003 39%, #0009 64%),
+    var(--fold, #f05a22);
+  transform-origin: 38% 70%;
+}
+.menuFins i:nth-child(3n) {
+  --fold: #623cc8;
+  left: 6%;
+}
+.menuFins i:nth-child(4n) {
+  --fold: #69a353;
+  left: 9%;
+}
+.menuFins i:nth-child(5n) {
+  --fold: #2455ca;
+  left: 2%;
+}
+.menuFins i:nth-child(2n) {
+  --fold: #e0daca;
+  left: 4%;
+}
+.siteMenu :is(.menuPane, .menuTicket) {
+  background: rgba(28, 28, 28, 0.84);
+  backdrop-filter: blur(24px);
+  clip-path: var(--ticket);
+}
+.menuPane {
+  grid-area: pane;
+  display: flex;
+  flex-direction: column;
+  padding: 12px clamp(21px, 2vw, 34px) clamp(20px, 2.3vw, 40px);
+  animation: enterMenu 0.29s ease-out both;
+}
+.menuTop,
+.menuRoutes a,
+.menuTicket,
+.menuTicket h2,
+.siteMenu .allPicks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.menuTop {
+  margin: 0 -10px;
+  color: #fafafa;
+}
+.menuTop button {
+  width: 38px;
+  height: 38px;
+  color: #fff;
+  border-radius: 50%;
+}
+.menuTop button:hover {
+  background: #ffffff26;
+}
+.menuRoutes {
+  margin: clamp(15px, 3vh, 46px) 0 30px;
+}
+.menuRoutes a {
+  padding: clamp(11px, 1.6vh, 21px) 0;
+  border-bottom: 1px solid #ffffff26;
+  font-size: clamp(34px, 3.4vw, 68px);
+  font-weight: 470;
+  letter-spacing: -0.076em;
+  line-height: 1.05;
+  color: #aaa9a7;
+  transition:
+    color 0.18s,
+    padding 0.18s;
+}
+.menuRoutes svg {
+  width: 0.48em;
+  height: 0.48em;
+  stroke-width: 1.7;
+}
+.siteMenu .menuRoutes a[aria-current],
+.siteMenu a:hover,
+.siteMenu a:focus-visible {
+  color: white;
+}
+.siteMenu .menuRoutes a:hover {
+  padding-left: 7px;
+}
+.siteMenu a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -3px;
+}
+.menuMore {
+  margin-top: auto;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  font-size: 15px;
+  font-weight: 480;
+  letter-spacing: -0.035em;
+}
+.menuMore small {
+  margin-bottom: 10px;
+  color: #b2b1af;
+  font-size: 14px;
+}
+.menuMore a:hover {
+  color: #ff8053;
+}
+.menuPicks {
+  grid-area: picks;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr) auto;
+  gap: var(--space);
+}
+.menuTicket {
+  gap: 18px;
+  min-height: 0;
+  position: relative;
+  padding: clamp(14px, 1.3vw, 24px);
+  animation: enterMenu 0.33s ease-out both;
+}
+.menuTicket:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.menuTicket:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.menuTicket:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.menuTicket > div:first-child {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.app .menuTicket h2 {
+  justify-content: start;
+  gap: 8px;
+  font-size: clamp(16px, 1.38vw, 25px);
+  font-weight: 570;
+  letter-spacing: -0.033em;
+  line-height: 1.17;
+  flex-wrap: wrap;
+}
+.menuTicket p {
+  font-size: clamp(13px, 1vw, 16px);
+  margin: 7px 0 10px;
+  line-height: 1.22;
+  color: #c2bfbf;
+  letter-spacing: -0.02em;
+  max-width: 32ch;
+}
+.menuTicket small {
+  margin-top: auto;
+  color: #aaa8a6;
+  font-size: 12px;
+}
+.menuStamp {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: min(8.5vw, 14vh);
+  aspect-ratio: 1;
+  border-radius: 13%;
+  background: var(--brand);
+  color: #fff;
+  font-size: min(3.5vw, 6vh);
+  font-weight: 720;
+  letter-spacing: -0.07em;
+  transition: transform 0.32s;
+}
+.menuTicket:hover .menuStamp {
+  transform: rotate(-5deg) scale(0.95);
+}
+.menuStamp svg {
+  width: 58%;
+  height: 58%;
+}
+.menuTicket:nth-child(2) .menuStamp {
+  background: #121211;
+}
+.menuTicket:nth-child(3) .menuStamp {
+  background: #f9f8f3;
+  color: #121211;
+}
+.menuTicket:nth-child(4) .menuStamp {
+  background: #080808;
+  color: #fff;
+}
+.siteMenu .allPicks {
+  background: #faf9f6;
+  color: #171717;
+  padding: 0 17px;
+  min-height: 47px;
+  border-radius: 11px;
+  font-weight: 530;
+  letter-spacing: -0.03em;
+}
+.siteMenu .allPicks:hover,
+.siteMenu .allPicks:focus-visible {
+  color: #171717;
+  background: var(--brand);
+}
+@keyframes enterMenu {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 850px) {
+  .siteMenu[open] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: "pane" "picks";
+    padding: 12px;
+  }
+  .menuPane {
+    min-height: min(620px, 86svh);
+  }
+  .menuRoutes a {
+    font-size: clamp(40px, 7vw, 56px);
+  }
+  .menuTicket {
+    min-height: 134px;
+  }
+  .menuStamp {
+    width: 84px;
+    font-size: 35px;
+  }
+  .menuMore {
+    font-size: 16px;
+  }
+  .menuFins {
+    left: 0;
+  }
+}
+@media print {
+  .sheetMode .sheetBlock {
+    clip-path: none;
+  }
+}

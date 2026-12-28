@@ -53,7 +53,10 @@ try {
   };
   await page.goto(url + "/#studio/dijkstra");
   await wait(".studio .output, [role=alert]");
-  assert.deepEqual(await page.locator(".studio [role=alert]").allTextContents(), []);
+  assert.deepEqual(
+    await page.locator(".studio [role=alert]").allTextContents(),
+    [],
+  );
   await title("End");
   assert.equal(
     await locator(".deck input").inputValue(),
@@ -101,17 +104,30 @@ try {
   await go("solve/sum", ".cm-content");
   await edit("function solve(a){return a.reduce((s,v)=>s+v,0)}");
   await click("button:has-text('Evaluate')");
-  await wait("pre:has-text('12 / 12 passed')");
+  // Evaluation boots an isolated worker for each case. Observe the final
+  // result and include its diagnostics on failure, even on slow CI runners.
+  const evaluation = locator(
+    'pre:has-text("passed"), pre:has-text("Execution error")',
+  );
+  await evaluation.waitFor({ timeout: 60000 });
+  assert.match(await evaluation.innerText(), /12 \/ 12 passed/);
   await go("lesson/sum", 'textarea[placeholder="Write a note…"]');
   await title("Bookmark");
   await locator('textarea[placeholder="Write a note…"]').fill(
     "Check invariant",
   );
-  await delay(650);
+  await page.waitForFunction(
+    () =>
+      JSON.parse(localStorage.getItem("algoground-workspace") || "{}")[
+        "note-sum"
+      ] === "Check invariant",
+  );
   await page.reload();
   await wait('textarea[placeholder="Write a note…"]');
   await page.waitForFunction(
-    () => document.querySelector("textarea")?.value === "Check invariant",
+    () =>
+      document.querySelector('textarea[placeholder="Write a note…"]')?.value ===
+      "Check invariant",
   );
   await title("Toggle theme");
   await wait(".app.light");
@@ -134,11 +150,30 @@ try {
   await click("button:has-text('Run example')");
   await wait('pre:has-text("not configured")');
   await click(".language-picker button:has-text('JavaScript')");
-  await go("cheatsheets/git.md", ".prep-doc");
-  assert.ok(!(await locator(".prep-doc").innerText()).includes("bg-[#"));
-  await page.getByLabel("Warm-up exercise").selectOption("stack");
-  await click('[aria-label="Step warm-up"]');
-  await wait('.warmup a[href="#lab/stack"]:has-text("Push 4")');
+  assert.equal(await page.locator(".toolrail a").count(), 5);
+  await title("Menu");
+  await wait(".siteMenu[open]");
+  await page.keyboard.press("Escape");
+  await page.locator(".siteMenu").waitFor({ state: "hidden" });
+  await title("Menu");
+  await click('.menuTicket[href="#cheatsheets/git.md"]');
+  await wait(".sheetGrid .sheetBlock");
+  assert.equal(await locator(".sheetBrowse").isVisible(), false);
+  assert.equal(await page.locator(".sheetGrid .sheetBlock").count(), 19);
+  assert.ok(!(await locator(".sheetGrid").innerText()).includes("bg-[#"));
+  const filter = page.getByLabel("Search this sheet");
+  await filter.fill("git status");
+  await wait('.sheetSample:has-text("git status")');
+  assert.ok(!(await locator(".sheetGrid").innerText()).includes("git init"));
+  await filter.clear();
+  await title("Star this sheet");
+  await wait('[title="Remove star"]');
+  await click(".sheetLeft .sheetExtras summary");
+  await page
+    .locator('.sheetLeft [aria-label="Warm-up exercise"]')
+    .selectOption("stack");
+  await click('.sheetLeft [aria-label="Step warm-up"]');
+  await wait('.sheetLeft .warmup a[href="#lab/stack"]:has-text("Push 4")');
   assert.ok(
     (await locator(".prep-upstream").getAttribute("href")).includes(
       "/source/_posts/git.md",
@@ -195,13 +230,21 @@ try {
       ["algorithms", ".featured"],
       ["studio/avl", ".studio .network"],
       ["studio/coins", ".studio .matrix"],
-      ["cheatsheets/git.md", ".reader-tools"],
+      ["cheatsheets/git.md", ".sheetGrid .sheetBlock"],
       ["practice", ".challengeGroup"],
       ["me", ".revision-panel"],
       ["sorting/radix", ".sorting-panel"],
       ["lab/binary", ".labSplit .cm-content"],
     ]) {
       await go(path, selector);
+      if (path.startsWith("cheatsheets") && w === 390) {
+        await click(".sheetBrowse");
+        await wait(".sheetMain dialog[open] .sheetShelf");
+        await title("Close library");
+        await title("Menu");
+        await wait(".menuRoutes");
+        await title("Close menu");
+      }
       await delay(100);
       const outside = await page.evaluate(() =>
         [

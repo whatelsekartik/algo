@@ -6,6 +6,7 @@ const Studio = dynamic(() => import("./studio/studio"), {
 });
 const Player = dynamic(() => import("./studio/player").then((m) => m.Player));
 import Drill from "./drill";
+import { SiteMenu } from "./site-menu";
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -28,6 +29,10 @@ import {
   Braces,
   ChartNoAxesColumn,
   GraduationCap,
+  Map as MapIcon,
+  Building2,
+  PanelsTopLeft,
+  Workflow,
 } from "lucide-react";
 import { Art, Logo, colors } from "./art";
 import Lab, { Input } from "./lab";
@@ -128,6 +133,13 @@ const ConceptMap = dynamic(() => import("./concept-map"), {
 });
 const nav = ["Explore", "Curriculum", "Visual Lab", "Practice", "My Learning"],
   links = ["home", "learn", "algorithms", "practice", "me"];
+const tools = [
+  ["concept-map", "Concept Map", "Map", MapIcon],
+  ["studio/dijkstra", "Graph Editor", "Graph", Workflow],
+  ["prep", "Internship Series", "Prep", GraduationCap],
+  ["cheatsheets", "Cheat Sheets", "Sheets", PanelsTopLeft],
+  ["interview-questions", "Company Archive", "Companies", Building2],
+] as const;
 const icons = [Braces, Layers, Network, ChartNoAxesColumn];
 function vendoredPath(slug: string | undefined): string | null {
   if (!slug) return null;
@@ -303,6 +315,7 @@ export default function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
 
+        toggle(false);
         open(true);
       }
       if (e.key === "Escape") {
@@ -476,14 +489,20 @@ export default function App() {
     );
   }
   return (
-    <div className={"app" + (light ? " light" : "")}>
-      <nav>
+    <div
+      className={
+        "app" +
+        (light ? " light" : "") +
+        (page === "cheatsheets" ? " sheetMode" : "")
+      }
+    >
+      <nav aria-label="Main">
         <div className="container row">
           <a className="brand row" href="#home">
             <Logo />
             Algoground
           </a>
-          <div className={"navlinks " + (menu ? "shown" : "")}>
+          <div className="navlinks">
             {nav.map((s, i) => (
               <a
                 key={s}
@@ -522,12 +541,52 @@ export default function App() {
               <path d="M0 34L21 24 28 26 36 21V36H0" fill="#12294f" />
             </svg>
           </a>
-          <button className="hamb" title="Menu" onClick={() => toggle(!menu)}>
+          <button
+            className="hamb"
+            aria-expanded={menu}
+            title="Menu"
+            onClick={() => toggle(!menu)}
+          >
             {menu ? <X /> : <Menu />}
           </button>
         </div>
       </nav>
-      {status && <div className="notice">{status}</div>}
+      {menu && (
+        <SiteMenu
+          active={active}
+          close={() => toggle(false)}
+          items={nav.map((title, i) => ({ title, url: "#" + links[i] }))}
+        />
+      )}
+      <nav className="toolrail" aria-label="Quick access">
+        <div className="toolinner">
+          {tools.map(([href, name, short, Icon]) => {
+            const here = route === href || route.startsWith(href + "/");
+            return (
+              <a
+                key={href}
+                href={"#" + href}
+                title={name}
+                aria-label={name}
+                aria-current={here ? "page" : undefined}
+                onClick={() => toggle(false)}
+              >
+                <Icon size={16} />
+                <span>{name}</span>
+                <b>{short}</b>
+              </a>
+            );
+          })}
+          {status.startsWith("Preview mode") && (
+            <small title={status}>Local preview</small>
+          )}
+        </div>
+      </nav>
+      {status && !status.startsWith("Preview mode") && (
+        <div role="status" className="syncAlert">
+          {status}
+        </div>
+      )}
       <main className="container">
         {page === "home" ? (
           <>
@@ -536,7 +595,7 @@ export default function App() {
                 <h1>
                   Algorithms,
                   <br />
-                  <em>made visual.</em>
+                  <em>made visual</em>
                 </h1>
                 <p>
                   Master data structures and algorithms through interactive
@@ -565,17 +624,6 @@ export default function App() {
               </a>
             </div>
             {topics()}
-            <p>
-              <a className="secondary" href="#concept-map">
-                Explore the concept map →
-              </a>
-            </p>
-            <div className="wrap labnav">
-              <a href="#studio/dijkstra">Graph editor ↗</a>
-              <a href="#prep">Internship series</a>
-              <a href="#cheatsheets">Cheat sheets</a>
-              <a href="#interview-questions">Company archive</a>
-            </div>
             <div className="lower">
               <div>
                 <div className="sectionHead row">
