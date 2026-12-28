@@ -71,6 +71,12 @@ export const destinations = [
       "sieve eratosthenes prime numbers number theory marking multiples",
   },
   {
+    id: "crt",
+    name: "Chinese Remainder Theorem lab",
+    keywords:
+      "chinese remainder theorem crt congruences congruential system modulo coprime garner merge bezout extended euclid cp-algorithms",
+  },
+  {
     id: "hash",
     name: "Hash table with linear probing lab",
     keywords: "hash table hashing collision bucket probing linear load factor",

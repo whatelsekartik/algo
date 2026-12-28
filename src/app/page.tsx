@@ -104,6 +104,9 @@ const KnapsackLab = dynamic(() => import("./knapsack-lab"), {
 const SieveLab = dynamic(() => import("./sieve-lab"), {
   loading: () => <MorphLoader label="sieve lab" />,
 });
+const CrtLab = dynamic(() => import("./crt-lab"), {
+  loading: () => <MorphLoader label="chinese remainder lab" />,
+});
 const HashLab = dynamic(() => import("./hash-lab"), {
   loading: () => <MorphLoader label="hash table lab" />,
 });
@@ -404,6 +407,7 @@ export default function App() {
     page === "segment" ||
     page === "knapsack" ||
     page === "sieve" ||
+    page === "crt" ||
     page === "hash" ||
     page === "algorithms" ||
     page === "edit-distance" ||
@@ -1085,6 +1089,8 @@ export default function App() {
           <AlgorithmIndex />
         ) : page === "sieve" ? (
           <SieveLab />
+        ) : page === "crt" ? (
+          <CrtLab />
         ) : page === "hash" ? (
           <HashLab />
         ) : page === "linkedlist" ? (

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, FileCode, FileText, Search } from "lucide-react";
 import { ReadingBanner } from "./reading";
 import { VendoredDocView, baseOf, type Collection } from "./vendor-md";
+import CrtLab from "./crt-lab";
 import {
   collectionFiles,
   collectionPins,
@@ -597,7 +598,10 @@ export default function Collections({
         key={route + doc}
         collection={collectionOf(route)}
         path={doc}
-      />
+      >
+        {route === "cp-algorithms" &&
+          doc === "src/algebra/chinese-remainder-theorem.md" && <CrtLab embedded />}
+      </VendoredDocView>
     );
   return <CollectionIndex meta={metaOf(route)} />;
 }
