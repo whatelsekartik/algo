@@ -11,6 +11,12 @@ import { program } from "./programs";
 import { experiments } from "./studio/registry";
 import { destinations } from "./search-index";
 import { prepTrackSections, prepInterviews } from "./prep-series-data";
+import {
+  cpArticles,
+  doocsProblems,
+  neetcodeProblems,
+  trekhlebTopics,
+} from "./collections-data";
 type Entry = {
   name: string;
   kind: string;
@@ -92,6 +98,34 @@ for (const section of prepTrackSections)
     add("Reading", d.topic, d.href.slice(1), section.title);
 for (const i of prepInterviews)
   add("Reading", i.org + " · " + i.role, i.href.slice(1), i.author);
+for (const a of cpArticles)
+  add(
+    "Article",
+    a.title,
+    "cp-algorithms/" + encodeURIComponent(a.path),
+    a.section,
+  );
+for (const t of trekhlebTopics)
+  add(
+    "Article",
+    t.title,
+    "trekhleb/" + encodeURIComponent(t.readme),
+    t.area + " javascript algorithms trekhleb",
+  );
+for (const p of neetcodeProblems)
+  add(
+    "Solution",
+    p.code.slice(0, 4) + " " + p.title,
+    "neetcode",
+    p.pattern + " " + p.difficulty + " neetcode leetcode solution",
+  );
+for (const p of doocsProblems)
+  add(
+    "Solution",
+    String(p.num).padStart(4, "0") + " " + p.title,
+    "doocs",
+    "doocs leetcode solution cc-by-sa",
+  );
 export default function Finder({
   close,
   go,

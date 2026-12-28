@@ -2,13 +2,18 @@
 import { ReadingBanner, ReaderTools, CopyBlock } from "./reading";
 /**
  * Shared machinery for vendored, read-only third-party document collections
- * (Intern-Prep-Series-25, Cheatsheets, Big-Companies Interview Questions).
+ * (Intern-Prep-Series-25, Cheatsheets, Big-Companies Interview Questions, and
+ * the Reference Library collections configured in collections.tsx).
  * Each collection is a directory under `public/` with its own license and
- * pinned upstream revision — see THIRD-PARTY-NOTICES.md.
+ * pinned upstream revision — see THIRD-PARTY-NOTICES.md. Math in vendored
+ * articles (cp-algorithms) renders through KaTeX.
  */
 import { useEffect, useState } from "react";
 import ReactMarkdown, {type Components} from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 import { ArrowUpRight, FileCode, FileText } from "lucide-react";
 
 export type Collection = {
@@ -120,7 +125,8 @@ export function Markdown({
 }) {
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={[remarkGfm, remarkMath]}
+      rehypePlugins={[rehypeKatex]}
       components={{
         pre: ({ children }) => <CopyBlock>{children}</CopyBlock>,
         a: ({ href, children }) => {

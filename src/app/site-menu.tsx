@@ -119,6 +119,7 @@ export function SiteMenu({
             ["prep", "Internship Series"],
             ["cheatsheets", "Cheat Sheets"],
             ["interview-questions", "Company Archive"],
+            ["library", "Reference Library"],
           ].map(([url, name]) => (
             <a key={url} onClick={close} href={"#" + url}>
               {name}

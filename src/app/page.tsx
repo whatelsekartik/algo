@@ -62,6 +62,20 @@ const CheatsheetsDoc = dynamic(() => import("./cheatsheets"), {
 const InterviewQuestionsDoc = dynamic(() => import("./interview-questions"), {
   loading: () => <MorphLoader label="the interview question bank" />,
 });
+const Collections = dynamic(() => import("./collections"), {
+  loading: () => <MorphLoader label="the reference library" />,
+});
+const libraryRoutes = [
+  "library",
+  "ta-python",
+  "ta-typescript",
+  "ta-javascript",
+  "ta-website",
+  "trekhleb",
+  "cp-algorithms",
+  "neetcode",
+  "doocs",
+];
 const Editor = dynamic(() => import("./editor"), {
   ssr: false,
   loading: () => <MorphLoader label="editor" />,
@@ -406,7 +420,8 @@ export default function App() {
           page === "concept-map" ||
           page === "prep" ||
           page === "cheatsheets" ||
-          page === "interview-questions"
+          page === "interview-questions" ||
+          libraryRoutes.includes(page)
         ? 1
         : page === "solve" || page === "challenge"
           ? 3
@@ -744,6 +759,7 @@ export default function App() {
                       <a href="#cheatsheets">Cheat sheets</a>
                       <a href="#prep">Internship prep</a>
                       <a href="#interview-questions">Company archive</a>
+                      <a href="#library">Reference library</a>
                     </div>
                     {pathList()}
                   </>
@@ -1085,6 +1101,8 @@ export default function App() {
           <CheatsheetsDoc doc={vendoredPath(slug)} />
         ) : page === "interview-questions" ? (
           <InterviewQuestionsDoc doc={vendoredPath(slug)} />
+        ) : libraryRoutes.includes(page) ? (
+          <Collections route={page} doc={vendoredPath(slug)} />
         ) : page === "concept-map" ? (
           <ConceptMap />
         ) : page === "patterns" ? (
