@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { trace } from "./engine";
-import { Pause, Play, StepForward, Copy, Check } from "lucide-react";
+import { StepForward, Copy, Check } from "lucide-react";
+import { SvgPathMorphing } from "@/components/ui/svg-path-morphing";
 
 export function Guide({ kind }: { kind: string }) {
   const prep = kind === "prep",
@@ -200,12 +201,13 @@ export function Warmup({ initial }: { initial: string }) {
             </option>
           ))}
         </select>
-        <button
-          aria-label={play ? "Pause warm-up" : "Play warm-up"}
-          onClick={() => toggle(!play)}
-        >
-          {play ? <Pause /> : <Play />}
-        </button>
+        <SvgPathMorphing
+          size={18}
+          strokeWidth={2.2}
+          playing={play}
+          onToggle={() => toggle(!play)}
+          title={play ? "Pause warm-up" : "Play warm-up"}
+        />
         <button
           aria-label="Step warm-up"
           onClick={() => {

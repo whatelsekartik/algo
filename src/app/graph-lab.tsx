@@ -1,4 +1,5 @@
 "use client";
+import { SvgPathMorphing } from "@/components/ui/svg-path-morphing";
 import { useEffect, useMemo, useState } from "react";
 import { bfs, dfs, describeGraphEvent, graphSnapshots, type Graph } from "./graph-engine";
 
@@ -60,7 +61,7 @@ function GraphRun({ graph, start, mode }: { graph: Graph; start: string; mode: "
         <dt>{mode === "bfs" ? "Shortest path (unweighted)" : "DFS tree path"}</dt><dd>{path.length ? path.join(" → ") : state.complete ? "Not reachable" : "Not discovered yet"}</dd></dl>
     </div>
     <div className="graph-controls">
-      <div className="wrap"><button className="secondary" onClick={() => seek(0)}>Restart</button><button className="secondary" onClick={() => seek(position - 1)} disabled={position === 0}>← Step</button><button className="primary" onClick={() => { if (position === last) setPosition(0); setPlaying(!playing); }}>{playing ? "Pause" : "Play"}</button><button className="secondary" onClick={() => seek(position + 1)} disabled={position === last}>Step →</button><button className="secondary" onClick={() => seek(last)}>End</button>
+      <div className="wrap"><button className="secondary" onClick={() => seek(0)}>Restart</button><button className="secondary" onClick={() => seek(position - 1)} disabled={position === 0}>← Step</button><button className="primary" onClick={() => { if (position === last) setPosition(0); setPlaying(!playing); }}><span className="flex items-center gap-2"><SvgPathMorphing bare size={15} strokeWidth={2.4} playing={playing} />{playing ? "Pause" : "Play"}</span></button><button className="secondary" onClick={() => seek(position + 1)} disabled={position === last}>Step →</button><button className="secondary" onClick={() => seek(last)}>End</button>
         <label>Speed <select value={speed} onChange={e => setSpeed(Number(e.target.value))}>{[0.5, 1, 2, 4].map(v => <option value={v} key={v}>{v}×</option>)}</select></label><span>Event {position} / {last}</span></div>
       <input aria-label="Graph execution timeline" type="range" min={0} max={last} value={position} onChange={e => seek(Number(e.target.value))} />
       <details><summary>Execution history</summary><ol>{events.map((event, i) => <li key={i}><button onClick={() => seek(i + 1)}>{i + 1}. {describeGraphEvent(event, mode)}</button></li>)}</ol></details>

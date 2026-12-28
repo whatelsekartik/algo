@@ -1,13 +1,12 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Pause,
-  Play,
   SkipBack,
   SkipForward,
   StepBack,
   StepForward,
 } from "lucide-react";
+import { SvgPathMorphing } from "@/components/ui/svg-path-morphing";
 import { type Scalar, type State, dependencies, timeline } from "./events";
 import type { Run } from "./sandbox";
 import { Network } from "./network";
@@ -307,28 +306,30 @@ export function Player({
     >
       <SceneView s={s} mode={mode} layout={layout} pick={pick} />
       <div className="deck wrap">
-        <button title="Beginning" disabled={!p} onClick={() => seek(0)}>
+        <button title="Beginning" className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100" disabled={!p} onClick={() => seek(0)}>
           <SkipBack />
         </button>
-        <button title="Previous step" disabled={!p} onClick={() => seek(p - 1)}>
+        <button title="Previous step" className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100" disabled={!p} onClick={() => seek(p - 1)}>
           <StepBack />
         </button>
-        <button
+        <SvgPathMorphing
+          size={20}
+          strokeWidth={2.2}
+          playing={playing}
+          onToggle={toggle}
           title={playing ? "Pause" : "Play"}
-          className="round"
           disabled={last === 0}
-          onClick={toggle}
-        >
-          {playing ? <Pause /> : <Play />}
-        </button>
+          className="round"
+        />
         <button
           title="Next step"
+          className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100"
           disabled={p === last}
           onClick={() => seek(p + 1)}
         >
           <StepForward />
         </button>
-        <button title="End" disabled={p === last} onClick={() => seek(last)}>
+        <button title="End" className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100" disabled={p === last} onClick={() => seek(last)}>
           <SkipForward />
         </button>
         <input

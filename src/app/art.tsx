@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+
 export const colors = ["#548fff", "#a77aff", "#3ddbc1", "#ff9b50"];
 export function Art({ i }: { i: number }) {
   const color = colors[i];
@@ -121,9 +123,21 @@ export function Art({ i }: { i: number }) {
 }
 export function Logo() {
   return (
-    <svg width="32" height="32" viewBox="0 0 34 34" fill="none">
-      <path d="M1 29 14 5q3-5 6 0l13 24h-8L17 13 9 29Z" fill="#ff602c" />
-      <path d="m12 29 5-10 5 10Z" fill="currentColor" />
+    <svg width="32" height="32" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+      <motion.path
+        d="M1 29 14 5q3-5 6 0l13 24h-8L17 13 9 29Z"
+        fill="#ff602c"
+        initial={{ pathLength: 0, opacity: 0.25 }}
+        animate={{ pathLength: 1, opacity: 1 }}
+        transition={{ duration: 0.9, ease: "easeInOut" }}
+      />
+      <motion.path
+        d="m12 29 5-10 5 10Z"
+        fill="currentColor"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.55, duration: 0.4 }}
+      />
     </svg>
   );
 }
