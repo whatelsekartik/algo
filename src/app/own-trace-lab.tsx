@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ReadingBanner } from "./reading";
 import { Player } from "./studio/player";
 import { execute } from "./runner";
@@ -11,7 +11,7 @@ import {
   parsePythonTraceOutput,
   runToFrames,
 } from "./own-trace";
-import { runPython } from "./pyodide-run";
+import { preloadPython, runPython } from "./pyodide-run";
 import type { Run } from "./studio/sandbox";
 import {
   findFailureFrame,
@@ -65,6 +65,34 @@ export default function OwnTraceLab() {
   const [run, setRun] = useState<Run | null>(null);
   const [pos, setPos] = useState(0);
   const [seq, setSeq] = useState(0);
+  const [pyState, setPyState] = useState<"idle" | "ready" | "error">("idle");
+  const [pyBusy, setPyBusy] = useState(true); // default language is Python
+  const pyAttempted = useRef(false);
+
+  // Start loading Pyodide as soon as the user switches to Python (not
+  // only on Trace), behind a clean status line. The worker chunk and
+  // the CDN runtime stay out of the initial bundle either way.
+  // State changes happen in the promise callbacks, never synchronously
+  // in the effect body; the ref guards one attempt per switch.
+  useEffect(() => {
+    if (lang !== "python" || pyAttempted.current) return;
+    pyAttempted.current = true;
+    let alive = true;
+    preloadPython()
+      .then(() => {
+        if (!alive) return;
+        setPyState("ready");
+        setPyBusy(false);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setPyState("error");
+        setPyBusy(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [lang]);
 
   function switchLang(next: Lang) {
     setLang(next);
@@ -72,6 +100,12 @@ export default function OwnTraceLab() {
     setRun(null);
     setError("");
     setPos(0);
+    if (next === "python") {
+      setPyBusy(pyState !== "ready");
+    } else {
+      pyAttempted.current = false;
+      setPyBusy(false);
+    }
   }
 
   const [diagnosis, setDiagnosis] = useState("");
@@ -288,6 +322,20 @@ export default function OwnTraceLab() {
           JavaScript
         </button>
       </div>
+      {lang === "python" && (
+        <p role="status">
+          <small>
+            Python runtime (Pyodide, in your browser):{" "}
+            {pyBusy
+              ? "loading from CDN… (~7 MB, first time only)"
+              : pyState === "ready"
+                ? "ready"
+                : pyState === "error"
+                  ? "couldn't load — check your connection; tracing will retry, and the remote runner is the fallback where available"
+                  : "starts loading as soon as you switch to Python"}
+          </small>
+        </p>
+      )}
       <textarea
         aria-label="Your code"
         rows={14}

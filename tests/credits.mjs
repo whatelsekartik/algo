@@ -66,7 +66,7 @@ test("notices record the #credits surface and arm's-length wiring", async () => 
   assert.match(notices, /Credits \/ Open Source` page at `#credits`/);
   assert.match(notices, /`\/api\/execute`/);
   assert.match(notices, /not distributed with Algoground/);
-  assert.match(notices, /loads a pinned build from the jsDelivr CDN/);
+  assert.match(notices, /pinned Pyodide \*\*314\.0\.8\*\* build.*cdn\.jsdelivr\.net\/npm\/pyodide@314\.0\.8\//);
   assert.match(notices, /docker-compose quickstart/);
   // exactly one credits surface bullet (no duplicated appends)
   assert.equal(notices.split("User-facing surface:").length - 1, 1);
@@ -75,13 +75,16 @@ test("notices record the #credits surface and arm's-length wiring", async () => 
 test("python is genuinely wired: pyodide worker, evaluation fallback, pack UI", async () => {
   const runner = await read("src/app/pyodide-run.ts");
   assert.match(runner, /PYODIDE_VERSION/);
-  assert.match(runner, /cdn\.jsdelivr\.net\/npm\/pyodide@/);
+  assert.match(runner, /from "\.\/python\.worker\.ts"/);
   assert.match(runner, /new Worker\(/);
   assert.match(runner, /PyodideLoadError/);
   assert.match(runner, /PyodideRunError/);
 
+  const worker = await read("src/app/python.worker.ts");
+  assert.match(worker, /cdn\.jsdelivr\.net\/npm\/pyodide@\$\{PYODIDE_VERSION\}/);
+  assert.match(worker, /314\.0\.8/);
   const evaluation = await read("src/app/evaluation.ts");
-  assert.match(evaluation, /runPython\(source, stdin\)/);
+  assert.match(evaluation, /executePython\(source, stdin\)/);
   assert.match(evaluation, /instanceof PyodideLoadError/);
 
   const res = await read("src/app/studio/packs/resources.tsx");

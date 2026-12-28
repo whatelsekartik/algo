@@ -12,7 +12,7 @@ import {
   parsePythonTraceOutput,
   runToFrames,
 } from "../src/app/own-trace.ts";
-import { pyodideWorkerSource } from "../src/app/pyodide-run.ts";
+import { startPyodideWorker } from "./pyodide-harness.mjs";
 import { timeline, validateSteps } from "../src/app/studio/events.ts";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -46,42 +46,12 @@ const JS_CODE = `function solve(data) {
 }`;
 
 async function withPyodide(run) {
-  const dir = mkdtempSync(join(tmpdir(), "ag-owntrace-"));
-  const indexURL = pkgDir.endsWith("/") ? pkgDir : pkgDir + "/";
-  writeFileSync(join(dir, "source.mjs"), pyodideWorkerSource(indexURL));
-  writeFileSync(
-    join(dir, "wrapper.mjs"),
-    [
-      'import { parentPort } from "node:worker_threads";',
-      "globalThis.self = globalThis;",
-      "globalThis.postMessage = (m) => parentPort.postMessage(m);",
-      'parentPort.on("message", (data) => { globalThis.onmessage({ data }); });',
-      `await import(${JSON.stringify(new URL(`file://${join(dir, "source.mjs")}`).href)});`,
-      "",
-    ].join("\n"),
-  );
-  const worker = new Worker(join(dir, "wrapper.mjs"), { type: "module" });
-  const waiters = new Map();
-  worker.on("message", (m) => {
-    if (m.progress || !waiters.has(m.id)) return;
-    const w = waiters.get(m.id);
-    waiters.delete(m.id);
-    w(m);
-  });
-  const exec = (id, code) =>
-    new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("timeout")), 90000);
-      waiters.set(id, (m) => {
-        clearTimeout(timer);
-        resolve(m);
-      });
-      worker.postMessage({ id, code, stdin: "" });
-    });
+  const { post, terminate } = await startPyodideWorker();
+  const exec = (id, code) => post({ id, type: "run", code, stdin: "" });
   try {
     await run(exec);
   } finally {
-    await worker.terminate();
-    rmSync(dir, { recursive: true, force: true });
+    await terminate();
   }
 }
 

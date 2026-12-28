@@ -1,12 +1,26 @@
-// In-browser Python via Pyodide (MPL-2.0), loaded from CDN at runtime —
-// no Pyodide code is bundled into Algoground. The runtime (~7 MB wasm +
-// stdlib) runs in a Web Worker so the page stays responsive, and learner
-// code never leaves the browser. If the CDN or Worker is unavailable,
-// runPython rejects with PyodideLoadError and callers fall back (remote
-// Judge0 runner, or copy-paste into the hosted Pyodide console).
+// Client for the shared Pyodide worker (src/app/python.worker.ts) — the
+// single lazy-loaded Python runtime behind runner.ts, #trace-your-code,
+// the replay viewer and the Compare-Tools Python tab. The worker chunk
+// is code-split by Next and Pyodide itself loads from the pinned CDN
+// build at first use, so nothing Python-sized is in the initial bundle.
+//
+// Timeouts are stage-aware: the CDN download gets a generous load window,
+// but once the runtime reports ready, execution is capped (default 5s)
+// and the worker is TERMINATED on expiry — a wedged interpreter cannot
+// be interrupted in-process. Load-stage failures reject with
+// PyodideLoadError so callers can fall back to /api/execute (Judge0);
+// execution failures reject with PyodideRunError and surface as-is.
 
-export const PYODIDE_VERSION = "314.0.8";
-export const PYODIDE_INDEX_URL = `https://cdn.jsdelivr.net/npm/pyodide@${PYODIDE_VERSION}/`;
+import {
+  PYODIDE_INDEX_URL,
+  PYODIDE_VERSION,
+} from "./python.worker.ts";
+
+export { PYODIDE_INDEX_URL, PYODIDE_VERSION };
+
+export const PYTHON_LOAD_TIMEOUT_MS = 60_000;
+export const PYTHON_EXEC_TIMEOUT_MS = 5_000;
+export const PYTHON_STDOUT_CAP = 64 * 1024;
 
 /** The runtime itself could not be loaded (CDN, Worker, timeout). */
 export class PyodideLoadError extends Error {
@@ -16,105 +30,56 @@ export class PyodideLoadError extends Error {
   }
 }
 
-/** Python started but the submitted code raised. `stdout` keeps any output
- * produced before the failure; the message carries the traceback tail. */
+/** Python started but the submitted code raised or timed out. */
 export class PyodideRunError extends Error {
   stdout: string;
-  constructor(message: string, stdout = "") {
+  stderr: string;
+  constructor(message: string, stdout = "", stderr = "") {
     super(message);
     this.name = "PyodideRunError";
     this.stdout = stdout;
+    this.stderr = stderr;
   }
 }
 
-/**
- * Worker script for `indexURL` (a directory containing pyodide.mjs).
- * Protocol: in { id, code, stdin }; out { id, ok, stdout, stderr } or
- * { id, ok: false, stage: "load" | "run", error, stdout, stderr }, plus a
- * { id, progress: "ready" } message once the runtime has loaded. Runs are
- * serialized because Pyodide keeps one global interpreter per worker.
- * Exported so tests/pyodide.mjs can execute this exact source under Node
- * with a local package directory swapped in for the CDN URL.
- */
-export function pyodideWorkerSource(indexURL: string): string {
-  return [
-    `const INDEX_URL = ${JSON.stringify(indexURL)};`,
-    "let pyodidePromise = null;",
-    "let queue = Promise.resolve();",
-    "function loadPyodideOnce() {",
-    "  if (!pyodidePromise) {",
-    "    pyodidePromise = (async () => {",
-    "      const mod = await import(INDEX_URL + 'pyodide.mjs');",
-    "      const py = await mod.loadPyodide({ indexURL: INDEX_URL });",
-    "      return py;",
-    "    })();",
-    "  }",
-    "  return pyodidePromise;",
-    "}",
-    "function flushQuietly(py) {",
-    "  try { py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()'); } catch (_) {}",
-    "}",
-    "async function runOne(id, code, stdin) {",
-    "  let py;",
-    "  try { py = await loadPyodideOnce(); }",
-    "  catch (e) {",
-    "    const err = new Error(String((e && e.message) || e).slice(0, 4000));",
-    "    err.stage = 'load';",
-    "    throw err;",
-    "  }",
-    "  self.postMessage({ id, progress: 'ready' });",
-    "  let out = '';",
-    "  let errOut = '';",
-    "  py.setStdout({ batched: (s) => { out += s + '\\n'; } });",
-    "  py.setStderr({ batched: (s) => { errOut += s + '\\n'; } });",
-    "  py.globals.set('_algoground_stdin', stdin || '');",
-    "  try {",
-    "    py.runPython('import sys, io; sys.stdin = io.StringIO(_algoground_stdin)');",
-    "    py.runPython(code);",
-    "  } catch (e) {",
-    "    flushQuietly(py);",
-    "    const text = errOut.trim() || String((e && e.message) || e).trim();",
-    "    const err = new Error(text.slice(-4000) || 'Python error');",
-    "    err.stage = 'run';",
-    "    err.stdout = out;",
-    "    err.stderr = errOut;",
-    "    throw err;",
-    "  }",
-    "  flushQuietly(py);",
-    "  return { stdout: out, stderr: errOut };",
-    "}",
-    "self.onmessage = (e) => {",
-    "  const { id, code, stdin } = e.data || {};",
-    "  queue = queue.then(() => runOne(id, code, stdin)).then(",
-    "    (r) => self.postMessage({ id, ok: true, stdout: r.stdout, stderr: r.stderr }),",
-    "    (err) => self.postMessage({",
-    "      id, ok: false, stage: (err && err.stage) || 'run',",
-    "      error: String((err && err.message) || err).slice(0, 4000),",
-    "      stdout: (err && err.stdout) || '', stderr: (err && err.stderr) || '',",
-    "    })",
-    "  );",
-    "};",
-    "",
-  ].join("\n");
-}
+export type RunResult = { stdout: string; stderr: string; truncated: boolean };
 
-type RunResult = { stdout: string; stderr: string };
 type Pending = {
+  kind: "run" | "load";
   resolve: (value: RunResult) => void;
   reject: (error: unknown) => void;
-  timer: ReturnType<typeof setTimeout>;
+  timeoutMs: number;
   onProgress?: (stage: string) => void;
+  loadTimer: ReturnType<typeof setTimeout>;
+  execTimer?: ReturnType<typeof setTimeout>;
 };
 
 let worker: Worker | null = null;
+let loaded = false;
 let sequence = 0;
+let preloadPromise: Promise<RunResult> | null = null;
 const pending = new Map<number, Pending>();
 
-function failAll(error: PyodideLoadError) {
+function clearTimers(entry: Pending) {
+  clearTimeout(entry.loadTimer);
+  if (entry.execTimer) clearTimeout(entry.execTimer);
+}
+
+function failAll(error: PyodideLoadError, exceptId?: number) {
   for (const [id, entry] of pending) {
-    clearTimeout(entry.timer);
+    if (id === exceptId) continue;
     pending.delete(id);
+    clearTimers(entry);
     entry.reject(error);
+  }
+}
+
+function killWorker() {
+  loaded = false;
+  preloadPromise = null;
+  if (worker) {
+    worker.terminate();
+    worker = null;
   }
 }
 
@@ -125,30 +90,53 @@ function ensureWorker(): Worker {
       "Web Workers are unavailable in this browser, so Python cannot run locally.",
     );
   }
-  const created = new Worker(
-    URL.createObjectURL(
-      new Blob([pyodideWorkerSource(PYODIDE_INDEX_URL)], {
-        type: "text/javascript",
-      }),
-    ),
-    { type: "module" },
-  );
+  const created = new Worker(new URL("./python.worker.ts", import.meta.url), {
+    type: "module",
+  });
   created.onmessage = (event) => {
-    const data = event.data || {};
-    const entry = pending.get(data.id);
+    const data = (event.data || {}) as Record<string, unknown>;
+    const id = data.id as number;
+    const entry = pending.get(id);
     if (!entry) return;
-    if (data.progress) {
-      entry.onProgress?.(String(data.progress));
+    if (data.progress === "ready") {
+      loaded = true;
+      clearTimeout(entry.loadTimer);
+      entry.onProgress?.("ready");
+      // Execution clock starts once the runtime is usable; expiry kills
+      // the worker (the interpreter only exists inside it).
+      entry.execTimer = setTimeout(() => {
+        pending.delete(id);
+        killWorker();
+        if (entry.kind === "load") {
+          entry.reject(
+            new PyodideLoadError("Python runtime failed to start in time."),
+          );
+        } else {
+          entry.reject(
+            new PyodideRunError(
+              "Execution timed out after " +
+                Math.round(entry.timeoutMs / 1000) +
+                " seconds — check for an infinite loop.",
+            ),
+          );
+        }
+        failAll(
+          new PyodideLoadError("The Python worker was terminated."),
+          id,
+        );
+      }, entry.timeoutMs);
       return;
     }
-    pending.delete(data.id);
-    clearTimeout(entry.timer);
+    pending.delete(id);
+    clearTimers(entry);
     if (data.ok) {
       entry.resolve({
-        stdout: String(data.stdout || ""),
+        stdout: String(data.stdout || "").slice(0, PYTHON_STDOUT_CAP),
         stderr: String(data.stderr || ""),
+        truncated: Boolean(data.truncated),
       });
     } else if (data.stage === "load") {
+      killWorker();
       entry.reject(
         new PyodideLoadError(
           String(data.error || "Could not load the Python runtime."),
@@ -159,12 +147,15 @@ function ensureWorker(): Worker {
         new PyodideRunError(
           String(data.error || "Python error"),
           String(data.stdout || ""),
+          String(data.stderr || ""),
         ),
       );
     }
   };
   created.onerror = () => {
     if (worker === created) worker = null;
+    loaded = false;
+    preloadPromise = null;
     failAll(
       new PyodideLoadError(
         "The Python worker failed to start (the Pyodide CDN may be unreachable).",
@@ -175,16 +166,11 @@ function ensureWorker(): Worker {
   return created;
 }
 
-/**
- * Run Python source in the browser worker. Resolves with captured
- * stdout/stderr; rejects with PyodideLoadError (runtime unavailable —
- * try the remote runner / hosted console) or PyodideRunError (the code
- * itself failed). Default timeout covers first-run CDN download.
- */
-export function runPython(
-  code: string,
-  stdin = "",
-  options: { timeoutMs?: number; onProgress?: (stage: string) => void } = {},
+function send(
+  kind: "run" | "load",
+  message: Record<string, unknown>,
+  timeoutMs: number,
+  onProgress?: (stage: string) => void,
 ): Promise<RunResult> {
   return new Promise((resolve, reject) => {
     let target: Worker;
@@ -199,15 +185,69 @@ export function runPython(
       return;
     }
     const id = ++sequence;
-    const timer = setTimeout(() => {
-      pending.delete(id);
-      reject(
-        new PyodideLoadError(
-          "Python timed out — the runtime may still be downloading. Try again in a moment.",
-        ),
-      );
-    }, options.timeoutMs ?? 120_000);
-    pending.set(id, { resolve, reject, timer, onProgress: options.onProgress });
-    target.postMessage({ id, code, stdin });
+    const entry: Pending = {
+      kind,
+      resolve,
+      reject,
+      timeoutMs,
+      onProgress,
+      loadTimer: setTimeout(() => {
+        pending.delete(id);
+        killWorker();
+        reject(
+          new PyodideLoadError(
+            "Python runtime timed out while loading (CDN unreachable?). " +
+              "Check your connection — the remote runner will be tried where available.",
+          ),
+        );
+        failAll(new PyodideLoadError("The Python worker was terminated."), id);
+      }, PYTHON_LOAD_TIMEOUT_MS),
+    };
+    pending.set(id, entry);
+    target.postMessage({ ...message, id });
   });
+}
+
+/**
+ * Warm the runtime without running learner code. Call when the user
+ * switches to Python so the CDN download happens behind a loading
+ * status, not on the Run click. Concurrent calls share one warmup.
+ */
+export function preloadPython(options: {
+  onProgress?: (stage: string) => void;
+} = {}): Promise<RunResult> {
+  if (loaded && worker) return Promise.resolve({ stdout: "", stderr: "", truncated: false });
+  if (preloadPromise) return preloadPromise;
+  const p = send("load", { type: "load" }, PYTHON_EXEC_TIMEOUT_MS, options.onProgress);
+  preloadPromise = p;
+  p.then(
+    () => {
+      if (preloadPromise === p) preloadPromise = p; // keep: loaded flag short-circuits
+    },
+    () => {
+      if (preloadPromise === p) preloadPromise = null;
+    },
+  );
+  return p;
+}
+
+/**
+ * Run Python source (script, mocked stdin, or a JSON function-call
+ * harness built by the caller) in the shared worker. Resolves with
+ * captured stdout/stderr (byte-capped in the worker); rejects with
+ * PyodideLoadError (runtime unavailable — fall back to /api/execute) or
+ * PyodideRunError (code failed / execution timeout). Comparing output
+ * against expected answers is the caller's job, outside the worker.
+ */
+export function runPython(
+  code: string,
+  stdin = "",
+  options: { timeoutMs?: number; onProgress?: (stage: string) => void } = {},
+): Promise<RunResult> {
+  return send(
+    "run",
+    { type: "run", code, stdin },
+    options.timeoutMs ?? PYTHON_EXEC_TIMEOUT_MS,
+    options.onProgress,
+  );
 }

@@ -1,19 +1,18 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Worker } from "node:worker_threads";
 import test from "node:test";
 import {
   PYODIDE_INDEX_URL,
   PYODIDE_VERSION,
-  pyodideWorkerSource,
+  PyodideLoadError,
+  runPython,
 } from "../src/app/pyodide-run.ts";
+import { hasPyodidePkg, startPyodideWorker } from "./pyodide-harness.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const pkgDir = join(root, "node_modules", "pyodide");
-const hasPkg = existsSync(join(pkgDir, "pyodide.mjs"));
-const skip = hasPkg ? false : "pyodide devDependency not installed";
+const skip = hasPyodidePkg ? false : "pyodide devDependency not installed";
 
 test("pinned CDN version matches the installed pyodide package", { skip }, () => {
   const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
@@ -22,40 +21,14 @@ test("pinned CDN version matches the installed pyodide package", { skip }, () =>
   assert.ok(PYODIDE_INDEX_URL.endsWith("/"));
 });
 
-// Execute the exact worker source shipped to browsers, under Node
-// worker_threads with the local npm package swapped in for the CDN URL.
-test("worker source runs pack-style Python, reports errors, feeds stdin", { skip, timeout: 120000 }, async () => {
-  const dir = mkdtempSync(join(tmpdir(), "ag-pyodide-"));
-  const indexURL = pkgDir.endsWith("/") ? pkgDir : pkgDir + "/";
-  writeFileSync(join(dir, "source.mjs"), pyodideWorkerSource(indexURL));
-  writeFileSync(
-    join(dir, "wrapper.mjs"),
-    [
-      'import { parentPort } from "node:worker_threads";',
-      "globalThis.self = globalThis;",
-      "globalThis.postMessage = (m) => parentPort.postMessage(m);",
-      'parentPort.on("message", (data) => { globalThis.onmessage({ data }); });',
-      `await import(${JSON.stringify(new URL(`file://${join(dir, "source.mjs")}`).href)});`,
-      "",
-    ].join("\n"),
-  );
-  const worker = new Worker(join(dir, "wrapper.mjs"), { type: "module" });
-  const waiters = new Map();
-  worker.on("message", (m) => {
-    if (m.progress || waiters.has(m.id) === false) return;
-    const w = waiters.get(m.id);
-    waiters.delete(m.id);
-    w(m);
-  });
-  const run = (id, code, stdin = "") =>
-    new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("timeout")), 90000);
-      waiters.set(id, (m) => {
-        clearTimeout(timer);
-        resolve(m);
-      });
-      worker.postMessage({ id, code, stdin });
-    });
+test("without a Worker global, runPython rejects PyodideLoadError (Judge0 fallback signal)", async () => {
+  assert.equal(typeof globalThis.Worker, "undefined");
+  await assert.rejects(runPython("print(1)"), PyodideLoadError);
+});
+
+test("python.worker.ts runs pack-style Python, reports errors, feeds stdin", { skip, timeout: 120000 }, async () => {
+  const { post, terminate } = await startPyodideWorker();
+  const run = (id, code, stdin = "") => post({ id, type: "run", code, stdin });
   try {
     const starter = [
       "import json",
@@ -87,7 +60,20 @@ test("worker source runs pack-style Python, reports errors, feeds stdin", { skip
     assert.equal(again.ok, true);
     assert.equal(again.stdout, "42\n");
   } finally {
-    await worker.terminate();
-    rmSync(dir, { recursive: true, force: true });
+    await terminate();
+  }
+});
+
+test("load message warms the runtime; stdout is byte-capped with truncated flag", { skip, timeout: 120000 }, async () => {
+  const { post, terminate } = await startPyodideWorker();
+  try {
+    const warm = await post({ id: 10, type: "load" });
+    assert.equal(warm.ok, true, JSON.stringify(warm));
+    const big = await post({ id: 11, type: "run", code: "print('x' * 200000)", stdin: "" });
+    assert.equal(big.ok, true, JSON.stringify(big).slice(0, 200));
+    assert.equal(big.truncated, true);
+    assert.ok(big.stdout.length <= 65536, "stdout capped, got " + big.stdout.length);
+  } finally {
+    await terminate();
   }
 });
