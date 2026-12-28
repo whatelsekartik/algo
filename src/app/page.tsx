@@ -109,6 +109,9 @@ const CrtLab = dynamic(() => import("./crt-lab"), {
 const PatternRaceLab = dynamic(() => import("./pattern-race-lab"), {
   loading: () => <MorphLoader label="pattern arena" />,
 });
+const CreditsPage = dynamic(() => import("./credits"), {
+  loading: () => <MorphLoader label="credits & open source" />,
+});
 const HashLab = dynamic(() => import("./hash-lab"), {
   loading: () => <MorphLoader label="hash table lab" />,
 });
@@ -420,6 +423,7 @@ export default function App() {
           page === "prep" ||
           page === "cheatsheets" ||
           page === "interview-questions" ||
+          page === "credits" ||
           libraryRoutes.includes(page)
         ? 1
         : page === "solve" || page === "challenge"
@@ -1016,6 +1020,8 @@ export default function App() {
           <CheatsheetsDoc doc={vendoredPath(slug)} />
         ) : page === "interview-questions" ? (
           <InterviewQuestionsDoc doc={vendoredPath(slug)} />
+        ) : page === "credits" ? (
+          <CreditsPage />
         ) : libraryRoutes.includes(page) ? (
           <Collections route={page} doc={vendoredPath(slug)} />
         ) : page === "concept-map" ? (

@@ -4,27 +4,27 @@ const projects = [
   [
     "Algorithm Visualizer",
     "algorithm-visualizer/algorithm-visualizer",
-    "Try a second visualization. Compare which operations cause a frame to be drawn.",
+    "MIT · linked for comparison, no code bundled. Try a second visualization. Compare which operations cause a frame to be drawn.",
   ],
   [
     "OpenDSA",
     "soloshun/opendsa",
-    "Try the same structure there. Check whether the same nodes or values are stored after each operation.",
+    "MIT · linked for comparison, no code bundled. Try the same structure there. Check whether the same nodes or values are stored after each operation.",
   ],
   [
     "Pyodide",
     "pyodide/pyodide",
-    "Use the Python practice template inside a Pattern lab exercise in the separate browser console.",
+    "MPL-2.0 · hosted console linked from pack exercises, no code bundled. Use the Python practice template inside a Pattern lab exercise in the separate browser console.",
   ],
   [
     "Judge0",
     "judge0/judge0",
-    "The optional remote runner for Python, C++ and Java in Core skills. Requires an operator-configured sandbox.",
+    "GPL-3.0 · separate operator-deployed service called over HTTP, not distributed with Algoground. The optional remote runner for Python, C++ and Java in Core skills. Requires an operator-configured sandbox.",
   ],
   [
     "Interview patterns",
     "dipjul/Grokking-the-Coding-Interview-Patterns-for-Coding-Questions",
-    "The topic index informed the exercise selection. Prompts, code and tests were written for Algoground.",
+    "MIT · pattern index only. The topic index informed the exercise selection. Prompts, code and tests were written for Algoground.",
   ],
 ];
 export function Credits() {
@@ -50,9 +50,10 @@ export function Credits() {
           </p>
         ))}
         <p>
-          <a href="https://github.com/whatelsekartik/algo/blob/codex/algoground-studio/THIRD-PARTY-NOTICES.md">
+          <a href="https://github.com/whatelsekartik/algo/blob/main/THIRD-PARTY-NOTICES.md">
             Third-party notices and sources →
-          </a>
+          </a>{" "}
+          · <a href="#credits">Full credits &amp; open-source page →</a>
         </p>
       </details>
     </footer>

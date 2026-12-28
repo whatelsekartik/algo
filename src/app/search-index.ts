@@ -93,6 +93,12 @@ export const destinations = [
       "chinese remainder theorem crt congruences congruential system modulo coprime garner merge bezout extended euclid cp-algorithms",
   },
   {
+    id: "credits",
+    name: "Credits / Open Source — Pyodide, Judge0, Algorithm Visualizer, OpenDSA",
+    keywords:
+      "credits open source attribution licenses mpl mit gpl pyodide judge0 algorithm visualizer opendsa dipjul third party notices",
+  },
+  {
     id: "hash",
     name: "Hash table with linear probing lab",
     keywords: "hash table hashing collision bucket probing linear load factor",

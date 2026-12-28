@@ -120,6 +120,7 @@ export function SiteMenu({
             ["cheatsheets", "Cheat Sheets"],
             ["interview-questions", "Company Archive"],
             ["library", "Reference Library"],
+            ["credits", "Credits / Open Source"],
           ].map(([url, name]) => (
             <a key={url} onClick={close} href={"#" + url}>
               {name}
