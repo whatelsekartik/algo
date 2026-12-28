@@ -19,6 +19,7 @@ Open the local URL with one of these hash routes.
 | Edit a weighted graph | `#studio/dijkstra` |
 | Follow a DP dependency | `#studio/coins` |
 | Inspect an edited search | `#lab/binary` |
+| Explore and replay interview patterns | `#practice/patterns`, `#studio/p-reverse`, `#studio/p-knapsack` |
 | Write a solution | `#practice`, `#challenge/lis` |
 | Compare languages | `#languages`, `#language-focus` |
 | Study patterns and contest problems | `#patterns`, `#contest` |

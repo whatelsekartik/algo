@@ -11,6 +11,8 @@ import { type Scalar, type State, dependencies, timeline } from "./events";
 import type { Run } from "./sandbox";
 import { Network } from "./network";
 import type { Mode } from "./model";
+import { PatternScene } from "./packs/renderers";
+import type { View } from "./packs/define";
 import { Chart } from "../lab";
 const label = (x: Scalar) => (x === null ? "·" : String(x));
 function Strip({
@@ -122,102 +124,116 @@ function Matrix({ s }: { s: State }) {
 export function SceneView({
   s,
   mode,
+  view,
   layout,
   pick,
 }: {
   s: State;
   mode: Mode | string;
+  view?: View;
   layout?: string;
   pick?: (i: number) => void;
 }) {
   return (
     <>
       <div className="scene plot">
-        {s.nodes.length > 0 && (
-          <Network
+        {view ? (
+          <PatternScene
             s={s}
-            layout={
-              mode === "graph"
-                ? layout
-                : mode === "geometry"
-                  ? "geometry"
-                  : "tree"
-            }
-            pick={pick}
-          />
-        )}
-        {(s.rows.length > 0 || s.board.length > 0) && <Matrix s={s} />}
-        {mode === "ring" ? (
-          <div className="ring">
-            {s.values.map((v, i) => {
-              const t = (2 * Math.PI * i) / s.values.length;
-              return (
-                <b
-                  key={i}
-                  className={s.active.includes(i) ? "hot" : ""}
-                  style={{
-                    left: 130 + 99 * Math.sin(t),
-                    top: 130 - 99 * Math.cos(t),
-                  }}
-                >
-                  {label(v)}
-                  <small>{i}</small>
-                </b>
-              );
-            })}
-          </div>
-        ) : ["bubble", "insertion", "selection"].includes(mode) &&
-          s.values.every(Number.isFinite) ? (
-          <Chart
-            bars
-            f={{
-              a: s.values as number[],
-              active: s.active,
-              fixed: s.fixed,
-              message: "",
-              line: 0,
-              checks: 0,
-              swaps: 0,
-              vars: "",
-            }}
+            view={view}
+            mode={mode}
+            matrix={<Matrix s={s} />}
           />
         ) : (
-          (s.values.length > 0 ||
-            (!s.nodes.length && !s.rows.length && !s.board.length)) && (
-            <Strip
-              values={s.values}
-              name={
-                mode === "memory"
-                  ? "HEAP · MODEL"
-                  : mode === "text"
-                    ? "TEXT"
-                    : mode === "buckets"
-                      ? "BUCKETS"
-                      : mode === "stack"
-                        ? "STACK"
-                        : mode === "queue"
-                          ? "FRONT → REAR"
-                          : "VALUES"
-              }
-              active={s.active}
-              fixed={s.fixed}
-              labels={s.nodes.length ? [] : s.labels}
-              mode={mode}
-            />
-          )
-        )}
-        {!!s.aux.length && (
-          <Strip
-            values={s.aux}
-            name={mode === "text" ? "PATTERN / WORK" : "WORK"}
-          />
+          <>
+            {s.nodes.length > 0 && (
+              <Network
+                s={s}
+                layout={
+                  mode === "graph"
+                    ? layout
+                    : mode === "geometry"
+                      ? "geometry"
+                      : "tree"
+                }
+                pick={pick}
+              />
+            )}
+            {(s.rows.length > 0 || s.board.length > 0) && <Matrix s={s} />}
+            {mode === "ring" ? (
+              <div className="ring">
+                {s.values.map((v, i) => {
+                  const t = (2 * Math.PI * i) / s.values.length;
+                  return (
+                    <b
+                      key={i}
+                      className={s.active.includes(i) ? "hot" : ""}
+                      style={{
+                        left: 130 + 99 * Math.sin(t),
+                        top: 130 - 99 * Math.cos(t),
+                      }}
+                    >
+                      {label(v)}
+                      <small>{i}</small>
+                    </b>
+                  );
+                })}
+              </div>
+            ) : ["bubble", "insertion", "selection"].includes(mode) &&
+              s.values.every(Number.isFinite) ? (
+              <Chart
+                bars
+                f={{
+                  a: s.values as number[],
+                  active: s.active,
+                  fixed: s.fixed,
+                  message: "",
+                  line: 0,
+                  checks: 0,
+                  swaps: 0,
+                  vars: "",
+                }}
+              />
+            ) : (
+              (s.values.length > 0 ||
+                (!s.nodes.length && !s.rows.length && !s.board.length)) && (
+                <Strip
+                  values={s.values}
+                  name={
+                    mode === "memory"
+                      ? "HEAP · MODEL"
+                      : mode === "text"
+                        ? "TEXT"
+                        : mode === "buckets"
+                          ? "BUCKETS"
+                          : mode === "stack"
+                            ? "STACK"
+                            : mode === "queue"
+                              ? "FRONT → REAR"
+                              : "VALUES"
+                  }
+                  active={s.active}
+                  fixed={s.fixed}
+                  labels={s.nodes.length ? [] : s.labels}
+                  mode={mode}
+                />
+              )
+            )}
+            {!!s.aux.length && (
+              <Strip
+                values={s.aux}
+                name={mode === "text" ? "PATTERN / WORK" : "WORK"}
+              />
+            )}
+          </>
         )}
       </div>
       <div className="inspector">
-        {(s.stack.length > 0 || mode === "calls" || mode === "memory") && (
-          <Strip values={s.stack} name="STACK · TOP LAST" />
-        )}
-        {(s.queue.length > 0 || mode === "graph") && (
+        {view !== "buffer" &&
+          (s.stack.length > 0 || mode === "calls" || mode === "memory") && (
+            <Strip values={s.stack} name="STACK · TOP LAST" />
+          )}
+        {view !== "buffer" && (s.queue.length > 0 || mode === "graph") && (
           <Strip values={s.queue} name="FRONTIER" />
         )}
         <div className="wrap">
@@ -238,6 +254,8 @@ export function Player({
   run,
   mode,
   lines = [],
+  view,
+  locked = false,
   layout,
   pick,
   pos,
@@ -246,6 +264,8 @@ export function Player({
   run: Run;
   mode: string;
   lines?: string[];
+  view?: View;
+  locked?: boolean;
   layout?: string;
   pick?: (i: number) => void;
   pos: number;
@@ -262,20 +282,21 @@ export function Player({
     ev = s.event;
   function seek(i: number) {
     play(false);
-    move(Math.max(0, Math.min(last, i)));
+    move(Math.max(0, Math.min(locked ? p : last, i)));
   }
   function toggle() {
+    if (locked) return;
     if (p === last) move(0);
     play(!playing);
   }
   useEffect(() => {
-    if (!playing || p === last) return;
+    if (locked || !playing || p === last) return;
     const timer = setTimeout(() => {
       move(p + 1);
       if (p + 1 === last) play(false);
     }, 820 / speed);
     return () => clearTimeout(timer);
-  }, [playing, p, last, speed, move]);
+  }, [playing, p, last, speed, move, locked]);
   const start = Math.max(0, Math.min(last - 49, p - 20));
   if (last < 0)
     return (
@@ -304,7 +325,7 @@ export function Player({
         }
       }}
     >
-      <SceneView s={s} mode={mode} layout={layout} pick={pick} />
+      <SceneView view={view} s={s} mode={mode} layout={layout} pick={pick} />
       <div className="deck wrap">
         <button title="Beginning" className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100" disabled={!p} onClick={() => seek(0)}>
           <SkipBack />
@@ -318,18 +339,18 @@ export function Player({
           playing={playing}
           onToggle={toggle}
           title={playing ? "Pause" : "Play"}
-          disabled={last === 0}
+          disabled={locked || last === 0}
           className="round"
         />
         <button
           title="Next step"
           className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100"
-          disabled={p === last}
+          disabled={locked || p === last}
           onClick={() => seek(p + 1)}
         >
           <StepForward />
         </button>
-        <button title="End" className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100" disabled={p === last} onClick={() => seek(last)}>
+        <button title="End" className="transition-transform duration-150 active:scale-75 motion-reduce:transition-none motion-reduce:active:scale-100" disabled={locked || p === last} onClick={() => seek(last)}>
           <SkipForward />
         </button>
         <input
@@ -337,7 +358,7 @@ export function Player({
           aria-label="Execution step"
           type="range"
           min="0"
-          max={last}
+          max={locked ? p : last}
           value={p}
           onChange={(e) => seek(+e.target.value)}
         />
@@ -376,7 +397,7 @@ export function Player({
           </div>
         )}
         {p < last && (
-          <details className="predict" key={p}>
+          <details className="predict" key={p} open={locked || undefined}>
             <summary>Predict the next operation</summary>
             <p className="help">Which recorded event comes next?</p>
             <div className="wrap">
@@ -397,6 +418,16 @@ export function Player({
                     className="secondary"
                     onClick={() => {
                       predict(String(p));
+                      if (locked) {
+                        if (type === track.events[p + 1].type) {
+                          move(p + 1);
+                          predict("");
+                        } else
+                          answer(
+                            "Try again. Follow the next branch from the highlighted line.",
+                          );
+                        return;
+                      }
                       answer(
                         (type === track.events[p + 1].type
                           ? "Correct. "
@@ -415,15 +446,17 @@ export function Player({
         <details className="history">
           <summary>Execution history · {run.events.length} events</summary>
           <div>
-            {run.events.slice(start, start + 50).map((e, i) => (
-              <button
-                key={i + start}
-                className={p === i + start ? "lit" : ""}
-                onClick={() => seek(i + start)}
-              >
-                {i + start + 1}. {e.message}
-              </button>
-            ))}
+            {run.events
+              .slice(start, locked ? p + 1 : start + 50)
+              .map((e, i) => (
+                <button
+                  key={i + start}
+                  className={p === i + start ? "lit" : ""}
+                  onClick={() => seek(i + start)}
+                >
+                  {i + start + 1}. {e.message}
+                </button>
+              ))}
           </div>
         </details>
       </div>

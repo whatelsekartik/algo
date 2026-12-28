@@ -59,6 +59,7 @@ npm run test:studio
 npm test
 npm run build
 npm run test:browser
+npm run test:browser -- --patterns
 ```
 
 The browser script starts its own preview service on 127.0.0.1:3248. For the optional database check, export DATABASE_URL for a fresh disposable database in two shells. In the first shell run the production build with the following command.
@@ -84,3 +85,5 @@ The shadcn registry configuration is in `components.json`. Components resolve th
 Run `npm run build` then `npm run test:browser -- --appearance` for the floating bar and background. The regular browser suite is `npm run test:browser`. Open `/floating-navbar` for the original Home, About and Contact demo. Scroll down, then back up above 5% scroll progress to reveal the bar. Login leads to My Learning. In guest mode the account section explains whether GitHub sign-in is configured.
 
 The homepage loads the perspective renderer separately. WebGL2 with floating-point render targets enables pointer waves. Reduced motion and unsupported browsers get a static grid. The decorative background has a separate pause button from the algorithm player.
+
+The production build first runs `npm run test:packs`. It checks the examples, event references, seek behavior, and seeded independent oracles. Use Node 24 and install development dependencies for builds. Run the two browser suites sequentially because they share port 3248.

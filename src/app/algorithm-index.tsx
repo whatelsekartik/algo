@@ -60,6 +60,7 @@ export default function AlgorithmIndex() {
         <div>
           <small>ALGORITHM INDEX</small>
           <MotionConfig reducedMotion="user"><h1>Visual <PointerHighlight containerClassName="inline-block align-baseline"><span>Lab</span></PointerHighlight></h1></MotionConfig>
+          <a className="link" href="#practice/patterns">Explore the Pattern lab →</a>
           <p>
             Edit a program, step through its decisions, then change the input to
             test your prediction.

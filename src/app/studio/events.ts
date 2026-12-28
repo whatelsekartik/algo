@@ -75,8 +75,15 @@ export function validateSteps(raw: unknown): Step[] {
   for (const s of raw) {
     if (
       !object(s) ||
+      Object.keys(s).some(
+        (k) =>
+          !["source", "type", "line", "patch", "message", "cell"].includes(k),
+      ) ||
       typeof s.type !== "string" ||
+      !s.type.trim() ||
+      s.type.length > 60 ||
       typeof s.message !== "string" ||
+      s.message.length > 1000 ||
       !idx(s.line) ||
       !idx(s.source) ||
       !object(s.patch)
@@ -85,6 +92,7 @@ export function validateSteps(raw: unknown): Step[] {
     if (
       s.cell !== undefined &&
       (!object(s.cell) ||
+        Object.keys(s.cell).some((k) => !["at", "value", "deps"].includes(k)) ||
         !point(s.cell.at) ||
         !scalar(s.cell.value) ||
         !list(s.cell.deps, point))

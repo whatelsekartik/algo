@@ -1,3 +1,4 @@
+import { validateFields, type View } from "./packs/define.ts";
 import type { Link } from "./events.ts";
 export type GraphInput = {
   n: number;
@@ -37,6 +38,8 @@ export type Mode =
   | "links";
 export type Example = { input: unknown; expected: unknown };
 export type Experiment = {
+  view?: View;
+  fields?: string;
   id: string;
   name: string;
   category: string;
@@ -115,6 +118,18 @@ export function parseInput(item: Experiment, text: string) {
     throw Error(
       "Use small integers within ±1,000,000 and arrays up to 100 entries.",
     );
+  if (
+    item.id === "p-word" &&
+    (!Array.isArray(value?.rows) ||
+      !value.rows.length ||
+      value.rows.some((v: unknown) => typeof v !== "string") ||
+      typeof value.word !== "string" ||
+      !value.word.length ||
+      value.word.length > 64 ||
+      /[^ -~]/.test(value.word + value.rows.join("")))
+  )
+    throw Error(item.format);
+  if (item.fields) validateFields(item.fields, value);
   const example = item.examples[0].input;
   if (
     typeof value !== typeof example ||

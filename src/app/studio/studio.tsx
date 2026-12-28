@@ -2,8 +2,10 @@
 import { useEffect, useState, useRef } from "react";
 import type { Store } from "../editor";
 import { execute } from "../runner";
+import { CompareTools } from "./packs/resources";
+import { validateReplay } from "./packs/validate";
 import { Player } from "./player";
-import { experiment, experiments } from "./registry";
+import { experiment, allExperiments as experiments } from "./registry";
 import { parseInput, type GraphInput, type Experiment } from "./model";
 import { GraphEditor } from "./network";
 import type { Run } from "./sandbox";
@@ -39,6 +41,7 @@ function Workshop({
     [replay, set] = useState<Replay>(),
     [error, fail] = useState(""),
     [busy, wait] = useState(true),
+    [locked, lock] = useState(false),
     [pos, move] = useState(0);
   const [layout, arrange] = useState("circle"),
     [selected, pick] = useState(0),
@@ -61,11 +64,13 @@ function Workshop({
     wait(true);
     fail("");
     set(undefined);
+    lock(false);
     report("");
     move(0);
     try {
       const input = parseInput(item, text);
       const run = await execute(source, input, 0);
+      if (item.view) validateReplay(run, source);
       if (seq.current === i) {
         set({ run, code: source, raw: text, reference, seq: i });
       }
@@ -108,6 +113,7 @@ function Workshop({
     try {
       for (const [i, { input, expected }] of item.examples.entries()) {
         const r = await execute(code, input, 0);
+        if (item.view) validateReplay(r, code);
         if (ticket !== seq.current) return;
         if (print(r.result) !== print(expected)) {
           report(
@@ -142,7 +148,12 @@ function Workshop({
   return (
     <div className="workspace studio">
       <div className="wrap crumb">
-        <a href="#algorithms">Visual Lab</a> / {item.category}
+        {item.view ? (
+          <a href="#practice/patterns">Pattern lab</a>
+        ) : (
+          <a href="#algorithms">Visual Lab</a>
+        )}{" "}
+        / {item.category}
         <span className="grow" />
         <select
           aria-label="Switch experiment"
@@ -276,8 +287,60 @@ function Workshop({
           )}
           {replay && (
             <>
+              {replay.run.events.length > 1 && (
+                <div className="wrap inset">
+                  <button
+                    className="secondary"
+                    aria-pressed={locked}
+                    onClick={() => {
+                      lock(!locked);
+                      move(0);
+                    }}
+                  >
+                    {locked ? "Exit prediction mode" : "Prediction mode"}
+                  </button>
+                  {!locked && (
+                    <button
+                      className="secondary"
+                      onClick={() => {
+                        const file = new Blob(
+                          [
+                            JSON.stringify({
+                              version: 1,
+                              id: item.id,
+                              input: JSON.parse(replay.raw),
+                              source: replay.code,
+                              reference: replay.reference,
+                              ...replay.run,
+                            }),
+                          ],
+                          { type: "application/json" },
+                        );
+                        const anchor = document.createElement("a");
+                        anchor.href = URL.createObjectURL(file);
+                        anchor.download = item.id + "-replay.json";
+                        anchor.click();
+                        setTimeout(
+                          () => URL.revokeObjectURL(anchor.href),
+                          1000,
+                        );
+                      }}
+                    >
+                      Export replay
+                    </button>
+                  )}
+                  {locked && (
+                    <small>
+                      Choose the next operation to advance. You can still
+                      rewind.
+                    </small>
+                  )}
+                </div>
+              )}
               <Player
-                key={replay.seq}
+                key={replay.seq + "-" + locked}
+                view={item.view}
+                locked={locked}
                 run={replay.run}
                 mode={item.mode}
                 layout={layout}
@@ -286,9 +349,11 @@ function Workshop({
                 move={move}
                 lines={replay.code === item.code ? item.pseudocode : []}
               />
-              <pre className="output">
-                {replay.run.log}Returned　{print(replay.run.result)}
-              </pre>
+              {(!locked || pos >= replay.run.events.length - 1) && (
+                <pre className="output">
+                  {replay.run.log}Returned　{print(replay.run.result)}
+                </pre>
+              )}
             </>
           )}
           {!challenge && (
@@ -433,6 +498,7 @@ function Workshop({
             space
           </code>
           <p>Excludes instrumentation and replay storage.</p>
+          {item.view && <CompareTools item={item} />}
           <div className="wrap">
             {[...item.prerequisites, ...item.related].map((link) => (
               <a className="link" key={link} href={link}>

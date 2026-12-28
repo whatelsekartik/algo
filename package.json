@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test --test-concurrency=2 tests/*.mjs",
     "test:studio": "node --experimental-strip-types --test tests/studio.mjs tests/sorting-engine.mjs",
-    "test:browser": "node --experimental-strip-types scripts/browser.mjs"
+    "test:browser": "node --experimental-strip-types scripts/browser.mjs",
+    "test:packs": "node --experimental-strip-types --test tests/packs.mjs",
+    "prebuild": "npm run test:packs"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",

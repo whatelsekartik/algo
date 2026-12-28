@@ -1,3 +1,4 @@
+import { packs } from "./packs/index.ts";
 import { foundations } from "./foundations.ts";
 import { reconstruction } from "./reconstruction.ts";
 import { graphs } from "./graphs.ts";
@@ -18,7 +19,9 @@ export const experiments = [
   ...foundations,
   ...reconstruction,
 ];
-export const experiment = (id: string) => experiments.find((x) => x.id === id);
+export const allExperiments = [...experiments, ...packs];
+export const experiment = (id: string) =>
+  allExperiments.find((x) => x.id === id);
 
 // Links that have a more specific prerequisite than their family default.
 const depends: Record<string, string[]> = {

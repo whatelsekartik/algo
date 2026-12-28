@@ -1,5 +1,15 @@
 export const destinations = [
   {
+    id: "practice/patterns",
+    name: "Pattern lab",
+    keywords: "interview problems trace practice predictions",
+  },
+  {
+    id: "practice/challenges",
+    name: "Coding challenges",
+    keywords: "solve practice JavaScript tests",
+  },
+  {
     id: "algorithms",
     name: "Algorithm index",
     keywords: "algorithm registry index reference trace complexity map all",
