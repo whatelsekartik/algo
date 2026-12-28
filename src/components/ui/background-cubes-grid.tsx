@@ -177,7 +177,7 @@ function createPerspectiveScene(
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(backgroundColor);
-  scene.fog = new THREE.Fog(backgroundColor, 9, 26);
+  scene.fog = new THREE.Fog(backgroundColor, 20, 90);
 
   const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 200);
   const mouse = new THREE.Vector2();
