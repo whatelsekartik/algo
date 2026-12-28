@@ -173,11 +173,17 @@ function FlipWord() {
     return () => clearInterval(timer);
   }, [reduce]);
   return (
-    <span className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
+    // Fixed dimensions: an invisible sizer (the longest word) owns the
+    // grid cell, so swapping words never reflows the headline or shifts
+    // anything below it. All words share the cell (see .flipWord CSS).
+    <span className="flipWord">
+      <span aria-hidden="true" className="flipWordSizer">
+        {heroWords.reduce((a, b) => (a.length >= b.length ? a : b))}
+      </span>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={heroWords[index]}
-          className="inline-block"
+          className="flipWordWord"
           initial={reduce ? false : { y: "60%", opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "-60%", opacity: 0 }}

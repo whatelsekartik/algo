@@ -83,6 +83,24 @@ body {
   content: ".";
   color: var(--brand);
 }
+/* Rotating hero word: fixed box sized by the invisible longest-word
+   sizer, every word stacked in the same grid cell — the headline's
+   dimensions never change as words swap. */
+.app .flipWord {
+  display: inline-grid;
+  vertical-align: bottom;
+  overflow: hidden;
+  max-width: 100%;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.app .flipWord > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.app .flipWordSizer {
+  visibility: hidden;
+}
 .app .hero:before {
   display: none;
 }
