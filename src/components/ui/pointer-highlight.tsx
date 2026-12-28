@@ -3,11 +3,10 @@ import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
 import { useRef, useEffect, useState } from "react";
 
-// Simulates a cursor selecting the text: a border box settles around the
-// full phrase with the little pointer resting at its bottom-right
-// corner, and stays (that's the intended "being selected" look). The
-// box renders at the full measured text size from the first frame — it
-// fades/scales in, never grows from a partial width.
+// Simulates a cursor selecting the text: when the phrase scrolls into
+// view, a border box draws/grows around the full phrase while the
+// little pointer slides to its bottom-right corner and rests there
+// (the intended "being selected" look, always on).
 export function PointerHighlight({
   children,
   rectangleClassName,
@@ -65,23 +64,23 @@ export function PointerHighlight({
               rectangleClassName,
             )}
             initial={{
-              width: dimensions.width,
-              height: dimensions.height,
+              width: 0,
+              height: 0,
               opacity: 0,
             }}
-            animate={{
+            whileInView={{
               width: dimensions.width,
               height: dimensions.height,
               opacity: 1,
             }}
             transition={{
-              duration: 0.5,
-              ease: "easeOut",
+              duration: 1,
+              ease: "easeInOut",
             }}
           />
           <motion.div
             className="pointer-events-none absolute"
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 0, x: 0, y: 0 }}
             whileInView={{
               opacity: 1,
               x: dimensions.width + 4,
