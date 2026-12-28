@@ -638,8 +638,6 @@ html:has(dialog[open]) {
 .app .cubeHero {
   padding-block: clamp(60px, 6vw, 108px) clamp(108px, 9vw, 162px);
   overflow-x: clip;
-  min-height: 100svh;
-  align-content: center;
 }
 .cubeField {
   left: calc(50% - 50vw);
