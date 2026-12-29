@@ -1,4 +1,21 @@
+import { courses } from "./courses/catalog.ts";
+
 export const destinations = [
+  {
+    id: "courses",
+    name: "Courses",
+    keywords: "beginner intermediate advanced learning path curriculum",
+  },
+  ...courses.map((c) => ({
+    id: "courses/" + c.id,
+    name: c.title + " · " + c.subject,
+    keywords: [
+      c.level,
+      c.outcome,
+      "course",
+      ...c.steps.map((s) => s.title),
+    ].join(" "),
+  })),
   {
     id: "practice/patterns",
     name: "Pattern lab",

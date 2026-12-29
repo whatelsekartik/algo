@@ -5,6 +5,7 @@ import "./studio.css";
 import "./reference.css";
 import "./atelier.css";
 import "./practice.css";
+import "./courses/courses.css";
 
 export const metadata: Metadata = {
   title: "Algoground — Interactive Computer Science",
