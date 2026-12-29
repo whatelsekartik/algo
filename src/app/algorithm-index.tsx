@@ -4,7 +4,7 @@ import { PointerHighlight } from "@/components/ui/pointer-highlight";
 import { useState } from "react";
 import { experiments } from "./studio/registry";
 import { algorithms, type AlgorithmFamily } from "./algorithms";
-import { motion } from "motion/react";
+import { LabPreviews } from "./lab-previews";
 
 const familyNames: Record<AlgorithmFamily, string> = {
   array: "Arrays & aggregation",
@@ -67,105 +67,7 @@ export default function AlgorithmIndex() {
           </p>
         </div>
       </div>
-      {family === "All" && !q && (
-        <div className="featured">
-          {["dijkstra", "coins", "avl"].map((id, i) => (
-            <motion.a
-              key={id}
-              href={"#studio/" + id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.5, delay: i * 0.08, ease: "easeOut" }}
-            >
-              <svg viewBox="0 0 240 98" aria-hidden="true">
-                {i === 1 ? (
-                  Array.from({ length: 18 }, (_, j) => (
-                    <motion.rect
-                      key={j}
-                      x={18 + 34 * (j % 6)}
-                      y={9 + 29 * Math.floor(j / 6)}
-                      width={28}
-                      height={23}
-                      rx={4}
-                      fill={
-                        [0, 2, 7, 10, 15].includes(j)
-                          ? "var(--accent)"
-                          : j === 16
-                            ? "var(--blue)"
-                            : "var(--line2)"
-                      }
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.3, delay: j * 0.03 }}
-                    />
-                  ))
-                ) : (
-                  <>
-                    <motion.path
-                      d={
-                        i
-                          ? "M60 50L120 16L180 50M30 83L60 50L90 83M150 83L180 50L210 83"
-                          : "M20 50L92 16L148 77L20 50M92 16L211 50L148 77"
-                      }
-                      stroke="var(--line2)"
-                      strokeWidth={3}
-                      fill="none"
-                      initial={{ pathLength: 0 }}
-                      whileInView={{ pathLength: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1.1, delay: 0.15, ease: "easeInOut" }}
-                    />
-                    {(i
-                      ? [
-                          [120, 16],
-                          [60, 50],
-                          [180, 50],
-                          [30, 83],
-                          [90, 83],
-                          [150, 83],
-                          [210, 83],
-                        ]
-                      : [
-                          [20, 50],
-                          [92, 16],
-                          [148, 77],
-                          [211, 50],
-                        ]
-                    ).map(([cx, cy], j) => (
-                      <motion.circle
-                        key={j}
-                        cx={cx}
-                        cy={cy}
-                        r="10"
-                        fill={j % 3 ? "var(--blue)" : "var(--accent)"}
-                        initial={{ opacity: 0 }}
-                        whileInView={{ opacity: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.3, delay: 0.45 + j * 0.07 }}
-                      />
-                    ))}
-                  </>
-                )}
-              </svg>
-              <small>
-                0{i + 1}　/　{["GRAPHS", "DYNAMIC PROGRAMMING", "TREES"][i]}
-              </small>
-              <strong>
-                {
-                  [
-                    "Edit a weighted graph",
-                    "Trace a dependency",
-                    "Rotate an AVL tree",
-                  ][i]
-                }{" "}
-                ↗
-              </strong>
-            </motion.a>
-          ))}
-        </div>
-      )}
+      {family === "All" && !q && <LabPreviews />}
       <div className="vendor-filter">
         <input
           aria-label="Filter algorithms"

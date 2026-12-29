@@ -651,3 +651,122 @@
   margin: 10px 0 20px;
   min-height: 80px;
 }
+
+/* Preserve two rows of three, then two balanced pairs. */
+@media (min-width: 921px) {
+  .featured.labPreviews {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .labPreviews a {
+    grid-column: span 2;
+  }
+  .labPreviews a:nth-child(n + 7) {
+    grid-column: span 3;
+  }
+}
+@media (min-width: 721px) and (max-width: 920px) {
+  .featured.labPreviews {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.labPreviews a {
+  min-width: 0;
+}
+.labPreviews a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.featured.labPreviews a:hover :where(rect, circle) {
+  animation: none;
+}
+.labPreviews svg {
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .featured.labPreviews a {
+    grid-template-columns: minmax(76px, 32%) minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 4px;
+  }
+  .labPreviews small {
+    align-self: end;
+    font-size: 10px;
+  }
+  .labPreviews strong {
+    align-self: start;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .labPreviews a:is(:hover, :focus-visible) .labStroke {
+    stroke-dasharray: 1;
+    animation: labDraw 0.85s ease-out backwards;
+  }
+  .featured.labPreviews a:is(:hover, :focus-visible) .labReveal {
+    animation: labAppear 0.32s ease-out backwards;
+  }
+  .featured.labPreviews a:is(:hover, :focus-visible) .labMerge {
+    animation: labMerge 0.52s ease-in-out backwards;
+  }
+  .labPreviews a:is(:hover, :focus-visible) .labProbe {
+    animation: labProbe 0.9s ease-in-out;
+  }
+  .labPreviews a:is(:hover, :focus-visible) .labFlip {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: labFlip 0.45s ease-in-out backwards;
+  }
+  .labPreviews a:is(:hover, :focus-visible) .labSlide {
+    animation: labSlide 1.35s ease-in-out;
+  }
+  .labPreviews a:is(:hover, :focus-visible) .labPush {
+    animation: labPush 0.4s ease-out backwards;
+  }
+}
+@keyframes labDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes labAppear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes labMerge {
+  from {
+    transform: translateX(var(--from));
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes labProbe {
+  0%,
+  35% {
+    transform: translateX(-60px);
+  }
+}
+@keyframes labFlip {
+  from {
+    transform: rotate(180deg);
+  }
+}
+@keyframes labSlide {
+  0%,
+  15% {
+    transform: translateX(-68px);
+  }
+  45%,
+  60% {
+    transform: translateX(-34px);
+  }
+}
+@keyframes labPush {
+  from {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
