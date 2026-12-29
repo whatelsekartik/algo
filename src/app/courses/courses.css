@@ -1,0 +1,481 @@
+.cr {
+  padding: 24px 0 60px;
+  line-height: 1.5;
+}
+.cr-header p,
+.cr-example p {
+  margin: 0;
+}
+.cr-example p {
+  font-size: 14px;
+}
+.cr-header,
+.cr-kicker,
+.cr-launch,
+.cr-links,
+.cr-return,
+.cr-options {
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+.cr-header,
+.cr-kicker {
+  justify-content: space-between;
+}
+.cr-header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 22px;
+  margin-bottom: 32px;
+}
+.cr-header h1 {
+  font-size: 36px;
+  line-height: 1.2;
+  margin-bottom: 5px;
+}
+.cr-header span,
+.cr-return a,
+.cr-resume {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.cr p,
+.cr-launch,
+.cr-return {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.cr-header span,
+.cr-resume,
+.cr-return a,
+.cr .correct,
+.cr-rail svg {
+  color: var(--accent);
+}
+.cr-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 26%) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 76px);
+}
+.cr-mobile {
+  display: none;
+}
+.cr small,
+.cr-number,
+.cr-tally,
+.cr-kicker {
+  font:
+    12px/1.4 "JetBrains Mono Variable",
+    monospace;
+  color: var(--dim);
+}
+.cr small {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.cr-rail small {
+  display: block;
+  margin: 25px 0 9px 12px;
+}
+.cr-rail > div:first-child small {
+  margin-top: 0;
+}
+.cr-rail a,
+.cr li a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 7px;
+  border-left: 2px solid transparent;
+}
+.cr-rail a:hover,
+.cr li a:hover {
+  background: var(--panel);
+}
+.cr-rail a[aria-current] {
+  background: var(--tint);
+  border-left-color: var(--blue);
+}
+.cr-rail a[aria-current] .cr-number,
+.cr-kicker small,
+.cr-example small,
+.cr .retry,
+.cr-prior:hover,
+.cr-links a:hover,
+.cr li a:hover b {
+  color: var(--blue);
+}
+.cr-number {
+  min-width: 20px;
+  display: flex;
+}
+.cr a b {
+  font-weight: 550;
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.cr a b + span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cr-tally,
+.cr li small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.cr progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  margin: 12px 0 26px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line);
+  border: none;
+}
+.cr progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.cr progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.cr progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.cr h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.cr .cr-title {
+  font-size: clamp(42px, 4vw, 62px);
+  line-height: 1.08;
+}
+.cr h3 {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  margin: 6px 0 9px;
+}
+.cr-intro {
+  font-size: 16px;
+  max-width: 64ch;
+}
+.cr-launch {
+  margin: 20px 0 12px;
+  font-size: 13px;
+}
+.cr-launch .primary {
+  height: auto;
+  min-height: 44px;
+  padding-block: 10px;
+  align-items: center;
+}
+.cr-example {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: 36% minmax(0, 1fr);
+  overflow: hidden;
+  margin: 30px 0 34px;
+}
+.cr-board {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(var(--line) 0.9px, transparent 1px) center / 15px 15px,
+    var(--bg);
+  border-right: 1px solid var(--line);
+}
+.cr-board svg {
+  width: 100%;
+  max-width: 340px;
+}
+.cr-example > div + div {
+  padding: 24px;
+}
+.cr-example h2 {
+  font-size: 21px;
+  margin: 6px 0 10px;
+}
+.cr fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.cr legend {
+  font-weight: 550;
+  padding: 0;
+}
+.cr-options {
+  gap: 8px;
+  margin-top: 12px;
+}
+.cr-options button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--line2);
+  background: var(--bg);
+  min-width: 60px;
+  min-height: 42px;
+  padding: 6px 14px;
+  font:
+    14px "JetBrains Mono Variable",
+    monospace;
+  border-radius: 6px;
+}
+.cr-options button:is(:hover, [aria-pressed="true"]) {
+  border-color: currentColor;
+}
+.cr-example [role="status"] p {
+  margin-top: 12px;
+}
+.cr-note {
+  margin: 6px 0 18px;
+}
+.cr ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.cr li {
+  border-top: 1px solid var(--line);
+}
+.cr li a {
+  padding-block: 17px;
+}
+.cr li svg {
+  color: var(--dim);
+}
+.cr li .correct svg {
+  color: inherit;
+}
+.cr-links {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  color: var(--muted);
+}
+.cr-return {
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  margin: 14px 0 22px;
+}
+.cr-return a:last-child {
+  margin-left: auto;
+}
+.cr-resume {
+  margin: 12px 0;
+}
+@media (max-width: 960px) {
+  .cr-rail {
+    display: none;
+  }
+  .cr-layout {
+    display: block;
+  }
+  .cr-mobile {
+    display: block;
+    margin-bottom: 24px;
+  }
+  .cr-mobile label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .cr-mobile select {
+    width: 100%;
+    display: block;
+    padding: 12px;
+    margin-top: 6px;
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid var(--line2);
+    border-radius: 7px;
+    font-size: 16px;
+  }
+  .cr-header {
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 680px) {
+  .cr {
+    padding-top: 12px;
+  }
+  .cr-example {
+    grid-template-columns: 1fr;
+  }
+  .cr-board {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 0;
+  }
+  .cr-example > div + div {
+    padding: 18px;
+  }
+  .cr li a {
+    padding-inline: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 5px 10px;
+  }
+  .cr li small {
+    grid-column: 2;
+    grid-row: 1;
+    margin-left: 0;
+  }
+  .cr li a > span:nth-child(2) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .cr li a > svg,
+  .cr li .cr-number {
+    grid-row: 2;
+  }
+  .cr-return {
+    display: grid;
+    gap: 6px;
+  }
+  .cr-return a:last-child {
+    margin: 0;
+  }
+}
+
+.home-courses {
+  margin: 32px 0 clamp(44px, 5vw, 76px);
+}
+.hc-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 42px);
+}
+.hc-levels h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 14px;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  font-weight: 550;
+  border-bottom: 1px solid var(--line2);
+}
+.hc-levels h3 svg,
+.hc-order svg {
+  color: var(--accent);
+}
+.hc-levels section:nth-child(2) h3 svg {
+  color: var(--blue);
+}
+.hc-levels section:nth-child(3) h3 svg {
+  color: #b6a5fb;
+}
+.light .hc-levels section:nth-child(3) h3 svg {
+  color: #7147b1;
+}
+.hc-levels ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.hc-levels li {
+  border-bottom: 1px solid var(--line);
+}
+.hc-levels li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 74px;
+  padding: 12px 6px;
+  scroll-margin-top: 110px;
+  line-height: 1.4;
+}
+.hc-levels li a:hover,
+.hc-levels li a:focus-visible {
+  background: var(--panel);
+}
+.hc-levels li a:is(:hover, :focus-visible) b,
+.hc-current .hc-order,
+.hc-current .hc-count {
+  color: var(--blue);
+}
+.hc-order,
+.hc-count {
+  font:
+    12px "JetBrains Mono Variable",
+    monospace;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.hc-name {
+  flex: 1;
+}
+.hc-name b {
+  display: block;
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.hc-name span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.hc-levels a > svg {
+  color: var(--dim);
+}
+.home-recent {
+  margin-block: 56px;
+}
+.home-recent .list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 36px;
+}
+@media (max-width: 960px) {
+  .hc-levels {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .hc-levels li a {
+    min-height: 62px;
+    padding-block: 10px;
+  }
+  .hc-levels h3 {
+    padding-bottom: 10px;
+  }
+  .home-recent .list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .home-courses .sectionHead,
+  .home-recent .sectionHead {
+    flex-wrap: wrap;
+  }
+  .hc-name b {
+    font-size: 15px;
+  }
+  .hc-levels li a {
+    gap: 8px;
+  }
+}
+/* The existing shortcut column occupies the rightmost 56px below lg. */
+@media (max-width: 1023px) {
+  .home-courses,
+  .home-recent {
+    padding-inline-end: max(0px, calc(64px - (100vw - 100%) / 2));
+  }
+}

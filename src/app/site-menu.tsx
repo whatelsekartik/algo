@@ -116,6 +116,7 @@ export function SiteMenu({
         <div className="menuMore">
           <small>Resources</small>
           {[
+            ["courses", "Courses"],
             ["concept-map", "Concept Map"],
             ["cheatsheets", "Cheat Sheets"],
             ["interview-questions", "Company Archive"],

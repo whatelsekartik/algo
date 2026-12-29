@@ -9,6 +9,10 @@ const HomeNavigation = dynamic(() => import("@/components/home-navigation"), {
   ssr: false,
 });
 import BackgroundCubesGridPerspectiveDemo from "@/components/background-cubes-grid-perspective-demo";
+import CourseRoom, { CourseReturn } from "./courses/course-room";
+import { courses } from "./courses/catalog";
+import { HomeCourses } from "./courses/home-courses";
+import { currentCourse, pathTo, progress } from "./courses/progress";
 import { SiteMenu } from "./site-menu";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import { MorphLoader } from "@/components/morph-loader";
@@ -386,6 +390,8 @@ export default function App() {
     pending.current = true;
     go("lab/" + id);
   }
+  const resume = currentCourse(data);
+  const courseProgress = progress(resume, data);
   const active =
     page === "studio" ||
     page === "lab" ||
@@ -407,7 +413,8 @@ export default function App() {
     page === "edit-distance" ||
     page === "intervals"
       ? 2
-      : page === "lesson" ||
+      : page === "courses" ||
+          page === "lesson" ||
           page === "path" ||
           page === "languages" ||
           page === "language-focus" ||
@@ -570,7 +577,10 @@ export default function App() {
         />
       )}
       <main className="container">
-        {page === "home" ? (
+        {!large && <CourseReturn route={route} data={data} />}
+        {page === "courses" ? (
+          <CourseRoom key={route} slug={slug} data={data} save={save} />
+        ) : page === "home" ? (
           <>
             <BackgroundCubesGridPerspectiveDemo
               light={light}
@@ -587,11 +597,12 @@ export default function App() {
                   visualizations, hands-on coding, and guided practice.
                 </p>
                 <div className="actions wrap">
-                  <a
-                    className="primary"
-                    href={recent.length ? "#lesson/" + recent[0].id : "#learn"}
-                  >
-                    {recent.length ? "Continue learning" : "Start learning"}
+                  <a className="primary" href={pathTo(resume)}>
+                    {courseProgress.complete
+                      ? "Review courses"
+                      : courseProgress.done || resume !== courses[0]
+                        ? "Continue learning"
+                        : "Start learning"}
                     <ArrowRight size={18} />
                   </a>
                   <button className="secondary" onClick={enterLab}>
@@ -602,6 +613,7 @@ export default function App() {
               </div>
               {player(true)}
             </BackgroundCubesGridPerspectiveDemo>
+            <HomeCourses data={data} resume={resume} />
             <div className="sectionHead row">
               <h2>Explore by topic</h2>
               <a href="#learn">
@@ -627,32 +639,22 @@ export default function App() {
                 <ThreeDMarqueeDemo />
               </section>
             </MotionConfig>
-            <div className="lower">
-              <div>
-                <div className="sectionHead row">
-                  <h2>
-                    {recent.length
-                      ? "Recently explored"
-                      : "Popular visualizations"}
-                  </h2>
-                  <a href="#lab/bubble">
-                    Visual Lab <ArrowRight />
-                  </a>
-                </div>
-                {list(
-                  recent.length
-                    ? recent.slice(0, 4).map((y) => y.id)
-                    : ["binary", "bubble", "stack", "selection"],
-                  "lab",
-                )}
+            <section className="home-recent" aria-labelledby="recent-heading">
+              <div className="sectionHead row">
+                <h2 id="recent-heading">
+                  {recent.length ? "Recently explored" : "Popular visualizations"}
+                </h2>
+                <a href="#algorithms">
+                  Visual Lab <ArrowRight />
+                </a>
               </div>
-              <div>
-                <div className="sectionHead row">
-                  <h2>Learning paths</h2>
-                </div>
-                {pathList()}
-              </div>
-            </div>
+              {list(
+                recent.length
+                  ? recent.slice(0, 4).map((y) => y.id)
+                  : ["binary", "bubble", "stack", "selection"],
+                "lab",
+              )}
+            </section>
             <MotionConfig reducedMotion="user">
               <section
                 className="home-showcase"
@@ -750,6 +752,7 @@ export default function App() {
                   <>
                     <p>Choose a starting point or follow a guided path.</p>
                     <div className="wrap labnav">
+                      <a href="#courses">Courses</a>
                       <a href="#concept-map">Concept map</a>
                       <a href="#algorithms">Visual Lab</a>
                       <a href="#contest">Contest ladder</a>
@@ -822,6 +825,9 @@ export default function App() {
         ) : personal ? (
           <div className="inside">
             <h1>My Learning</h1>
+            <a className="cr-resume" href={pathTo(resume)}>
+              Course path · {resume.title} <ArrowRight size={16} />
+            </a>
             <div className="wrap">
               <p>
                 {account

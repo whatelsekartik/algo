@@ -1,5 +1,6 @@
 import {checkPatterns} from "./pattern-browser.mjs";
 import assert from "node:assert/strict";
+import { checkHomeCourses } from "./check-home-courses.mjs";
 import { checkAppearance } from "./appearance.mjs";
 import { chromium } from "playwright";
 import packaged from "@sparticuz/chromium";
@@ -241,6 +242,7 @@ try {
         ["lab/binary", ".labSplit .cm-content"],
       ]) {
         await go(path, selector);
+        if (path === "home") await checkHomeCourses(page);
         if (path.startsWith("cheatsheets") && w === 390) {
           await click(".sheetBrowse");
           await wait(".sheetMain dialog[open] .sheetShelf");

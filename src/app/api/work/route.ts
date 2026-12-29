@@ -1,3 +1,4 @@
+import { validCheck } from "../../courses/progress";
 import { course } from "../../course";
 import { parseRevision } from "../../revision";
 import { cookies } from "next/headers";
@@ -75,6 +76,7 @@ export async function GET() {
   }
 }
 function valid(item: string, value: string) {
+  if (item.startsWith("coursecheck-")) return validCheck(item, value);
   if (item === "theme") return ["dark", "light"].includes(value);
   if (item === "lang") return /^[0-3]$/.test(value);
   if (/^(draft|input|retry|passed|task|cleared|journal|pin)-/.test(item)) {

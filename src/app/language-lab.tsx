@@ -23,6 +23,12 @@ export default function LanguageLab({
   const topic = languageTopics[selected];
   const language = languageNames[lang] ?? languageNames[0];
   function chooseTopic(i: number) {
+    const via = window.location.hash.split("/via/")[1];
+    if (via) {
+      const hash = "#languages/" + languageTopics[i].id + "/via/" + via;
+      window.location.assign(new URL(hash, window.location.href));
+      return;
+    }
     setSelected(i);
     setAnswer(null);
     setRevealed(false);
