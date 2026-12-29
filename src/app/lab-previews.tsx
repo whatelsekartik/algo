@@ -60,7 +60,16 @@ export function LabPreviews() {
           <small>
             {String(i + 1).padStart(2, "0")}　/　{category.toUpperCase()}
           </small>
-          <strong>{title} ↗</strong>
+          <strong>
+            {title}{" "}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              style={{ display: "inline", width: "0.9em", height: "0.9em", margin: 0 }}
+            >
+              <path d="M2 14 14 2M5 2h9v9" fill="none" stroke="currentColor" />
+            </svg>
+          </strong>
         </motion.a>
       ))}
     </div>
