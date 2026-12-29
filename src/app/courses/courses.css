@@ -352,3 +352,130 @@
     margin: 0;
   }
 }
+
+.home-courses {
+  margin: 32px 0 clamp(44px, 5vw, 76px);
+}
+.hc-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 42px);
+}
+.hc-levels h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 14px;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  font-weight: 550;
+  border-bottom: 1px solid var(--line2);
+}
+.hc-levels h3 svg,
+.hc-order svg {
+  color: var(--accent);
+}
+.hc-levels section:nth-child(2) h3 svg {
+  color: var(--blue);
+}
+.hc-levels section:nth-child(3) h3 svg {
+  color: #b6a5fb;
+}
+.light .hc-levels section:nth-child(3) h3 svg {
+  color: #7147b1;
+}
+.hc-levels ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.hc-levels li {
+  border-bottom: 1px solid var(--line);
+}
+.hc-levels li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 74px;
+  padding: 12px 6px;
+  scroll-margin-top: 110px;
+  line-height: 1.4;
+}
+.hc-levels li a:hover,
+.hc-levels li a:focus-visible {
+  background: var(--panel);
+}
+.hc-levels li a:is(:hover, :focus-visible) b,
+.hc-current .hc-order,
+.hc-current .hc-count {
+  color: var(--blue);
+}
+.hc-order,
+.hc-count {
+  font:
+    12px "JetBrains Mono Variable",
+    monospace;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.hc-name {
+  flex: 1;
+}
+.hc-name b {
+  display: block;
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.hc-name span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.hc-levels a > svg {
+  color: var(--dim);
+}
+.home-recent {
+  margin-block: 56px;
+}
+.home-recent .list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 36px;
+}
+@media (max-width: 960px) {
+  .hc-levels {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .hc-levels li a {
+    min-height: 62px;
+    padding-block: 10px;
+  }
+  .hc-levels h3 {
+    padding-bottom: 10px;
+  }
+  .home-recent .list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .home-courses .sectionHead,
+  .home-recent .sectionHead {
+    flex-wrap: wrap;
+  }
+  .hc-name b {
+    font-size: 15px;
+  }
+  .hc-levels li a {
+    gap: 8px;
+  }
+}
+/* The existing shortcut column occupies the rightmost 56px below lg. */
+@media (max-width: 1023px) {
+  .home-courses,
+  .home-recent {
+    padding-inline-end: max(0px, calc(64px - (100vw - 100%) / 2));
+  }
+}
