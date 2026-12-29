@@ -183,7 +183,12 @@ export const SheetBlock = memo(function SheetBlock({
                     </button>
                   );
                 }
-                const local = href.split(/[?#]/)[0].replace(/^\/+/, "") + ".md";
+                const local =
+                  href
+                    .split(/[?#]/)[0]
+                    .replace(/^https?:\/\/devhints\.io\//i, "")
+                    .replace(/^\.?\/+|\/$/g, "")
+                    .replace(/\.md$/, "") + ".md";
                 if (files.has(local))
                   return (
                     <a href={"#cheatsheets/" + encodeURIComponent(local)}>

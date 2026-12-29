@@ -304,9 +304,8 @@
 }
 .shelfResults a span:nth-child(2) {
   flex: 1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
 }
 .sheetDesk .shelfResults a:hover {
   background: var(--surface);
@@ -366,16 +365,53 @@
   height: 68%;
   stroke-width: 2.3;
 }
-.sheetExtBadge {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 2px 7px;
-  border-radius: 999px;
-  border: 1px solid currentColor;
-  opacity: 0.75;
-  flex-shrink: 0;
+.sheetDesk .moreSheets {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:12px 0;
+  padding:12px;
+  font-size:14px;
+  color:var(--ink);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+.sheetEditions {
+  display:flex;
+  gap:4px;
+  margin-top:16px;
+}
+.sheetEditions button {
+  font-size:14px;
+  padding:8px 12px;
+  color:var(--muted);
+  border-radius:7px;
+}
+.sheetEditions button[aria-pressed="true"] {
+  background:var(--tint);
+  color:var(--ink);
+}
+.sheetLiveInfo {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--muted);
+  margin:10px 0;
+  font-size:14px;
+}
+.sheetLiveInfo a {display:inline-flex;align-items:center;gap:5px;color:var(--blue)}
+.sheetFrame {
+  display:block;
+  width:100%;
+  height:max(480px,calc(100dvh - 250px));
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
 }
 .sheetExtras {
   border-top: 1px solid var(--line);

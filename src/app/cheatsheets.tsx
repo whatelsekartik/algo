@@ -25,16 +25,23 @@ import {
 import { splitSheet, matchBlock, slugify } from "./sheet-model";
 import { SheetBlock } from "./sheet-block";
 import {
-  cheatsheets,
   cheatsheetFiles,
   cheatsheetsSha,
   type Cheatsheet,
 } from "./cheatsheets-data.ts";
-import { useVendoredDoc, upstreamBlob, type Collection } from "./vendor-md";
+import { upstreamBlob, type Collection } from "./vendor-md";
 import {
-  externalCheatsheets,
-  type ExternalCheatsheet,
-} from "./cheatsheets-external-data.ts";
+  catalog,
+  type Sheet,
+  categories,
+  filterSheets,
+  localPath,
+  originalSlugs,
+  sheetLink,
+  sheetsBySlug,
+  topSlugs,
+} from "./sheet-catalog.ts";
+import { loadSheet, preloadTopSheets } from "./sheet-loader.ts";
 
 const cheatsheetsCollection: Collection = {
   name: "Cheat Sheets",
@@ -43,55 +50,28 @@ const cheatsheetsCollection: Collection = {
   sha: cheatsheetsSha,
   pinned: "2024-03-27",
   org: "Rico Sta. Cruz (devhints)",
-  license:
-    "MIT — see LICENSE in the vendored tree and THIRD-PARTY-NOTICES.md",
+  license: "MIT — see LICENSE in the vendored tree and THIRD-PARTY-NOTICES.md",
   branch: "master",
   upstream: "https://github.com/rstacruz/cheatsheets",
   files: cheatsheetFiles,
 };
 
-const csDoc = (file: string) => `#cheatsheets/${encodeURIComponent(file)}`;
+const files = new Set(catalog.map((s) => s.slug + ".md"));
+const batch = topSlugs.length;
 
-const files = new Set(cheatsheetFiles);
-const categories = [...new Set(cheatsheets.map((s) => s.category))].sort();
-const priority = [
-  "git",
-  "python",
-  "javascript",
-  "cpp",
-  "java",
-  "typescript",
-  "bash",
-  "regex",
-  "vscode",
-  "react",
-  "postgres",
-  "docker",
-  "css3",
-  "html",
-  "vim",
-  "markdown",
-];
-const rank = (slug: string) =>
-  priority.indexOf(slug) === -1 ? priority.length : priority.indexOf(slug);
-const ordered = cheatsheets
-  .slice()
-  .sort(
-    (a, b) => rank(a.slug) - rank(b.slug) || a.title.localeCompare(b.title),
-  );
 const icons: Record<string, string> = {
   python: "Py",
   javascript: "JS",
   cpp: "C+",
   java: "Ja",
   typescript: "TS",
-  regex: ".*",
+  regexp: ".*",
   vscode: "<>",
   react: "⚛",
-  postgres: "Pg",
+  postgresql: "Pg",
   docker: "Dk",
   html: "H5",
-  css3: "#",
+  css: "#",
   markdown: "M↓",
 };
 function Badge({ s }: { s: Cheatsheet }) {
@@ -129,57 +109,23 @@ function Shelf({
   const [q, search] = useState(""),
     [category, filter] = useState(""),
     [saved, showSaved] = useState(false);
-  const matches = ordered.filter(
-    (s) =>
-      (!saved || pins.includes(s.slug)) &&
-      (!category || s.category === category) &&
-      [s.title, s.category, s.slug, ...s.tags]
-        .join(" ")
-        .toLowerCase()
-        .includes(q.toLowerCase().trim()),
-  );
-  const top = matches.filter((s) => priority.includes(s.slug));
-  const bottom = matches.filter((s) => !priority.includes(s.slug));
-  // Sheets added upstream after the MIT-era pin: metadata only (title,
-  // category, tags), linking out to devhints.io — no body text is vendored
-  // because upstream no longer carries a license for current content.
-  const extMatches = saved
-    ? []
-    : externalCheatsheets.filter(
-        (s) =>
-          (!category || s.category === category) &&
-          [s.title, s.category, s.slug, ...s.tags]
-            .join(" ")
-            .toLowerCase()
-            .includes(q.toLowerCase().trim()),
-      );
-  function extLinks(list: ExternalCheatsheet[]) {
-    return list.map((s) => (
-      <a
-        href={s.url}
-        key={s.slug}
-        target="_blank"
-        rel="noreferrer noopener"
-        aria-label={`${s.title} at devhints.io (external)`}
-      >
-        <span
-          aria-hidden="true"
-          className={
-            "sheetBadge tone" + (s.title.charCodeAt(0) % 5)
-          }
-        >
-          {s.title.slice(0, 2)}
-        </span>
-        <span>{s.title}</span>
-        <span className="sheetExtBadge">External</span>
-        <ArrowUpRight size={12} />
-      </a>
-    ));
+  const [limit, setLimit] = useState(batch);
+  const results = useRef<HTMLDivElement>(null);
+  function restart() {
+    setLimit(batch);
+    if (results.current) results.current.scrollTop = 0;
   }
+  const matches = useMemo(
+    () => filterSheets(q, category, saved ? pins : null),
+    [q, category, saved, pins],
+  );
+  const browsing = !q.trim() && !category && !saved;
+  const shown = matches.slice(0, limit);
   function links(list: Cheatsheet[]) {
     return list.map((s) => (
       <a
-        href={csDoc(s.slug + ".md")}
+        href={sheetLink(s.slug)}
+        title={s.title}
         key={s.slug}
         aria-current={slug === s.slug ? "page" : undefined}
         onClick={() => {
@@ -197,7 +143,7 @@ function Shelf({
     <div className="sheetShelf">
       <div className="shelfName">
         <BookOpen size={17} />
-        Cheat Sheets <small>{cheatsheets.length}</small>
+        Cheat Sheets <small>{catalog.length}</small>
       </div>
       <label className="lookup">
         <Search size={15} />
@@ -206,11 +152,15 @@ function Shelf({
           aria-label="Filter cheat sheets"
           placeholder="Find a sheet…"
           value={q}
-          onChange={(e) => search(e.target.value)}
+          onChange={(e) => {
+            restart();
+            search(e.target.value);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && matches.length) {
-              location.hash = csDoc(matches[0].slug + ".md");
+              location.hash = sheetLink(matches[0].slug);
               choose();
+              window.scrollTo(0, 0);
             }
           }}
         />
@@ -221,7 +171,10 @@ function Shelf({
           <select
             aria-label="Category"
             value={category}
-            onChange={(e) => filter(e.target.value)}
+            onChange={(e) => {
+              restart();
+              filter(e.target.value);
+            }}
           >
             <option value="">All categories</option>
             {categories.map((c) => (
@@ -233,49 +186,41 @@ function Shelf({
         <button
           title="Starred sheets"
           aria-pressed={saved}
-          onClick={() => showSaved(!saved)}
+          onClick={() => {
+            restart();
+            showSaved(!saved);
+          }}
         >
           <Star fill={saved ? "currentColor" : "none"} />
         </button>
       </div>
-      <div className="shelfResults">
-        {q || category || saved ? (
+      <div className="shelfResults" ref={results}>
+        <h3 aria-live="polite">
+          {browsing
+            ? "Top 100 · Editor picks"
+            : matches.length +
+              (saved
+                ? " starred"
+                : matches.length === 1
+                  ? " result"
+                  : " results")}
+        </h3>
+        {links(shown.slice(0, batch))}
+        {shown.length > batch && (
           <>
-            <h3>
-              {matches.length} {saved ? "starred" : "results"}
-            </h3>
-            {links(matches)}
-            {!!extMatches.length && (
-              <>
-                <h3>
-                  External · newer at devhints.io ({extMatches.length})
-                </h3>
-                {extLinks(extMatches.slice(0, 40))}
-                {extMatches.length > 40 && (
-                  <small>
-                    …and {extMatches.length - 40} more — refine the search.
-                  </small>
-                )}
-              </>
-            )}
+            {browsing && <h3>All other sheets · A–Z</h3>}
+            {links(shown.slice(batch))}
           </>
-        ) : (
-          <>
-            {!!top.length && <h3>Quick access</h3>}
-            {links(top)}
-            <h3>More sheets</h3>
-            {links(bottom)}
-            {!!extMatches.length && (
-              <>
-                <h3>External · newer at devhints.io</h3>
-                {extLinks(extMatches.slice(0, 24))}
-                <small>
-                  {externalCheatsheets.length} newer sheets live upstream —
-                  search above to find them.
-                </small>
-              </>
-            )}
-          </>
+        )}
+        {limit < matches.length && (
+          <button
+            type="button"
+            className="moreSheets"
+            onClick={() => setLimit((n) => n + batch)}
+          >
+            Show {Math.min(batch, matches.length - limit)} more{" "}
+            <ChevronDown size={14} />
+          </button>
         )}
         {!matches.length && (
           <div className="refEmpty">
@@ -287,6 +232,7 @@ function Shelf({
                 search("");
                 filter("");
                 showSaved(false);
+                restart();
               }}
             >
               Show all
@@ -297,6 +243,73 @@ function Shelf({
     </div>
   );
 }
+function LiveReader({
+  sheet,
+  url,
+  pinned,
+  toggle,
+}: {
+  sheet: Cheatsheet;
+  url: string;
+  pinned: boolean;
+  toggle: () => void;
+}) {
+  const [version, retry] = useState(0);
+  const [loading, setLoading] = useState(true);
+  return (
+    <section className="sheetReader">
+      <div className="sheetHead">
+        <Badge s={sheet} />
+        <div className="sheetName">
+          <h1>{sheet.title}</h1>
+          <small>{sheet.category} · Live from Devhints</small>
+        </div>
+        <div className="sheetActions">
+          <button
+            title={pinned ? "Remove star" : "Star this sheet"}
+            aria-pressed={pinned}
+            onClick={toggle}
+          >
+            <Star fill={pinned ? "currentColor" : "none"} />
+          </button>
+          <button
+            title="Reload sheet"
+            onClick={() => {
+              setLoading(true);
+              retry((n) => n + 1);
+            }}
+          >
+            <RotateCcw />
+          </button>
+        </div>
+      </div>
+      <div className="sheetLiveInfo">
+        <span role="status">
+          {loading
+            ? "Loading sheet…"
+            : "Use your browser’s Find to search this sheet."}
+        </span>
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          Source <ArrowUpRight size={14} />
+        </a>
+      </div>
+      <iframe
+        key={version}
+        title={sheet.title + " on Devhints"}
+        src={url}
+        className="sheetFrame"
+        referrerPolicy="no-referrer"
+        sandbox="allow-scripts"
+        onLoad={() => setLoading(false)}
+      />
+      <p className="sheetFooter">
+        If the live page is unavailable, retry or use the source link above.{" "}
+        <a href="#cheatsheets">Back to the library</a>
+      </p>
+    </section>
+  );
+}
+
 function Reader({
   sheet,
   pinned,
@@ -307,7 +320,22 @@ function Reader({
   toggle: () => void;
 }) {
   const path = sheet.slug + ".md";
-  const { state } = useVendoredDoc(cheatsheetsCollection, path);
+  const original = originalSlugs.has(sheet.slug);
+  const [state, setState] = useState<{
+    status: "loading" | "done" | "error";
+    text: string;
+  }>({ status: "loading", text: "" });
+  useEffect(() => {
+    const ctrl = new AbortController();
+    loadSheet(sheet.slug, ctrl.signal)
+      .then((text) => {
+        if (!ctrl.signal.aborted) setState({ status: "done", text });
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setState({ status: "error", text: "" });
+      });
+    return () => ctrl.abort();
+  }, [sheet.slug]);
   const [q, search] = useState(""),
     [chapter, select] = useState(""),
     [wide, change] = useState(false),
@@ -381,10 +409,18 @@ function Reader({
           </button>
           <a
             className="prep-upstream"
-            href={upstreamBlob(cheatsheetsCollection, path)}
+            href={
+              original
+                ? "/" + localPath(sheet.slug)
+                : upstreamBlob(cheatsheetsCollection, path)
+            }
             target="_blank"
             rel="noreferrer"
-            title="View pinned source on GitHub"
+            title={
+              original
+                ? "View original Markdown"
+                : "View pinned source on GitHub"
+            }
           >
             <span>Source</span>
             <ArrowUpRight size={16} />
@@ -531,13 +567,19 @@ function Reader({
             ))}
           </div>
           <footer className="sheetFooter">
-            Source ·{" "}
-            <a href={cheatsheetsCollection.upstream}>
-              rstacruz/cheatsheets
-            </a>{" "}
-            · {cheatsheetsSha.slice(0, 10)} ·{" "}
-            <a href="/cheatsheets/LICENSE">MIT</a> · Layout adapted for
-            Algoground
+            {original ? (
+              <span>Written for Algoground</span>
+            ) : (
+              <>
+                Source ·{" "}
+                <a href={cheatsheetsCollection.upstream}>
+                  rstacruz/cheatsheets
+                </a>{" "}
+                · {cheatsheetsSha.slice(0, 10)} ·{" "}
+                <a href="/cheatsheets/LICENSE">MIT</a> · Layout adapted for
+                Algoground
+              </>
+            )}
             {["python", "javascript", "java", "cpp"].includes(sheet.slug) && (
               <a href="#languages">Language workshop →</a>
             )}
@@ -548,13 +590,50 @@ function Reader({
   );
 }
 
+function SheetView({
+  sheet,
+  pinned,
+  toggle,
+}: {
+  sheet: Sheet;
+  pinned: boolean;
+  toggle: () => void;
+}) {
+  const [remote, selectRemote] = useState(false);
+  const url = sheet.live || (remote && sheet.alternate);
+  return (
+    <>
+      {sheet.alternate && (
+        <div className="sheetEditions" role="group" aria-label="Sheet edition">
+          <button aria-pressed={!remote} onClick={() => selectRemote(false)}>
+            Algoground
+          </button>
+          <button aria-pressed={remote} onClick={() => selectRemote(true)}>
+            Devhints
+          </button>
+        </div>
+      )}
+      {url ? (
+        <LiveReader sheet={sheet} url={url} pinned={pinned} toggle={toggle} />
+      ) : (
+        <Reader sheet={sheet} pinned={pinned} toggle={toggle} />
+      )}
+    </>
+  );
+}
+
 export default function CheatsheetsDoc({ doc }: { doc: string | null }) {
   const slug = (doc ?? "bash.md").replace(/\.md$/, "");
-  const sheet = ordered.find((s) => s.slug === slug);
+  const sheet = sheetsBySlug.get(slug);
+  useEffect(() => {
+    void preloadTopSheets().catch(() => {
+      /* Reader can fall back to individual files. */
+    });
+  }, []);
   const [{ pins, issue }, saveStars] = useState(() => {
     try {
       const raw = JSON.parse(localStorage.getItem("ag-sheet-stars") || "[]");
-      const pins = ordered
+      const pins = catalog
         .filter((x) => Array.isArray(raw) && raw.includes(x.slug))
         .map((x) => x.slug);
       return { pins, issue: false };
@@ -593,7 +672,7 @@ export default function CheatsheetsDoc({ doc }: { doc: string | null }) {
           onClick={() => dialog.current?.showModal()}
         >
           <PanelLeft />
-          Browse {cheatsheets.length} cheat sheets
+          Browse {catalog.length} cheat sheets
           <ChevronDown />
         </button>
         <dialog aria-label="Browse cheat sheets" ref={dialog}>
@@ -612,7 +691,7 @@ export default function CheatsheetsDoc({ doc }: { doc: string | null }) {
           </small>
         )}
         {sheet ? (
-          <Reader
+          <SheetView
             key={slug}
             sheet={sheet}
             pinned={pins.includes(slug)}
