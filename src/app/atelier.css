@@ -17,6 +17,22 @@ body {
   --brand: #ff5b24;
   --accent: #85dfbd;
   --shadow: #0003;
+  /* Semantic aliases shared by every surface (see DESIGN tokens below). */
+  --surface-hover: #343432;
+  --surface-elevated: #2b2b29;
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-muted: var(--dim);
+  --accent-primary: var(--brand);
+  --success: var(--accent);
+  --warning: #e8c07d;
+  --error: #ff8a75;
+  --border: var(--line);
+  --border-strong: var(--line2);
+  --viz-active: var(--brand);
+  --viz-visited: var(--accent);
+  --viz-eliminated: var(--dim);
+  --viz-selected: var(--ink);
   letter-spacing: -0.012em;
   --ticket: polygon(
     0 7px,
@@ -42,6 +58,23 @@ body {
   --tint: #ffe2d3;
   --accent: #006449;
   --shadow: #25180f12;
+  --surface-hover: #dedbd2;
+  --surface-elevated: #ffffff;
+  --success: var(--accent);
+  --warning: #8a6100;
+  --error: #b3261e;
+  --viz-active: var(--brand);
+  --viz-visited: var(--accent);
+  --viz-eliminated: var(--dim);
+  --viz-selected: var(--ink);
+}
+.app ::selection {
+  background: color-mix(in srgb, var(--brand) 38%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app :is(.labReveal, .labStroke) {
+    animation: none !important;
+  }
 }
 .app :is(h1, h2) {
   font-weight: 530;
@@ -122,6 +155,11 @@ body {
 .app .round:hover:not(:disabled) {
   background: var(--brand);
   color: #171717;
+}
+/* Playback labels sit in nested spans inside .primary; container rules such
+   as .dp-controls span must never recolor them (measured ~1.7:1). */
+.app :is(.primary, .round) :is(span, svg) {
+  color: inherit;
 }
 .app :is(.primary, .secondary, .panel, .topic, .featured a) {
   border-radius: 6px;
@@ -713,4 +751,37 @@ html:has(dialog[open]) {
       var(--bg)
     );
   }
+}
+/* Command palette: grouped results and recent searches */
+.finderGroup {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin: 14px 4px 4px;
+}
+.finderRecent {
+  align-items: center;
+  gap: 8px;
+}
+.finderRecent small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.finderRecentChip {
+  height: 30px;
+  font-size: 12.5px;
+  padding: 0 12px;
+}
+.finderEmpty {
+  padding: 18px 6px 8px;
+  text-align: center;
+}
+.finderEmpty .help {
+  max-width: 44ch;
+  margin: 6px auto 14px;
 }

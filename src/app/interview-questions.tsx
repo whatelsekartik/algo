@@ -1,7 +1,7 @@
 "use client";
 import { ReadingBanner } from "./reading";
-import { useMemo, useState } from "react";
-import { ArrowUpRight, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, Bookmark, Search } from "lucide-react";
 import {
   interviewCompanies,
   interviewQuestionFiles,
@@ -27,18 +27,61 @@ const interviewQuestionsCollection: Collection = {
 const iqDoc = (path: string) =>
   `#interview-questions/${encodeURIComponent(path)}`;
 
+const SAVED_COMPANIES_KEY = "algoground-companies-saved-v1";
+
 function Index() {
   const [q, setQ] = useState("");
+  const [letter, setLetter] = useState("All");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [saved, setSaved] = useState<string[]>([]);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try {
+        const raw = JSON.parse(
+          localStorage.getItem(SAVED_COMPANIES_KEY) || "[]",
+        );
+        if (Array.isArray(raw))
+          setSaved(raw.filter((v) => typeof v === "string"));
+      } catch {
+        // Saved companies are a convenience; missing storage is fine.
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const letters = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of interviewCompanies)
+      set.add(c.name.replace(/^[^A-Za-z]+/, "")[0]?.toUpperCase() ?? "#");
+    return ["All", ...[...set].sort()];
+  }, []);
+  function toggleSaved(slug: string) {
+    setSaved((prev) => {
+      const next = prev.includes(slug)
+        ? prev.filter((s) => s !== slug)
+        : [slug, ...prev];
+      try {
+        localStorage.setItem(SAVED_COMPANIES_KEY, JSON.stringify(next));
+      } catch {
+        // See above.
+      }
+      return next;
+    });
+  }
   const needle = q.trim().toLowerCase();
   const shown = useMemo(
     () =>
-      needle
-        ? interviewCompanies.filter(
-            (c) =>
-              c.name.toLowerCase().includes(needle) || c.slug.includes(needle),
-          )
-        : interviewCompanies,
-    [needle],
+      interviewCompanies.filter((c) => {
+        const initial =
+          c.name.replace(/^[^A-Za-z]+/, "")[0]?.toUpperCase() ?? "#";
+        if (letter !== "All" && initial !== letter) return false;
+        if (savedOnly && !saved.includes(c.slug)) return false;
+        return (
+          !needle ||
+          c.name.toLowerCase().includes(needle) ||
+          c.slug.includes(needle)
+        );
+      }),
+    [needle, letter, savedOnly, saved],
   );
   return (
     <div className="workspace prep-page">
@@ -85,9 +128,44 @@ function Index() {
           {shown.length} of {interviewCompanies.length}
         </small>
       </label>
+      <div className="companyLetters wrap" role="group" aria-label="Filter by initial letter">
+        {letters.map((l) => (
+          <button
+            key={l}
+            type="button"
+            aria-pressed={letter === l}
+            className={letter === l ? "primary companyLetterOn" : "secondary"}
+            onClick={() => setLetter(l)}
+          >
+            {l}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-pressed={savedOnly}
+          className={savedOnly ? "primary companyLetterOn" : "secondary"}
+          onClick={() => setSavedOnly((v) => !v)}
+        >
+          <Bookmark size={13} aria-hidden="true" /> Saved
+          {saved.length > 0 ? ` (${saved.length})` : ""}
+        </button>
+        {(letter !== "All" || savedOnly || q.trim()) && (
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              setLetter("All");
+              setSavedOnly(false);
+              setQ("");
+            }}
+          >
+            Reset filters
+          </button>
+        )}
+      </div>
       <div className="prep-specials">
         {shown.map((c) => (
-          <div className="prep-row" key={c.slug}>
+          <div className="prep-row companyRow" key={c.slug}>
             <span className="grow">
               {c.path ? (
                 <a href={iqDoc(c.path)}>{c.name}</a>
@@ -102,9 +180,29 @@ function Index() {
               )}
             </span>
             <small className="prep-none">{c.questions} links</small>
+            <button
+              type="button"
+              className="companySave"
+              aria-pressed={saved.includes(c.slug)}
+              aria-label={
+                saved.includes(c.slug)
+                  ? `Remove ${c.name} from saved companies`
+                  : `Save ${c.name}`
+              }
+              title={saved.includes(c.slug) ? "Remove saved company" : "Save company"}
+              onClick={() => toggleSaved(c.slug)}
+            >
+              <Bookmark size={15} fill={saved.includes(c.slug) ? "currentColor" : "none"} />
+            </button>
           </div>
         ))}
-        {shown.length === 0 && <p>No companies match “{q.trim()}”.</p>}
+        {shown.length === 0 && (
+          <p>
+            {savedOnly && !saved.length
+              ? "No saved companies yet — use the bookmark control on any row."
+              : `No companies match${q.trim() ? ` “${q.trim()}”` : ""}${letter !== "All" ? ` under “${letter}”` : ""}.`}
+          </p>
+        )}
       </div>
       <p className="help">
         Content from{" "}
