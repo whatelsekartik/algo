@@ -1,6 +1,5 @@
 "use client";
 import { PointerHighlight } from "@/components/ui/pointer-highlight";
-import { Dependencies } from "./progression";
 import { useMemo, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { conceptGroups } from "./concept-map-data";
@@ -12,7 +11,32 @@ import { Search } from "lucide-react";
  * `prerequisites` metadata: an arrow A → B means "B lists A as a
  * prerequisite". Only experiments connected by at least one such edge are
  * drawn, so every node and arrow corresponds to curated curriculum data.
+ * Layout ranks nodes by prerequisite depth and orders each rank with
+ * barycenter sweeps to keep crossings (and therefore visual noise) low.
  */
+const NODE_W = 150;
+const NODE_H = 46;
+const COL_GAP = 214;
+const ROW_GAP = 70;
+const RANK_LABELS = ["Start here", "Next", "Then", "Further", "Deeper", "Advanced"];
+
+function wrapName(name: string): string[] {
+  const words = name.replace(/\s·\s.*$/, "").split(" ");
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    if (line && (line + " " + w).length > 17) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = line ? line + " " + w : w;
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length <= 2) return lines;
+  return [lines[0], lines[1].replace(/…$/, "") + "…"];
+}
+
 function ConceptGraph() {
   const graph = useMemo(() => {
     const edges: [string, string][] = [];
@@ -47,31 +71,59 @@ function ConceptGraph() {
       return value;
     };
     for (const id of nodes) depthOf(id, new Set());
-    const columns = new Map<number, string[]>();
-    for (const id of nodes) {
-      const d = depth.get(id) ?? 0;
-      columns.set(d, [...(columns.get(d) ?? []), id]);
+
+    const maxDepth = Math.max(0, ...depth.values());
+    const ranks: string[][] = Array.from({ length: maxDepth + 1 }, () => []);
+    for (const id of nodes) ranks[depth.get(id) ?? 0].push(id);
+    for (const rank of ranks)
+      rank.sort((a, b) => experiment(a)!.name.localeCompare(experiment(b)!.name));
+
+    // Barycenter ordering sweeps: reorder each rank so nodes sit near the
+    // average position of their neighbours in the adjacent rank.
+    const positionOf = new Map<string, number>();
+    const refresh = () =>
+      ranks.forEach((rank) => rank.forEach((id, i) => positionOf.set(id, i)));
+    refresh();
+    const sweep = (rankIdxs: number[], neighbours: Map<string, string[]>) => {
+      for (const r of rankIdxs) {
+        const rank = ranks[r];
+        const keyed = rank.map((id) => {
+          const ns = (neighbours.get(id) ?? []).filter((n) => positionOf.has(n));
+          const bary = ns.length
+            ? ns.reduce((sum, n) => sum + positionOf.get(n)!, 0) / ns.length
+            : positionOf.get(id)!;
+          return { id, bary, was: positionOf.get(id)! };
+        });
+        keyed.sort((a, b) => a.bary - b.bary || a.was - b.was);
+        ranks[r] = keyed.map((k) => k.id);
+        refresh();
+      }
+    };
+    for (let i = 0; i < 4; i++) {
+      sweep(ranks.map((_, r) => r).reverse(), prereqs);
+      sweep(ranks.map((_, r) => r), unlocks);
     }
+
+    const maxRows = Math.max(1, ...ranks.map((r) => r.length));
     const pos = new Map<string, { x: number; y: number }>();
-    const maxRows = Math.max(1, ...[...columns.values()].map((c) => c.length));
-    for (const [d, ids] of columns) {
-      ids.sort((a, b) => experiment(a)!.name.localeCompare(experiment(b)!.name));
-      ids.forEach((id, i) => {
+    ranks.forEach((rank, d) => {
+      const totalH = (rank.length - 1) * ROW_GAP;
+      rank.forEach((id, i) => {
         pos.set(id, {
-          x: 96 + d * 196,
-          y: 56 + (i * (maxRows * 56)) / Math.max(1, ids.length) + 28,
+          x: 24 + d * COL_GAP + NODE_W / 2,
+          y: 54 + (maxRows * ROW_GAP - totalH) / 2 + i * ROW_GAP,
         });
       });
-    }
-    const width = 120 + (Math.max(0, ...depth.values()) + 1) * 196;
-    const height = 56 + maxRows * 56 + 34;
-    return { edges, prereqs, unlocks, pos, width, height, nodes: [...nodes] };
+    });
+    const width = 48 + (maxDepth + 1) * COL_GAP;
+    const height = 84 + maxRows * ROW_GAP;
+    return { edges, prereqs, unlocks, pos, ranks, width, height, nodes: [...nodes] };
   }, []);
 
   const [selected, setSelected] = useState<string>("dijkstra");
   const [focus, setFocus] = useState(true);
   const [query, setQuery] = useState("");
-  const [zoom, setZoom] = useState(1);
+  const [zoomPct, setZoomPct] = useState(100);
 
   const item = experiment(selected);
   const ancestors = useMemo(() => {
@@ -118,9 +170,8 @@ function ConceptGraph() {
         <div className="grow">
           <h2 id="concept-graph-title">Prerequisite graph</h2>
           <p className="help">
-            Arrows follow the curated prerequisite metadata in the Visual Lab
-            registry — {graph.edges.length} relationships between{" "}
-            {graph.nodes.length} experiments.
+            {graph.edges.length} curated relationships · hover or tap a topic
+            to trace what leads into it and where it leads next.
           </p>
         </div>
         <label className="concept-search">
@@ -141,20 +192,19 @@ function ConceptGraph() {
             checked={focus}
             onChange={(e) => setFocus(e.target.checked)}
           />
-          Focus dependencies
+          Focus path
         </label>
         <span className="concept-zoom" role="group" aria-label="Graph zoom">
-          <button type="button" className="secondary" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.55, +(z - 0.15).toFixed(2)))}>−</button>
-          <button type="button" className="secondary" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.15).toFixed(2)))}>+</button>
-          <button type="button" className="secondary" onClick={() => setZoom(1)}>Fit</button>
+          <button type="button" className="secondary" aria-label="Zoom out" onClick={() => setZoomPct((z) => Math.max(60, z - 20))}>−</button>
+          <button type="button" className="secondary" aria-label="Zoom in" onClick={() => setZoomPct((z) => Math.min(220, z + 20))}>+</button>
+          <button type="button" className="secondary" onClick={() => setZoomPct(100)}>Fit</button>
         </span>
       </div>
 
       <div className="concept-graph-scroll">
         <svg
           viewBox={`0 0 ${graph.width} ${graph.height}`}
-          width={graph.width * zoom}
-          height={graph.height * zoom}
+          style={{ width: `${zoomPct}%`, height: "auto", minWidth: zoomPct > 100 ? undefined : "100%" }}
           role="group"
           aria-label="Prerequisite graph of experiments"
           className="concept-svg"
@@ -167,21 +217,36 @@ function ConceptGraph() {
               <path d="M0 0L10 5L0 10z" fill="var(--blue)" />
             </marker>
           </defs>
+          {graph.ranks.map((rank, d) => (
+            <text
+              key={"rank" + d}
+              x={24 + d * COL_GAP + NODE_W / 2}
+              y={30}
+              textAnchor="middle"
+              fontSize="11"
+              fontWeight="650"
+              letterSpacing="1.5"
+              fill="var(--dim)"
+              style={{ textTransform: "uppercase" }}
+            >
+              {(RANK_LABELS[d] ?? "Advanced").toUpperCase()}
+            </text>
+          ))}
           {graph.edges.map(([a, b]) => {
             const p = graph.pos.get(a)!;
             const t = graph.pos.get(b)!;
             const hot =
               (a === selected || ancestors.has(a) || descendants.has(a)) &&
               (b === selected || ancestors.has(b) || descendants.has(b));
-            const midX = (p.x + t.x) / 2;
+            const dx = Math.max(36, (t.x - NODE_W / 2 - (p.x + NODE_W / 2)) / 2);
             return (
               <path
                 key={a + ">" + b}
-                d={`M${p.x + 52} ${p.y} C ${midX} ${p.y}, ${midX} ${t.y}, ${t.x - 54} ${t.y}`}
+                d={`M${p.x + NODE_W / 2} ${p.y} C ${p.x + NODE_W / 2 + dx} ${p.y}, ${t.x - NODE_W / 2 - dx} ${t.y}, ${t.x - NODE_W / 2 - 4} ${t.y}`}
                 fill="none"
                 stroke={focus && hot ? "var(--blue)" : "var(--line2)"}
-                strokeWidth={focus && hot ? 2.2 : 1.4}
-                opacity={focus && !hot ? 0.35 : 1}
+                strokeWidth={focus && hot ? 2.4 : 1.3}
+                opacity={focus ? (hot ? 1 : 0.1) : 0.75}
                 markerEnd={focus && hot ? "url(#conceptArrowHot)" : "url(#conceptArrow)"}
               />
             );
@@ -190,18 +255,20 @@ function ConceptGraph() {
             const p = graph.pos.get(id)!;
             const ex = experiment(id)!;
             const hot = id === selected;
-            const related = ancestors.has(id) || descendants.has(id);
+            const lines = wrapName(ex.name);
+            const matched = matches.includes(id);
             return (
               <g
                 key={id}
                 className={"concept-node" + (hot ? " concept-node-hot" : "")}
-                opacity={isDim(id) ? 0.38 : 1}
+                opacity={isDim(id) ? 0.16 : 1}
                 tabIndex={0}
                 role="button"
                 aria-label={`${ex.name}${hot ? ", selected" : ""}. ${ex.description}`}
                 aria-pressed={hot}
                 onClick={() => setSelected(id)}
                 onFocus={() => setSelected(id)}
+                onMouseEnter={() => setSelected(id)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
@@ -210,23 +277,30 @@ function ConceptGraph() {
                 }}
               >
                 <rect
-                  x={p.x - 52}
-                  y={p.y - 20}
-                  width="104"
-                  height="40"
-                  rx="8"
+                  x={p.x - NODE_W / 2}
+                  y={p.y - NODE_H / 2}
+                  width={NODE_W}
+                  height={NODE_H}
+                  rx="10"
                   className="concept-node-box"
                   fill={hot ? "var(--tint)" : "var(--panel)"}
-                  stroke={hot ? "var(--blue)" : matches.includes(id) ? "var(--brand)" : "var(--line2)"}
-                  strokeWidth={hot || matches.includes(id) ? 2 : 1.2}
+                  stroke={hot ? "var(--blue)" : matched ? "var(--brand)" : "var(--line2)"}
+                  strokeWidth={hot || matched ? 2 : 1.2}
                 />
-                <text x={p.x} y={p.y + 1} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--ink)" className="concept-node-label">
-                  {ex.name.length > 18 ? ex.name.slice(0, 17) + "…" : ex.name}
-                </text>
-                <text x={p.x} y={p.y + 15} textAnchor="middle" fontSize="9.5" fill="var(--dim)">
-                  {ex.complexity.time}
-                  {related && !hot ? " · linked" : ""}
-                </text>
+                {lines.map((line, i) => (
+                  <text
+                    key={i}
+                    x={p.x}
+                    y={p.y + (lines.length === 1 ? 4 : i === 0 ? -2 : 12)}
+                    textAnchor="middle"
+                    fontSize="12.5"
+                    fontWeight={hot ? 650 : 560}
+                    fill="var(--ink)"
+                    className="concept-node-label"
+                  >
+                    {line}
+                  </text>
+                ))}
               </g>
             );
           })}
@@ -305,7 +379,6 @@ export default function ConceptMap() {
         </a>
       </div>
       <ConceptGraph />
-      <Dependencies />
       <nav aria-label="Concept map topics" className="concept-topics">
         {conceptGroups.map((g) => (
           <button

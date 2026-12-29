@@ -2,6 +2,30 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 @custom-variant dark (&:where(.dark, .dark *, .app:not(.light), .app:not(.light) *));
+/* shadcn-style semantic colors mapped onto Algoground's shell tokens, so
+   components built on bg-muted/text-primary/bg-background resolve to the
+   graphite palette in both themes. */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--panel);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--panel);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--blue);
+  --color-primary-foreground: var(--bg);
+  --color-secondary: var(--surface);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface);
+  --color-muted-foreground: var(--dim);
+  --color-accent: var(--surface-hover);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--error);
+  --color-destructive-foreground: var(--bg);
+  --color-border: var(--line);
+  --color-input: var(--line2);
+  --color-ring: var(--blue);
+}
 /* The demo uses Aceternity's grid utilities with arbitrary alpha modifiers. */
 @utility bg-grid-* {
   --grid-color: --value(--color-*);
@@ -1776,77 +1800,6 @@ details p,
 .algorithm-card p { color:var(--muted); font-size:13.5px; line-height:1.6; margin:0; }
 .algorithm-card-foot { display:flex; justify-content:space-between; align-items:baseline; margin-top:auto; color:var(--dim); }
 .algorithm-card-foot small:last-child { color:var(--blue); }
-/* Visual Lab discovery: toolbar, family rail, illustrated cards */
-.lab-toolbar { padding:14px; margin:18px 0 22px; display:flex; flex-direction:column; gap:12px; }
-.lab-search { display:flex; align-items:center; gap:10px; border:1px solid var(--line2); border-radius:8px; padding:0 6px 0 12px; color:var(--dim); background:var(--bg); min-height:44px; }
-.lab-search:focus-within { border-color:var(--blue); }
-.lab-search input { flex:1; min-width:0; background:transparent; border:none; outline:none; color:var(--ink); font-size:15px; height:44px; }
-.lab-search button { color:var(--muted); display:flex; padding:8px; }
-.lab-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-.lab-tools select { background:var(--panel); color:var(--ink); border:1px solid var(--line2); border-radius:8px; font-size:13px; height:36px; padding:0 8px; max-width:100%; }
-.lab-chip-on { border-color:var(--blue) !important; color:var(--blue) !important; }
-.lab-viewtoggle { display:flex; margin-left:auto; border:1px solid var(--line2); border-radius:8px; overflow:hidden; }
-.lab-viewtoggle button { display:flex; align-items:center; justify-content:center; width:36px; height:36px; color:var(--muted); background:var(--panel); }
-.lab-viewtoggle button.lab-view-on { background:var(--surface-hover); color:var(--ink); }
-.lab-count { color:var(--dim); font-size:12px; display:flex; gap:12px; align-items:center; }
-.lab-reset { font-size:12px; }
-.lab-layout { display:grid; grid-template-columns:230px minmax(0,1fr); gap:28px; align-items:start; }
-.lab-families { position:sticky; top:104px; max-height:calc(100vh - 124px); overflow:auto; padding-right:4px; }
-.lab-family-select { display:none; }
-.lab-family-list { display:flex; flex-direction:column; gap:2px; }
-.lab-family-list button { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; text-align:left; padding:8px 10px; border-radius:6px; color:var(--muted); font-size:13.5px; line-height:1.35; }
-.lab-family-list button:hover { background:var(--surface-hover); color:var(--ink); }
-.lab-family-list button.lab-family-on { background:var(--tint); color:var(--ink); }
-.lab-family-list button > small { color:var(--dim); font-size:11px; padding-top:2px; }
-.lab-family-hint { display:block; color:var(--dim); font-size:11px; font-weight:400; margin-top:1px; }
-.lab-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(248px, 1fr)); gap:12px; }
-.lab-card { position:relative; border:1px solid var(--line); border-radius:8px; background:var(--panel); transition:border-color .18s ease, transform .18s ease; }
-.lab-card:hover, .lab-card:focus-within { border-color:var(--line2); transform:translateY(-2px); }
-.lab-card-main { display:flex; flex-direction:column; height:100%; padding:12px 12px 14px; color:inherit; text-decoration:none; }
-.lab-thumb { display:block; border:1px solid var(--line); border-radius:6px; background:var(--bg); overflow:hidden; margin-bottom:12px; }
-.lab-thumb svg { display:block; width:100%; height:104px; }
-.lab-card-body { display:flex; flex-direction:column; gap:5px; flex:1; }
-.lab-card-body strong { font-size:15.5px; letter-spacing:-0.02em; line-height:1.3; }
-.lab-card-desc { color:var(--text-secondary); font-size:13px; line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.lab-card-meta { margin-top:auto; padding-top:10px; display:flex; flex-direction:column; gap:2px; }
-.lab-card-meta code { color:var(--blue); font-size:12.5px; }
-.lab-card-meta small { color:var(--text-muted); font-size:11.5px; }
-.lab-badge { position:absolute; top:20px; right:20px; font-size:10.5px; font-weight:650; letter-spacing:0.04em; text-transform:uppercase; padding:3px 8px; border-radius:999px; background:var(--bg); border:1px solid var(--line2); color:var(--muted); pointer-events:none; }
-.lab-badge.editable { color:var(--blue); border-color:var(--blue); }
-.lab-bookmark { position:absolute; right:8px; bottom:8px; display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:6px; color:var(--muted); }
-.lab-bookmark:hover { color:var(--blue); background:var(--surface-hover); }
-.lab-bookmark[aria-pressed="true"] { color:var(--blue); }
-.lab-card .thumbPulse, .lab-row .thumbPulse { }
-@keyframes thumbPulse { 0%,100% { opacity:1; } 50% { opacity:0.55; } }
-.lab-card:hover .thumbPulse, .lab-card:focus-within .thumbPulse, .lab-row:hover .thumbPulse, .lab-row:focus-visible .thumbPulse { animation:thumbPulse 1.1s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .lab-card:hover .thumbPulse, .lab-card:focus-within .thumbPulse, .lab-row:hover .thumbPulse { animation:none; } .lab-card { transition:none; } .lab-card:hover { transform:none; } }
-.lab-rowlist { list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--panel); }
-.lab-rowlist li { position:relative; border-bottom:1px solid var(--line); }
-.lab-rowlist li:last-child { border-bottom:0; }
-.lab-row { display:flex; align-items:center; gap:14px; padding:9px 46px 9px 10px; color:inherit; text-decoration:none; min-height:56px; }
-.lab-row:hover, .lab-row:focus-visible { background:var(--surface-hover); }
-.lab-row-thumb { flex:none; width:76px; border:1px solid var(--line); border-radius:4px; background:var(--bg); overflow:hidden; }
-.lab-row-thumb svg { display:block; width:100%; height:38px; }
-.lab-row-text strong { display:block; font-size:14px; }
-.lab-row-text small { display:block; color:var(--text-secondary); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52vw; }
-.lab-row code { color:var(--blue); font-size:12px; white-space:nowrap; }
-.lab-row .lab-badge { position:static; flex:none; }
-.lab-bookmark-row { top:50%; transform:translateY(-50%); bottom:auto; }
-.lab-empty { padding:28px; text-align:center; }
-.lab-empty h2 { font-size:19px; margin-bottom:8px; }
-.lab-empty p { color:var(--text-secondary); max-width:52ch; margin:0 auto 16px; }
-@media (max-width: 1023px) {
-  .lab-layout { grid-template-columns:minmax(0,1fr); }
-  .lab-families { position:static; max-height:none; overflow:visible; }
-  .lab-family-list { display:none; }
-  .lab-family-select { display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--dim); margin-bottom:14px; }
-  .lab-family-select select { height:40px; background:var(--panel); color:var(--ink); border:1px solid var(--line2); border-radius:8px; padding:0 8px; font-size:14px; }
-}
-@media (max-width: 560px) {
-  .lab-grid { grid-template-columns:minmax(0,1fr); }
-  .lab-row-text small { max-width:38vw; }
-  .lab-badge { font-size:9.5px; }
-}
 /* Greedy interval scheduling */
 .interval-page { padding-bottom:80px; }
 .interval-board { padding:20px; margin-bottom:20px; overflow-x:auto; }

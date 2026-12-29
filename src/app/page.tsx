@@ -631,10 +631,6 @@ export default function App() {
                     <span>made visual</span>
                   </PointerHighlight>
                 </h2>
-                <p className="help">
-                  A living wall from the Visual Lab — the tilted marquee
-                  drifts on its own; hover any card to lift it.
-                </p>
                 <ThreeDMarqueeDemo />
               </section>
             </MotionConfig>

@@ -1060,3 +1060,5 @@
 .companySave { display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:6px; color:var(--muted); flex:none; }
 .companySave:hover { color:var(--blue); background:var(--surface-hover); }
 .companySave[aria-pressed="true"] { color:var(--blue); }
+.concept-node-hot .concept-node-box { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--blue) 45%, transparent)); }
+.concept-graph-scroll { max-height: 560px; }

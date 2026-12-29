@@ -1,7 +1,9 @@
 "use client";
 import { ReadingBanner } from "./reading";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Bookmark, Search } from "lucide-react";
+import { ArrowUpRight, Bookmark, Building2, Search } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
 import {
   interviewCompanies,
   interviewQuestionFiles,
@@ -163,46 +165,123 @@ function Index() {
           </button>
         )}
       </div>
-      <div className="prep-specials">
-        {shown.map((c) => (
-          <div className="prep-row companyRow" key={c.slug}>
-            <span className="grow">
-              {c.path ? (
-                <a href={iqDoc(c.path)}>{c.name}</a>
-              ) : (
-                <a
-                  href={c.externalUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                >
-                  {c.name} <ArrowUpRight size={12} aria-hidden="true" />
-                </a>
-              )}
-            </span>
-            <small className="prep-none">{c.questions} links</small>
-            <button
-              type="button"
-              className="companySave"
-              aria-pressed={saved.includes(c.slug)}
-              aria-label={
-                saved.includes(c.slug)
-                  ? `Remove ${c.name} from saved companies`
-                  : `Save ${c.name}`
-              }
-              title={saved.includes(c.slug) ? "Remove saved company" : "Save company"}
-              onClick={() => toggleSaved(c.slug)}
-            >
-              <Bookmark size={15} fill={saved.includes(c.slug) ? "currentColor" : "none"} />
-            </button>
+      {/* Scroll-area explorer (adapted from the shadcnspace file explorer):
+          companies take the file rows, link counts take the size badges,
+          and availability takes the modified column. */}
+      <div className="w-full overflow-hidden rounded-xl border shadow-sm companyExplorer">
+        <div className="bg-muted/40 flex items-center justify-between border-b px-4 py-3">
+          <div>
+            <p className="text-sm font-semibold">Companies</p>
+            <p className="text-muted-foreground text-xs">
+              {shown.length} of {interviewCompanies.length} shown
+            </p>
           </div>
-        ))}
-        {shown.length === 0 && (
-          <p>
-            {savedOnly && !saved.length
-              ? "No saved companies yet — use the bookmark control on any row."
-              : `No companies match${q.trim() ? ` “${q.trim()}”` : ""}${letter !== "All" ? ` under “${letter}”` : ""}.`}
-          </p>
-        )}
+          <Badge variant="outline" className="text-[10px]">
+            CC0-1.0
+          </Badge>
+        </div>
+        <ScrollArea className="h-[min(460px,62vh)] w-full">
+          <div className="bg-background/90 text-muted-foreground sticky top-0 z-10 grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 border-b px-4 py-1.5 text-xs font-medium uppercase tracking-wider backdrop-blur-sm">
+            <span>Company</span>
+            <span className="w-20 text-center">Links</span>
+            <span className="hidden w-28 text-right sm:block">Source</span>
+            <span className="w-8 text-center">Save</span>
+          </div>
+          <div className="px-2 py-1">
+            {shown.map((c, index) => {
+              const isSaved = saved.includes(c.slug);
+              return (
+                <div key={c.slug}>
+                  <div className="hover:bg-muted group grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 rounded-lg px-2 py-2 transition-colors">
+                    {c.path ? (
+                      <a
+                        href={iqDoc(c.path)}
+                        className="flex min-w-0 items-center gap-2.5"
+                      >
+                        <Building2 className="size-4 shrink-0 text-primary" />
+                        <span className="min-w-0 truncate text-sm font-medium">
+                          {c.name}
+                        </span>
+                        {isSaved && (
+                          <Badge
+                            variant="outline"
+                            className="text-primary border-primary/30 hidden shrink-0 text-[10px] sm:inline-flex"
+                          >
+                            saved
+                          </Badge>
+                        )}
+                      </a>
+                    ) : (
+                      <a
+                        href={c.externalUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="flex min-w-0 items-center gap-2.5"
+                      >
+                        <Building2 className="text-muted-foreground size-4 shrink-0" />
+                        <span className="min-w-0 truncate text-sm font-medium">
+                          {c.name}
+                        </span>
+                        <ArrowUpRight
+                          size={13}
+                          aria-hidden="true"
+                          className="text-muted-foreground shrink-0"
+                        />
+                        {isSaved && (
+                          <Badge
+                            variant="outline"
+                            className="text-primary border-primary/30 hidden shrink-0 text-[10px] sm:inline-flex"
+                          >
+                            saved
+                          </Badge>
+                        )}
+                      </a>
+                    )}
+                    <div className="w-20 text-center">
+                      <Badge variant="secondary" className="text-[10px]">
+                        {c.questions} links
+                      </Badge>
+                    </div>
+                    <span className="text-muted-foreground hidden w-28 shrink-0 text-right text-xs sm:block">
+                      {c.path ? "In Algoground" : "External"}
+                    </span>
+                    <button
+                      type="button"
+                      className="companySave"
+                      aria-pressed={isSaved}
+                      aria-label={
+                        isSaved
+                          ? `Remove ${c.name} from saved companies`
+                          : `Save ${c.name}`
+                      }
+                      title={isSaved ? "Remove saved company" : "Save company"}
+                      onClick={() => toggleSaved(c.slug)}
+                    >
+                      <Bookmark
+                        size={15}
+                        fill={isSaved ? "currentColor" : "none"}
+                      />
+                    </button>
+                  </div>
+                  {index < shown.length - 1 && (
+                    <div className="bg-border/50 mx-2 h-px" />
+                  )}
+                </div>
+              );
+            })}
+            {shown.length === 0 && (
+              <p className="text-muted-foreground px-3 py-6 text-center text-sm">
+                {savedOnly && !saved.length
+                  ? "No saved companies yet — use the bookmark control on any row."
+                  : `No companies match${q.trim() ? ` “${q.trim()}”` : ""}${letter !== "All" ? ` under “${letter}”` : ""}.`}
+              </p>
+            )}
+          </div>
+        </ScrollArea>
+        <div className="bg-muted/40 text-muted-foreground flex items-center justify-between border-t px-4 py-2 text-xs">
+          <span>realabbas · pinned 27 Dec 2026</span>
+          <span>Historical reports — not predictions</span>
+        </div>
       </div>
       <p className="help">
         Content from{" "}
