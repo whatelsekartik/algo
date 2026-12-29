@@ -220,40 +220,128 @@ export default function AlgorithmIndex() {
     });
   }
 
+  // Card layout is carried by inline styles (plus the long-standing
+  // .algorithm-card classes) rather than newly-minted CSS, so the gallery
+  // renders correctly even if a browser is holding an older stylesheet.
+  // Thumbnails are deliberately quiet: a thin muted strip, not a filled
+  // hero — the ten animated previews above carry the visual showcase.
   function card(item: Item) {
     const saved = bookmarks.includes(item.key);
     return (
-      <article className="lab-card" key={item.key}>
+      <article
+        className="algorithm-card lab-card"
+        key={item.key}
+        style={{ position: "relative", padding: 0, overflow: "hidden", gap: 0 }}
+      >
         <a
-          className="lab-card-main"
           href={item.href}
           onClick={() => remember(item.key)}
           aria-label={`${item.name} — ${item.badge} visualization`}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            height: "100%",
+            color: "inherit",
+            textDecoration: "none",
+          }}
         >
-          <span className="lab-thumb" aria-hidden="true">
+          <span
+            aria-hidden="true"
+            style={{
+              display: "block",
+              height: 54,
+              overflow: "hidden",
+              lineHeight: 0,
+              opacity: 0.5,
+              filter: "saturate(0.35) brightness(0.85)",
+              borderBottom: "1px solid var(--line)",
+              background: "var(--bg)",
+            }}
+          >
             <LabThumb kind={item.kind} seed={item.key} />
           </span>
-          <span className="lab-card-body">
-            <strong>{item.name}</strong>
-            <span className="lab-card-desc">{item.summary}</span>
-            <span className="lab-card-meta">
-              <code>{item.time}</code>
-              <small>
+          <span
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+              padding: "12px 14px 40px",
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
+            <strong style={{ display: "block", fontSize: 15, lineHeight: 1.3 }}>
+              {item.name}
+            </strong>
+            <span
+              style={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+                color: "var(--muted)",
+                fontSize: 13,
+                lineHeight: 1.5,
+              }}
+            >
+              {item.summary}
+            </span>
+            <span
+              style={{
+                marginTop: "auto",
+                paddingTop: 8,
+                display: "flex",
+                flexDirection: "column",
+                gap: 2,
+              }}
+            >
+              <code style={{ color: "var(--blue)", fontSize: 12.5 }}>{item.time}</code>
+              <small style={{ color: "var(--dim)", fontSize: 11.5 }}>
                 {item.space} space · {familyLabel(item.family)}
               </small>
             </span>
           </span>
-          <span className={"lab-badge " + item.badge.toLowerCase()}>
+          <span
+            style={{
+              position: "absolute",
+              top: 10,
+              right: 10,
+              fontSize: 10,
+              fontWeight: 650,
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+              padding: "3px 8px",
+              borderRadius: 999,
+              background: "var(--panel)",
+              border: "1px solid var(--line2)",
+              color: item.badge === "Editable" ? "var(--blue)" : "var(--muted)",
+              pointerEvents: "none",
+            }}
+          >
             {item.badge}
           </span>
         </a>
         <button
           type="button"
-          className="lab-bookmark"
           aria-pressed={saved}
           aria-label={saved ? `Remove ${item.name} bookmark` : `Bookmark ${item.name}`}
           title={saved ? "Remove bookmark" : "Bookmark experiment"}
           onClick={() => toggleBookmark(item.key)}
+          style={{
+            position: "absolute",
+            right: 10,
+            bottom: 8,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 32,
+            height: 32,
+            borderRadius: 6,
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
+            color: saved ? "var(--blue)" : "var(--muted)",
+          }}
         >
           <Bookmark size={16} fill={saved ? "currentColor" : "none"} />
         </button>
@@ -264,32 +352,90 @@ export default function AlgorithmIndex() {
   function row(item: Item) {
     const saved = bookmarks.includes(item.key);
     return (
-      <li key={item.key}>
+      <li
+        key={item.key}
+        style={{ position: "relative", borderBottom: "1px solid var(--line)", display: "flex", alignItems: "center" }}
+      >
         <a
           href={item.href}
           onClick={() => remember(item.key)}
-          className="lab-row"
           aria-label={`${item.name} — ${item.badge} visualization`}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            flex: 1,
+            minWidth: 0,
+            padding: "8px 44px 8px 10px",
+            color: "inherit",
+            textDecoration: "none",
+            minHeight: 52,
+          }}
         >
-          <span className="lab-row-thumb" aria-hidden="true">
+          <span
+            aria-hidden="true"
+            style={{
+              flex: "none",
+              width: 64,
+              height: 32,
+              overflow: "hidden",
+              lineHeight: 0,
+              opacity: 0.5,
+              filter: "saturate(0.35) brightness(0.85)",
+              border: "1px solid var(--line)",
+              borderRadius: 4,
+              background: "var(--bg)",
+            }}
+          >
             <LabThumb kind={item.kind} seed={item.key} />
           </span>
-          <span className="lab-row-text grow">
-            <strong>{item.name}</strong>
-            <small>{item.summary}</small>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <strong style={{ display: "block", fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {item.name}
+            </strong>
+            <small style={{ display: "block", color: "var(--muted)", fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {item.summary}
+            </small>
           </span>
-          <code>{item.time}</code>
-          <span className={"lab-badge " + item.badge.toLowerCase()}>
+          <code style={{ color: "var(--blue)", fontSize: 12, whiteSpace: "nowrap" }}>{item.time}</code>
+          <span
+            style={{
+              flex: "none",
+              fontSize: 10,
+              fontWeight: 650,
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+              padding: "3px 8px",
+              borderRadius: 999,
+              border: "1px solid var(--line2)",
+              color: item.badge === "Editable" ? "var(--blue)" : "var(--muted)",
+            }}
+          >
             {item.badge}
           </span>
         </a>
         <button
           type="button"
-          className="lab-bookmark lab-bookmark-row"
           aria-pressed={saved}
           aria-label={saved ? `Remove ${item.name} bookmark` : `Bookmark ${item.name}`}
           title={saved ? "Remove bookmark" : "Bookmark experiment"}
           onClick={() => toggleBookmark(item.key)}
+          style={{
+            position: "absolute",
+            right: 8,
+            top: "50%",
+            transform: "translateY(-50%)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 32,
+            height: 32,
+            borderRadius: 6,
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
+            color: saved ? "var(--blue)" : "var(--muted)",
+          }}
         >
           <Bookmark size={16} fill={saved ? "currentColor" : "none"} />
         </button>
@@ -472,9 +618,9 @@ export default function AlgorithmIndex() {
                 {f.label} <small>{items.length}</small>
               </h2>
               {view === "grid" ? (
-                <div className="lab-grid">{items.map(card)}</div>
+                <div className="lab-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(248px, 1fr))", gap: 12 }}>{items.map(card)}</div>
               ) : (
-                <ul className="lab-rowlist">{items.map(row)}</ul>
+                <ul className="lab-rowlist" style={{ listStyle: "none", margin: 0, padding: 0, border: "1px solid var(--line)", borderRadius: 8, overflow: "hidden", background: "var(--panel)" }}>{items.map(row)}</ul>
               )}
             </section>
           ))}

@@ -407,6 +407,7 @@ export function LabThumb({ kind, seed }: { kind: ThumbKind; seed: string }) {
     <svg
       viewBox="0 0 240 120"
       className="lab-thumb-svg"
+      style={{ width: "100%", height: "100%", display: "block" }}
       aria-hidden="true"
       fill="none"
       fontFamily="monospace"
