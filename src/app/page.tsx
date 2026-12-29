@@ -18,7 +18,16 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/
 import { MorphLoader } from "@/components/morph-loader";
 import { CountUp } from "@/components/count-up";
 import { PointerHighlight } from "@/components/ui/pointer-highlight";
-import ThreeDMarqueeDemo from "@/components/3d-marquee-demo";
+// Client-only: the 3D marquee is below-the-fold decoration built on motion
+// transforms that depend on client-only state (reduced-motion preference,
+// viewport). Rendering it on the server as well invited hydration
+// mismatches in that subtree; a fixed-height placeholder avoids CLS.
+const ThreeDMarqueeDemo = dynamic(() => import("@/components/3d-marquee-demo"), {
+  ssr: false,
+  loading: () => (
+    <div className="home-marquee-placeholder" aria-hidden="true" />
+  ),
+});
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import {

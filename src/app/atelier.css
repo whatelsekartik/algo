@@ -867,3 +867,15 @@ html:has(.app.light) {
   .app .lab-grid { grid-template-columns:minmax(0,1fr); }
   .app .lab-tools select { flex:1 1 46%; }
 }
+
+/* Reserved space for the client-only marquee (matches its 600px/400px box) */
+.home-marquee-placeholder {
+  height: 600px;
+  max-width: 80rem;
+  margin: 2.5rem auto;
+  border-radius: 1.5rem;
+  background: #000;
+}
+@media (max-width: 640px) {
+  .home-marquee-placeholder { height: 400px; }
+}
