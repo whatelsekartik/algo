@@ -1,10 +1,7 @@
 "use client";
-import { MotionConfig } from "motion/react";
-import { PointerHighlight } from "@/components/ui/pointer-highlight";
 import { useState } from "react";
 import { experiments } from "./studio/registry";
 import { algorithms, type AlgorithmFamily } from "./algorithms";
-import { motion } from "motion/react";
 
 const familyNames: Record<AlgorithmFamily, string> = {
   array: "Arrays & aggregation",
@@ -25,6 +22,8 @@ const familyNames: Record<AlgorithmFamily, string> = {
 export default function AlgorithmIndex() {
   const [query, setQuery] = useState("");
   const [family, setFamily] = useState("All");
+  const [step, setStep] = useState(0);
+  const [mode, setMode] = useState("Editable");
   const q = query.trim().toLowerCase();
   const filtered = algorithms.filter(
     (a) =>
@@ -53,119 +52,17 @@ export default function AlgorithmIndex() {
   );
   return (
     <div className="workspace algorithms-page">
-      <div className="crumb">
-        <a href="#lab/bubble">Visual Lab</a> / Algorithm index
-      </div>
-      <div className="graph-intro">
-        <div>
-          <small>ALGORITHM INDEX</small>
-          <MotionConfig reducedMotion="user"><h1>Visual <PointerHighlight containerClassName="inline-block align-baseline"><span>Lab</span></PointerHighlight></h1></MotionConfig>
-          <a className="link" href="#practice/patterns">Explore the Pattern lab →</a>
-          <p>
-            Edit a program, step through its decisions, then change the input to
-            test your prediction.
-          </p>
-        </div>
-      </div>
-      {family === "All" && !q && (
-        <div className="featured">
-          {["dijkstra", "coins", "avl"].map((id, i) => (
-            <motion.a
-              key={id}
-              href={"#studio/" + id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.5, delay: i * 0.08, ease: "easeOut" }}
-            >
-              <svg viewBox="0 0 240 98" aria-hidden="true">
-                {i === 1 ? (
-                  Array.from({ length: 18 }, (_, j) => (
-                    <motion.rect
-                      key={j}
-                      x={18 + 34 * (j % 6)}
-                      y={9 + 29 * Math.floor(j / 6)}
-                      width={28}
-                      height={23}
-                      rx={4}
-                      fill={
-                        [0, 2, 7, 10, 15].includes(j)
-                          ? "var(--accent)"
-                          : j === 16
-                            ? "var(--blue)"
-                            : "var(--line2)"
-                      }
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.3, delay: j * 0.03 }}
-                    />
-                  ))
-                ) : (
-                  <>
-                    <motion.path
-                      d={
-                        i
-                          ? "M60 50L120 16L180 50M30 83L60 50L90 83M150 83L180 50L210 83"
-                          : "M20 50L92 16L148 77L20 50M92 16L211 50L148 77"
-                      }
-                      stroke="var(--line2)"
-                      strokeWidth={3}
-                      fill="none"
-                      initial={{ pathLength: 0 }}
-                      whileInView={{ pathLength: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1.1, delay: 0.15, ease: "easeInOut" }}
-                    />
-                    {(i
-                      ? [
-                          [120, 16],
-                          [60, 50],
-                          [180, 50],
-                          [30, 83],
-                          [90, 83],
-                          [150, 83],
-                          [210, 83],
-                        ]
-                      : [
-                          [20, 50],
-                          [92, 16],
-                          [148, 77],
-                          [211, 50],
-                        ]
-                    ).map(([cx, cy], j) => (
-                      <motion.circle
-                        key={j}
-                        cx={cx}
-                        cy={cy}
-                        r="10"
-                        fill={j % 3 ? "var(--blue)" : "var(--accent)"}
-                        initial={{ opacity: 0 }}
-                        whileInView={{ opacity: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.3, delay: 0.45 + j * 0.07 }}
-                      />
-                    ))}
-                  </>
-                )}
-              </svg>
-              <small>
-                0{i + 1}　/　{["GRAPHS", "DYNAMIC PROGRAMMING", "TREES"][i]}
-              </small>
-              <strong>
-                {
-                  [
-                    "Edit a weighted graph",
-                    "Trace a dependency",
-                    "Rotate an AVL tree",
-                  ][i]
-                }{" "}
-                ↗
-              </strong>
-            </motion.a>
-          ))}
-        </div>
-      )}
+      <section className="labShowcase">
+        <div><h1>Visual Lab</h1><h2>Find the shortest path</h2><p>Follow Dijkstra from A to C. Each edge shows its cost.</p><a className="primary" href="#studio/dijkstra">Open graph editor →</a></div>
+        <div className="labSpecimen"><svg viewBox="0 0 360 155" role="img" aria-label="Weighted graph. A to B costs 2, B to C costs 1, A to C costs 6.">
+          <path d="M50 110 L180 35 L310 110 Z" fill="none" stroke="var(--line2)" strokeWidth="3"/>
+          <path d={step===0?"":step===1?"M50 110 L180 35":"M50 110 L180 35 L310 110"} fill="none" stroke="var(--accent)" strokeWidth="4"/>
+          {[[110,59,2],[250,59,1],[180,133,6]].map(([x,y,n])=><text key={n} x={x} y={y} textAnchor="middle" fill="var(--muted)">{n}</text>)}
+          {["A","B","C"].map((v,i)=><g key={v} transform={`translate(${50+130*i} ${i===1?35:110})`}><circle r="20" fill={step===i?"var(--blue)":"var(--panel)"} stroke="var(--accent)"/><text textAnchor="middle" dy="5" fill={step===i?"var(--bg)":"var(--ink)"}>{v}</text></g>)}
+        </svg><div className="labStep"><span aria-live="polite">{["A costs 0. Its neighbors are B (2) and C (6).","Visit B at 2. Going through B lowers C from 6 to 3.","Visit C at 3. The shortest path is A → B → C."][step]}</span><button className="secondary" onClick={()=>setStep((step+1)%3)}>{step===2?"Restart":"Next step"} ↻</button></div></div>
+      </section>
+      <div className="labShelf"><h2>Experiment catalog</h2><a href="#practice/patterns">Pattern lab →</a></div>
+      <div className="wrap">{["Editable","Guided"].map(m=><button key={m} aria-pressed={m===mode} className={m===mode?"primary":"secondary"} onClick={()=>{setMode(m);setFamily("All")}}>{m} · {m==="Editable"?experiments.length:algorithms.length}</button>)}</div>
       <div className="vendor-filter">
         <input
           aria-label="Filter algorithms"
@@ -173,7 +70,7 @@ export default function AlgorithmIndex() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <small>{filtered.length + interactive.length} matches</small>
+        <small>{mode==="Editable"?interactive.length:filtered.length} matches</small>
       </div>
       <details className="familyPicker"><summary>Algorithm family · {family}</summary>
       <div
@@ -184,8 +81,8 @@ export default function AlgorithmIndex() {
         {[
           "All",
           ...new Set([
-            ...experiments.map((x) => x.category),
-            ...Object.values(familyNames),
+            ...(mode==="Editable"?experiments.map((x) => x.category):[]),
+            ...(mode==="Guided"?Object.values(familyNames):[]),
           ]),
         ].map((f) => (
           <button
@@ -199,7 +96,7 @@ export default function AlgorithmIndex() {
         ))}
       </div>
 </details>
-      {interactive.length > 0 && (
+      {mode==="Editable" && interactive.length > 0 && (
         <section className="experimentList">
           <h2>Editable experiments</h2>
           {[...new Set(interactive.map((x) => x.category))].map((c) => (
@@ -228,8 +125,8 @@ export default function AlgorithmIndex() {
           ))}
         </section>
       )}
-      {groups.length > 0 && <h2>Guided labs</h2>}
-      {groups.map(([f, list]) => (
+      {mode==="Guided" && groups.length > 0 && <h2>Guided labs</h2>}
+      {mode==="Guided" && groups.map(([f, list]) => (
         <section key={f}>
           <h2 className="vendor-category">
             {familyNames[f]} <small>{list.length}</small>
@@ -267,7 +164,7 @@ export default function AlgorithmIndex() {
           </div>
         </section>
       ))}
-      {!filtered.length && !interactive.length && (
+      {(mode==="Editable"?!interactive.length:!filtered.length) && (
         <p className="help">No algorithms match “{query}”.</p>
       )}
       <p>
