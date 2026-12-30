@@ -4,9 +4,9 @@ import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { python } from "@codemirror/lang-python";
 import Source from "../studio/source";
-import { PythonStatus, SandboxStatus } from "../workbench";
+import { PythonStatus, NativeStatus } from "../workbench";
 import { execute } from "../runner";
-import { remote } from "../evaluation";
+import { runProgram } from "../evaluation";
 import type { Store } from "../editor";
 import list from "./list.json";
 import details from "./details.json";
@@ -100,7 +100,7 @@ export default function Solve({
             ? code +
               "\nimport json, sys\nfor line in sys.stdin:\n    print(json.dumps(solve(*json.loads(line))))"
             : code;
-        const { stdout, stderr } = await remote(lang, program, lines);
+        const { stdout, stderr } = await runProgram(lang, program, lines);
         if (stderr) throw Error(stderr);
         values = stdout
           .trim()
@@ -280,12 +280,16 @@ export default function Solve({
           </div>
           <p>
             {lang > 1
-              ? "Requires the configured Judge0 sandbox. Read one JSON argument array per line and print one JSON value per line."
+              ? "Compiles locally in your browser. Read one JSON argument array per line and print one JSON value per line."
               : lang
                 ? "Python uses a local browser runtime. Return a JSON-compatible value."
                 : "JavaScript runs locally in QuickJS. Return a JSON-compatible value."}
           </p>
-          {lang === 1 ? <PythonStatus /> : lang > 1 ? <SandboxStatus /> : null}
+          {lang === 1 ? (
+            <PythonStatus />
+          ) : lang > 1 ? (
+            <NativeStatus key={lang} lang={lang === 2 ? 2 : 3} />
+          ) : null}
           <Source
             key={key}
             value={code}

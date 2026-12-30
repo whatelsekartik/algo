@@ -21,7 +21,7 @@ const projects = [
   [
     "Judge0",
     "judge0/judge0",
-    "GPL-3.0 · separate operator-deployed service called over HTTP, not distributed with Algoground. The remote runner for C++ and Java in Core skills (Python runs locally via Pyodide). Requires an operator-configured sandbox.",
+    "GPL-3.0 · separate operator-deployed service called over HTTP, not distributed with Algoground. Optional operator API only. Course editors execute all four languages locally.",
   ],
   [
     "Interview patterns",

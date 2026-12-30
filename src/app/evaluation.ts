@@ -1,5 +1,6 @@
 import { trace } from "./engine.ts";
 import { executePython } from "./runner.ts";
+import { executeNative } from "./native-run.ts";
 export type Input = [number[], number];
 export function testCases(id: string, input: Input): Input[] {
   const cases: Input[] = [
@@ -81,32 +82,10 @@ export function parseResults(stdout: string, lang: number, count: number) {
     return lang === 3 ? v[0] : v;
   });
 }
-export async function remote(lang: number, source: string, stdin = "") {
-  if (lang === 1) {
-    // Explicit local execution: a load failure must not submit learner code
-    // to a remote service or obscure the actual Python failure.
-    return await executePython(source, stdin);
-  }
-  if (lang !== 2 && lang !== 3) throw Error("Unsupported remote language.");
-  const response = await fetch("/api/execute", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      language: ["", "python", "cpp", "java"][lang],
-      source,
-      stdin,
-    }),
-    signal: AbortSignal.timeout(31000),
-  });
-  const r = await response.json();
-  if (!response.ok || !r.success)
-    throw Error(
-      r.error ||
-        r.compileOutput ||
-        r.stderr ||
-        r.message ||
-        r.status ||
-        "Execution unavailable",
-    );
-  return { stdout: String(r.stdout), stderr: String(r.stderr) };
+// All learner execution is local. /api/execute is retained only as an
+// optional operator integration, not an automatic fallback.
+export async function runProgram(lang: number, source: string, stdin = "") {
+  if (lang === 1) return await executePython(source, stdin);
+  if (lang === 2 || lang === 3) return await executeNative(lang, source, stdin);
+  throw Error("Unsupported program language.");
 }

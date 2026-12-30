@@ -47,12 +47,10 @@ export default function PrivacyPage() {
       <section>
         <h2>Code you run</h2>
         <p>
-          Python runs locally in your browser (Pyodide, loaded from this site
-          into a web worker) and JavaScript runs in a local sandbox — local
-          execution does not submit code to the judge. Saved drafts may sync
-          with your workspace. C++ and Java, when configured, are sent to our
-          judge service (Judge0) for execution and subject to the judge
-          operator’s retention policy.
+          JavaScript, Python, C++ and Java execute locally in browser workers.
+          Code and input are not submitted to a remote judge by the course
+          editors. Saved drafts may sync with your workspace. Only run code you
+          trust; local workers are not a boundary for hostile third-party code.
         </p>
       </section>
 

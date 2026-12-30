@@ -111,8 +111,7 @@ export default function LanguageLab({
           </button>
           {revealed && <pre className="language-output">{topic.output}</pre>}
           <p className="help">
-            Edits here are temporary. JavaScript runs locally. Other languages
-            require a configured remote sandbox.
+            Edits here are temporary. All four languages run locally in your browser.
           </p>
           <h3>Watch out for</h3>
           <p>{topic.mistake}</p>

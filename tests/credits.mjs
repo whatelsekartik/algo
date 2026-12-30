@@ -36,7 +36,7 @@ test("credits page names the five external tools with honest license handling", 
   // current, accurate scopes (not the older overclaims)
   assert.match(credits, /In-browser Python runtime \(local worker\)/);
   assert.match(credits, /loads from this site into a browser worker/);
-  assert.match(credits, /Remote code execution for C\+\+ \/ Java/);
+  assert.match(credits, /Optional remote code execution for C\+\+ \/ Java/);
   assert.match(credits, /reference problems from the index/);
   assert.doesNotMatch(
     credits,

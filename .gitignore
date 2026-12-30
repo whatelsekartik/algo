@@ -6,3 +6,6 @@ next-env.d.ts
 
 
 /public/runtime/pyodide/
+
+/public/runtime/cpp/
+/public/runtime/java/

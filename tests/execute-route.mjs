@@ -18,6 +18,9 @@ test("remote execution fails closed and validates requests, without exposing cre
     delete process.env.JUDGE0_URL;
     delete process.env.EXECUTION_PUBLIC_GUARD_CONFIGURED;
     assert.deepEqual(await GET().json(), { configured: false });
+    const stale = await POST(req({ language: "python", source: "print(1)" }));
+    assert.equal(stale.status, 400);
+    assert.match((await stale.json()).error, /runs locally/);
     assert.equal(
       (await POST(req({ language: "cpp", source: "int main(){}" }))).status,
       503,

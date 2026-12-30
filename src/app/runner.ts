@@ -9,8 +9,7 @@ import { runPython } from "./pyodide-run.ts";
 //   Python      -> Pyodide worker (python.worker.ts via pyodide-run.ts):
 //                  lazy same-origin asset load, 5s execution cap enforced by worker
 //                  termination, stdout byte-capped in the worker.
-//   C++ / Java  -> Judge0 only, via /api/execute (evaluation.remote).
-//                  No JSCPP / wasm-clang / CheerpJ — never bundled.
+//   C++ / Java  -> dedicated local compiler workers (evaluation.runProgram).
 export const execute: typeof evaluate = (code, a, t, script = false) =>
   new Promise((resolve, reject) => {
     const worker = new Worker(new URL("./isolate.ts", import.meta.url));

@@ -26,13 +26,29 @@ const TOOLS: Tool[] = [
     how: "Python exercises execute in a browser worker using pinned Pyodide assets served from AlgoGround (MPL-2.0). The runtime loads on demand. Python execution never submits to Judge0.",
   },
   {
+    name: "Clang WASM",
+    repo: "https://github.com/live-codes/clang-wasm",
+    license: "MIT · LLVM Apache-2.0 with exceptions",
+    licenseClass: "mit",
+    role: "Local C++ compiler and WASI runtime",
+    how: "Pinned Clang toolchain, lazy-loaded from same-origin assets in a dedicated worker. Includes upstream notices and source links.",
+  },
+  {
+    name: "Java WASM",
+    repo: "https://github.com/live-codes/java",
+    license: "Apache-2.0 · OpenJDK GPLv2 + Classpath Exception",
+    licenseClass: "mit",
+    role: "Local Java compiler (javac + TeaVM)",
+    how: "Compiles Java source to WasmGC in a dedicated worker. Supports the TeaVM class-library subset, not a complete desktop JVM. Upstream notices and corresponding source links are served with the runtime.",
+  },
+  {
     name: "Judge0",
     repo: "https://github.com/judge0/judge0",
     live: "https://judge0.com",
     license: "GPL-3.0 · separate service",
     licenseClass: "gpl",
-    role: "Remote code execution for C++ / Java",
-    how: "Algoground's C++/Java runner calls an operator-deployed Judge0 CE service over HTTP (/api/execute, JUDGE0_URL); Python runs locally via Pyodide instead. Judge0's GPL code runs on the operator's infrastructure at arm's length — it is not distributed as part of Algoground. The route is unit-tested against the Judge0 CE API contract; without a configured service, editing/export still work and Run explains what is missing. Self-host quickstart: OPERATIONS.md.",
+    role: "Optional remote code execution for C++ / Java",
+    how: "The optional /api/execute operator API is retained but never called by the course editors. Judge0 is not distributed as part of Algoground. Self-host setup: OPERATIONS.md.",
   },
   {
     name: "Algorithm Visualizer",
@@ -123,8 +139,9 @@ export default function CreditsPage() {
       <p className="help">
         See the <a href="#library">Reference Library</a> for vendored readings.
         Pyodide (MPL-2.0) loads from this site into a browser worker at runtime;
-        Judge0 (GPL-3.0) runs as a separate operator service (arm&apos;s-length
-        use); MIT projects are linked for comparison with full attribution.
+        Clang and Java WASM also run locally. Judge0 (GPL-3.0) is an optional
+        separate operator service; MIT projects are linked for comparison with
+        attribution.
       </p>
       <ul className="prep-grid library-grid">
         {TOOLS.map((t) => (
