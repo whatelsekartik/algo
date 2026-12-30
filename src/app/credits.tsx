@@ -22,8 +22,8 @@ const TOOLS: Tool[] = [
     live: "https://pyodide.org/en/stable/console.html",
     license: "MPL-2.0",
     licenseClass: "mpl",
-    role: "In-browser Python runtime (CDN worker)",
-    how: "Actually embedded: Python pack exercises and the Python runner execute locally in a Web Worker via Pyodide loaded from the jsDelivr CDN (pinned version, MPL-2.0) — learner code never leaves the browser. No Pyodide code is bundled into Algoground's own build; if the CDN is unreachable, runs fall back to the remote Judge0 service or a copy-paste starter for the hosted console.",
+    role: "In-browser Python runtime (local worker)",
+    how: "Python exercises execute in a browser worker using pinned Pyodide assets served from AlgoGround (MPL-2.0). The runtime loads on demand. Python execution never submits to Judge0.",
   },
   {
     name: "Judge0",
@@ -110,9 +110,9 @@ export default function CreditsPage() {
             builds its differentiators itself. The litmus test: if you removed
             every third-party piece below, the trace engine, the five pattern
             renderers, the 187 original exercises, the predict locks, the
-            brute-vs-optimal arena and the vendored-library readers would
-            still be Algoground. Licenses are kept and linked everywhere —
-            rebranding someone else&rsquo;s visualizer without credit would be both
+            brute-vs-optimal arena and the vendored-library readers would still
+            be Algoground. Licenses are kept and linked everywhere — rebranding
+            someone else&rsquo;s visualizer without credit would be both
             infringement and pointless: students would (rightly) go to the
             original.
           </p>
@@ -121,11 +121,10 @@ export default function CreditsPage() {
 
       <h2 className="vendor-category">External tools we use or link</h2>
       <p className="help">
-        Nothing below is vendored into <code>public/</code> except where the{" "}
-        <a href="#library">Reference Library</a> says so. Pyodide (MPL-2.0)
-        loads from CDN into a browser worker at runtime; Judge0 (GPL-3.0)
-        runs as a separate operator service (arm&apos;s-length use); MIT
-        projects are linked for comparison with full attribution.
+        See the <a href="#library">Reference Library</a> for vendored readings.
+        Pyodide (MPL-2.0) loads from this site into a browser worker at runtime;
+        Judge0 (GPL-3.0) runs as a separate operator service (arm&apos;s-length
+        use); MIT projects are linked for comparison with full attribution.
       </p>
       <ul className="prep-grid library-grid">
         {TOOLS.map((t) => (
@@ -133,7 +132,9 @@ export default function CreditsPage() {
             <a href={t.repo} target="_blank" rel="noreferrer noopener">
               <span>
                 {t.name}{" "}
-                <span className={"license-pill " + t.licenseClass}>{t.license}</span>
+                <span className={"license-pill " + t.licenseClass}>
+                  {t.license}
+                </span>
               </span>
               <small>
                 <strong>{t.role}</strong> — {t.how}
@@ -157,8 +158,8 @@ export default function CreditsPage() {
       <h2 className="vendor-category">
         Five reusable renderers, {packs.length} original packs{" "}
         <small>
-          covering all 28 dipjul pattern families, plus Prefix sums &amp; Queue (
-          {familyCount} families)
+          covering all 28 dipjul pattern families, plus Prefix sums &amp; Queue
+          ({familyCount} families)
         </small>
       </h2>
       <p className="help">
@@ -168,13 +169,16 @@ export default function CreditsPage() {
         and a pitfall — generated to the same contract, then gated before merge
         by <code>tests/packs.mjs</code>: every pack runs in the QuickJS sandbox
         against all its examples and every emitted frame is schema-validated
-        (the same <code>validateReplay</code> gate used for learner code).
-        Chips open a representative exercise in the studio.
+        (the same <code>validateReplay</code> gate used for learner code). Chips
+        open a representative exercise in the studio.
       </p>
       {coverage.map((c) => (
         <div className="prep-track-section" key={c.view}>
           <h3 className="prep-track-title">
-            {c.label} <small>· {c.count} packs · view <code>{c.view}</code></small>
+            {c.label}{" "}
+            <small>
+              · {c.count} packs · view <code>{c.view}</code>
+            </small>
           </h3>
           <p className="help">{c.blurb}</p>
           <p className="crt-system">
@@ -197,31 +201,45 @@ export default function CreditsPage() {
         <li>
           <a href="#algorithms">
             <span className="prep-day">Trace</span>
-            <span>Step-trace schema + player: checkpoints, reverse scrubbing, variable inspection, predict-the-next-operation locks</span>
+            <span>
+              Step-trace schema + player: checkpoints, reverse scrubbing,
+              variable inspection, predict-the-next-operation locks
+            </span>
           </a>
         </li>
         <li>
           <a href="#arena">
             <span className="prep-day">Race</span>
-            <span>Pattern Arena — brute-force vs optimal races with Break-&amp;-Fix buggy variants</span>
+            <span>
+              Pattern Arena — brute-force vs optimal races with Break-&amp;-Fix
+              buggy variants
+            </span>
           </a>
         </li>
         <li>
           <a href="#crt">
             <span className="prep-day">CRT</span>
-            <span>Chinese Remainder Theorem merge visualiser (standalone lab)</span>
+            <span>
+              Chinese Remainder Theorem merge visualiser (standalone lab)
+            </span>
           </a>
         </li>
         <li>
           <a href="#practice/patterns">
             <span className="prep-day">Packs</span>
-            <span>187 original pattern exercises with hand-checked examples and pitfall notes</span>
+            <span>
+              187 original pattern exercises with hand-checked examples and
+              pitfall notes
+            </span>
           </a>
         </li>
         <li>
           <a href="#library">
             <span className="prep-day">Library</span>
-            <span>MIT reference readers vendored in-app; CC-BY-SA libraries linked upstream; GPL/unlicensed content removed before launch</span>
+            <span>
+              MIT reference readers vendored in-app; CC-BY-SA libraries linked
+              upstream; GPL/unlicensed content removed before launch
+            </span>
           </a>
         </li>
       </ul>

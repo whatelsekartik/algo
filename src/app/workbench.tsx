@@ -17,7 +17,7 @@ export function SandboxStatus() {
         setStatus(
           d.configured
             ? "Remote sandbox configured"
-            : "Remote execution is not configured. Run retries the service.",
+            : "C++ and Java runner unavailable. JavaScript and Python are available locally.",
         ),
       )
       .catch(() => {
@@ -29,6 +29,41 @@ export function SandboxStatus() {
   return <small role="status">{status}</small>;
 }
 
+export function PythonStatus() {
+  const [status, setStatus] = useState("Loading Python runtime…");
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    preloadPython().then(
+      () => {
+        if (active) setStatus("Python ready · runs in your browser");
+      },
+      (error) => {
+        if (active) setStatus(error.message || "Python could not load. Retry.");
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+  return (
+    <div>
+      <small role="status">{status}</small>
+      {!status.startsWith("Python ready") && (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            setStatus("Loading Python runtime…");
+            retry((n) => n + 1);
+          }}
+        >
+          Retry Python
+        </button>
+      )}
+    </div>
+  );
+}
 export function Workbench({
   lang,
   example,
@@ -84,10 +119,13 @@ export function Workbench({
         {lang !== 0 && (
           <>
             {lang === 1 ? (
-              <p>
-                Python runs locally in your browser (Pyodide, MPL-2.0) — your
-                code is not sent to a server.
-              </p>
+              <>
+                <PythonStatus />
+                <p>
+                  Python runs locally in your browser (Pyodide, MPL-2.0) — your
+                  execution does not upload your code to the judge.
+                </p>
+              </>
             ) : (
               <>
                 <SandboxStatus />

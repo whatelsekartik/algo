@@ -6,7 +6,7 @@ export const maxDuration = 30;
 
 // Default IDs in an unmodified Judge0 CE installation. Verify these match the
 // isolated service before enabling it; never accept a language ID from a client.
-const languageIds = { python: 71, cpp: 54, java: 62 } as const;
+const languageIds = { cpp: 54, java: 62 } as const;
 type Language = keyof typeof languageIds;
 const MAX_BODY = 56 * 1024;
 const MAX_SOURCE = 40 * 1024;
@@ -61,7 +61,8 @@ function output(value: unknown): string {
 function config(): { base: URL; token: string } | null {
   if (
     process.env.EXECUTION_PUBLIC_GUARD_CONFIGURED !== "true" ||
-    !process.env.JUDGE0_URL
+    !process.env.JUDGE0_URL ||
+    !process.env.JUDGE0_AUTH_TOKEN?.trim()
   )
     return null;
   try {
@@ -100,7 +101,7 @@ export async function POST(req: NextRequest) {
   const service = config();
   if (!service)
     return failure(
-      "Remote execution is not configured. JavaScript remains available locally.",
+      "C++ and Java execution requires an operator-configured remote sandbox. JavaScript and Python run locally.",
       503,
     );
   // The endpoint is for this site's browser UI, not arbitrary cross-site forms.

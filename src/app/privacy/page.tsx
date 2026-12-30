@@ -19,27 +19,27 @@ export default function PrivacyPage() {
         <h2>What we collect</h2>
         <ul>
           <li>
-            <strong>Sign-in.</strong> When you sign in with GitHub we store
-            your GitHub user id and login name. That&rsquo;s the account key —
-            we don&rsquo;t store your GitHub password (GitHub handles it).
+            <strong>Sign-in.</strong> When you sign in with GitHub we store your
+            GitHub user id and login name. That&rsquo;s the account key — we
+            don&rsquo;t store your GitHub password (GitHub handles it).
           </li>
           <li>
             <strong>Learning progress.</strong> The labs save your drafts,
-            inputs, attempts, prediction outcomes and revision schedule so
-            they sync across devices. Guest (signed-out) progress is tied to
-            a random browser cookie instead.
+            inputs, attempts, prediction outcomes and revision schedule so they
+            sync across devices. Guest (signed-out) progress is tied to a random
+            browser cookie instead.
           </li>
           <li>
-            <strong>Subscription status.</strong> If you buy a plan we store
-            the provider&rsquo;s subscription/order reference, plan code,
-            status and period end. Card numbers, UPI ids and bank details are
-            entered on Razorpay&rsquo;s (or Dodo&rsquo;s) hosted checkout and
-            never reach our servers.
+            <strong>Subscription status.</strong> If you buy a plan we store the
+            provider&rsquo;s subscription/order reference, plan code, status and
+            period end. Card numbers, UPI ids and bank details are entered on
+            Razorpay&rsquo;s (or Dodo&rsquo;s) hosted checkout and never reach
+            our servers.
           </li>
           <li>
             <strong>Essential cookies only.</strong> A single httpOnly session
-            cookie keeps you signed in. We run no advertising trackers and
-            sell no data.
+            cookie keeps you signed in. We run no advertising trackers and sell
+            no data.
           </li>
         </ul>
       </section>
@@ -47,11 +47,12 @@ export default function PrivacyPage() {
       <section>
         <h2>Code you run</h2>
         <p>
-          Python runs locally in your browser (Pyodide, loaded from a CDN into
-          a web worker) and JavaScript runs in a local sandbox — your code
-          does not leave your device. C++ and Java on paid plans are sent to
-          our judge service (Judge0) for execution and are not stored beyond
-          processing the request.
+          Python runs locally in your browser (Pyodide, loaded from this site
+          into a web worker) and JavaScript runs in a local sandbox — local
+          execution does not submit code to the judge. Saved drafts may sync
+          with your workspace. C++ and Java, when configured, are sent to our
+          judge service (Judge0) for execution and subject to the judge
+          operator’s retention policy.
         </p>
       </section>
 
@@ -64,8 +65,8 @@ export default function PrivacyPage() {
             processing and receipts.
           </li>
           <li>
-            Our hosting and database providers — they run the servers this
-            site and its database live on, under their own security terms.
+            Our hosting and database providers — they run the servers this site
+            and its database live on, under their own security terms.
           </li>
         </ul>
         <p>
@@ -81,9 +82,9 @@ export default function PrivacyPage() {
           <a className="underline" href="/contact">
             support
           </a>{" "}
-          to access, correct or delete your data — we complete verified
-          deletion requests within 30 days. Payment records are retained as
-          required for tax and accounting law even after account deletion.
+          to access, correct or delete your data — we complete verified deletion
+          requests within 30 days. Payment records are retained as required for
+          tax and accounting law even after account deletion.
         </p>
       </section>
 
@@ -91,9 +92,9 @@ export default function PrivacyPage() {
         <h2>Security</h2>
         <p>
           Sessions use httpOnly, Secure (in production) cookies with hashed
-          tokens server-side; traffic is encrypted over TLS; provider
-          webhooks are signature-verified and processed idempotently; the
-          code-execution sandbox has CPU, memory and time budgets.
+          tokens server-side; traffic is encrypted over TLS; provider webhooks
+          are signature-verified and processed idempotently; the code-execution
+          sandbox has CPU, memory and time budgets.
         </p>
       </section>
 

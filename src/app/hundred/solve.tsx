@@ -4,6 +4,7 @@ import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { python } from "@codemirror/lang-python";
 import Source from "../studio/source";
+import { PythonStatus, SandboxStatus } from "../workbench";
 import { execute } from "../runner";
 import { remote } from "../evaluation";
 import type { Store } from "../editor";
@@ -281,9 +282,10 @@ export default function Solve({
             {lang > 1
               ? "Requires the configured Judge0 sandbox. Read one JSON argument array per line and print one JSON value per line."
               : lang
-                ? "Python uses Pyodide with remote fallback. Return a JSON-compatible value."
+                ? "Python uses a local browser runtime. Return a JSON-compatible value."
                 : "JavaScript runs locally in QuickJS. Return a JSON-compatible value."}
           </p>
+          {lang === 1 ? <PythonStatus /> : lang > 1 ? <SandboxStatus /> : null}
           <Source
             key={key}
             value={code}

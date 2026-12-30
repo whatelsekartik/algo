@@ -1,10 +1,3 @@
-// The ONE Pyodide worker for Algoground (MPL-2.0). Bundled by Next as a
-// separate worker chunk; Pyodide itself is NOT bundled — at first use the
-// worker dynamically imports the pinned build from jsDelivr, so no
-// Pyodide code/wasm enters the initial page bundle and learner code never
-// leaves the browser. Dynamic import goes through a Function-constructed
-// importer so no bundler tries to resolve the CDN URL at build time.
-//
 // Protocol (client: src/app/pyodide-run.ts):
 //   in  { id, type: "load" }                    warm the runtime
 //   in  { id, type: "run", code, stdin }        execute (type defaults run)
@@ -22,8 +15,8 @@
 // tests/pyodide.mjs can drive the exact same code under Node
 // worker_threads with a local Pyodide package via __AG_PYODIDE_INDEX_URL__.
 
-export const PYODIDE_VERSION = "314.0.8";
-const CDN_INDEX_URL = `https://cdn.jsdelivr.net/npm/pyodide@${PYODIDE_VERSION}/`;
+import { PYODIDE_INDEX_URL as STATIC_INDEX } from "./python-runtime.ts";
+export { PYODIDE_VERSION } from "./python-runtime.ts";
 
 export const STDOUT_CAP_BYTES = 64 * 1024;
 export const STDERR_CAP_BYTES = 16 * 1024;
@@ -40,10 +33,9 @@ type InMessage = {
   stdin?: string;
 };
 
-const dynamicImport = new Function(
-  "specifier",
-  "return import(specifier)",
-) as (specifier: string) => Promise<Record<string, unknown>>;
+const dynamicImport = new Function("specifier", "return import(specifier)") as (
+  specifier: string,
+) => Promise<Record<string, unknown>>;
 
 export function attachPythonWorker(host: PythonWorkerHost, indexURL: string) {
   let pyodidePromise: Promise<unknown> | null = null;
@@ -65,25 +57,22 @@ export function attachPythonWorker(host: PythonWorkerHost, indexURL: string) {
   };
 
   const capped = (cap: number) => {
-    let text = "";
+    const buffer = new Uint8Array(cap);
     let bytes = 0;
     let truncated = false;
     return {
-      push(chunk: string) {
-        if (truncated) return;
-        const size = new TextEncoder().encode(chunk).length;
-        if (bytes + size <= cap) {
-          text += chunk;
-          bytes += size;
-        } else {
-          const room = Math.max(0, cap - bytes);
-          // ASCII-safe approximation: cap by chars, never exceed by much.
-          text += chunk.slice(0, room);
-          truncated = true;
-        }
+      push(chunk: Uint8Array) {
+        const count = Math.min(cap - bytes, chunk.length);
+        buffer.set(chunk.subarray(0, count), bytes);
+        bytes += count;
+        if (count < chunk.length) truncated = true;
+        // Report the whole write consumed, even when the capture is capped.
+        return chunk.length;
       },
       get text() {
-        return text;
+        return new TextDecoder().decode(buffer.subarray(0, bytes), {
+          stream: truncated,
+        });
       },
       get truncated() {
         return truncated;
@@ -113,7 +102,7 @@ export function attachPythonWorker(host: PythonWorkerHost, indexURL: string) {
       setStdout: (s: unknown) => void;
       setStderr: (s: unknown) => void;
       globals: { set: (k: string, v: unknown) => void };
-      runPython: (code: string) => unknown;
+      runPython: (code: string, options?: { globals: unknown }) => unknown;
     };
     try {
       py = (await loadOnce()) as typeof py;
@@ -123,27 +112,59 @@ export function attachPythonWorker(host: PythonWorkerHost, indexURL: string) {
     }
     host.postMessage({ id, progress: "ready" });
     if (msg.type === "load") {
-      host.postMessage({ id, ok: true, stdout: "", stderr: "", truncated: false });
+      host.postMessage({
+        id,
+        ok: true,
+        stdout: "",
+        stderr: "",
+        truncated: false,
+      });
       return;
     }
     const out = capped(STDOUT_CAP_BYTES);
     const errOut = capped(STDERR_CAP_BYTES);
-    py.setStdout({ batched: (s: string) => out.push(s + "\n") });
-    py.setStderr({ batched: (s: string) => errOut.push(s + "\n") });
+    py.setStdout({ write: (s: Uint8Array) => out.push(s) });
+    py.setStderr({ write: (s: Uint8Array) => errOut.push(s) });
     py.globals.set("_algoground_stdin", msg.stdin || "");
     try {
       py.runPython(
         "import sys, io; sys.stdin = io.StringIO(_algoground_stdin)",
       );
-      py.runPython(String(msg.code || ""));
+      // New namespace for every run: a prior solve() or variable cannot
+      // accidentally satisfy a later exercise. This is not a security boundary.
+      const namespace = py.runPython("dict(__name__='__main__')") as {
+        destroy(): void;
+      };
+      try {
+        const result = py.runPython(String(msg.code || ""), {
+          globals: namespace,
+        });
+        if (
+          result &&
+          typeof result === "object" &&
+          "destroy" in result &&
+          typeof result.destroy === "function"
+        )
+          result.destroy();
+      } finally {
+        namespace.destroy();
+        py.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()");
+      }
     } catch (e) {
       try {
         py.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()");
       } catch {
         /* interpreter may be wedged; the client timeout terminates us */
       }
-      const text = errOut.text.trim() || String((e as Error)?.message || e).trim();
-      fail("run", text.slice(-4000) || "Python error", out.text, errOut.text, out.truncated);
+      const text =
+        errOut.text.trim() || String((e as Error)?.message || e).trim();
+      fail(
+        "run",
+        text.slice(-4000) || "Python error",
+        out.text,
+        errOut.text,
+        out.truncated || errOut.truncated,
+      );
       return;
     }
     host.postMessage({
@@ -151,13 +172,22 @@ export function attachPythonWorker(host: PythonWorkerHost, indexURL: string) {
       ok: true,
       stdout: out.text,
       stderr: errOut.text,
-      truncated: out.truncated,
+      truncated: out.truncated || errOut.truncated,
     });
   }
 
   host.setOnMessage((data) => {
     const msg = (data || {}) as InMessage;
-    queue = queue.then(() => handle(msg));
+    queue = queue
+      .then(() => handle(msg))
+      .catch((error) => {
+        host.postMessage({
+          id: msg.id,
+          ok: false,
+          stage: "run",
+          error: String(error).slice(0, 4000),
+        });
+      });
   });
 }
 
@@ -171,7 +201,7 @@ const indexOverride =
   typeof g.__AG_PYODIDE_INDEX_URL__ === "string"
     ? (g.__AG_PYODIDE_INDEX_URL__ as string)
     : undefined;
-export const PYODIDE_INDEX_URL = indexOverride ?? CDN_INDEX_URL;
+export const PYODIDE_INDEX_URL = indexOverride ?? STATIC_INDEX;
 
 if (
   typeof g.window === "undefined" &&
@@ -189,6 +219,6 @@ if (
         else g.onmessage = (e: { data: unknown }) => fn(e.data);
       },
     },
-    PYODIDE_INDEX_URL,
+    indexOverride ?? new URL(STATIC_INDEX, globalThis.location.origin).href,
   );
 }

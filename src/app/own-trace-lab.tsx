@@ -140,7 +140,12 @@ export default function OwnTraceLab() {
       } catch {
         return { run: null, error: "Input is not valid JSON." };
       }
-      const raw = await execute(buildJavaScriptHarness(forCode, data), null, 0, true);
+      const raw = await execute(
+        buildJavaScriptHarness(forCode, data),
+        null,
+        0,
+        true,
+      );
       return {
         run: framesToRun(
           runToFrames(raw),
@@ -228,14 +233,17 @@ export default function OwnTraceLab() {
     const candidates = generateEdgeCases(parsedInput);
     if (!candidates.length) {
       setError(
-        "No array found in the input to mutate — add one (e.g. \"nums\": [...]).",
+        'No array found in the input to mutate — add one (e.g. "nums": [...]).',
       );
       setBusy(false);
       return;
     }
     const results: (BreakResult & { run: Run | null })[] = [];
     for (const c of candidates) {
-      const { run: r, error: err } = await runOnce(code, JSON.stringify(c.input));
+      const { run: r, error: err } = await runOnce(
+        code,
+        JSON.stringify(c.input),
+      );
       results.push({
         name: c.name,
         input: c.input,
@@ -250,7 +258,9 @@ export default function OwnTraceLab() {
     setInputText(JSON.stringify(winner.input, null, 2));
     const anyFailed = results.some((r) => r.failed);
     const verdict = anyFailed
-      ? "Break-Your-Code: smallest failing input is the " + winner.name + " case"
+      ? "Break-Your-Code: smallest failing input is the " +
+        winner.name +
+        " case"
       : "Break-Your-Code: nothing failed — worst case is " +
         winner.name +
         " (" +
@@ -301,9 +311,9 @@ export default function OwnTraceLab() {
             largest watched array becomes the strip, integer variables named
             like <code>i</code>, <code>lo</code> or <code>right</code> become
             pointers, and every snapshot is capped and validated before it
-            renders — the same frame schema as the pattern packs. For
-            per-step JavaScript frames, use braces around loop and{" "}
-            <code>if</code> bodies.
+            renders — the same frame schema as the pattern packs. For per-step
+            JavaScript frames, use braces around loop and <code>if</code>{" "}
+            bodies.
           </p>
         </div>
       </div>
@@ -327,11 +337,11 @@ export default function OwnTraceLab() {
           <small>
             Python runtime (Pyodide, in your browser):{" "}
             {pyBusy
-              ? "loading from CDN… (~7 MB, first time only)"
+              ? "loading runtime assets… (first use may take a moment)"
               : pyState === "ready"
                 ? "ready"
                 : pyState === "error"
-                  ? "couldn't load — check your connection; tracing will retry, and the remote runner is the fallback where available"
+                  ? "couldn't load — check your connection and retry Python"
                   : "starts loading as soon as you switch to Python"}
           </small>
         </p>
@@ -354,7 +364,11 @@ export default function OwnTraceLab() {
         <button className="primary" disabled={busy} onClick={trace}>
           {busy ? "Tracing…" : "Trace my code"}
         </button>{" "}
-        <button className="secondary" disabled={busy || !run} onClick={jumpToFailure}>
+        <button
+          className="secondary"
+          disabled={busy || !run}
+          onClick={jumpToFailure}
+        >
           Jump to failure
         </button>{" "}
         <button className="secondary" disabled={busy} onClick={breakCode}>
@@ -364,10 +378,10 @@ export default function OwnTraceLab() {
           Share replay
         </button>{" "}
         <small>
-          Up to {OWN_TRACE_FRAME_CAP} frames. Keep inputs small; if the
-          partial trace stops early, the limit was hit. Break sweeps eight
-          deterministic edge cases inside the sandbox bounds and opens the
-          smallest failing input at the exact breaking frame.
+          Up to {OWN_TRACE_FRAME_CAP} frames. Keep inputs small; if the partial
+          trace stops early, the limit was hit. Break sweeps eight deterministic
+          edge cases inside the sandbox bounds and opens the smallest failing
+          input at the exact breaking frame.
         </small>
       </div>
       {diagnosis && (

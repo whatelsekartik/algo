@@ -19,18 +19,20 @@ test("remote execution fails closed and validates requests, without exposing cre
     delete process.env.EXECUTION_PUBLIC_GUARD_CONFIGURED;
     assert.deepEqual(await GET().json(), { configured: false });
     assert.equal(
-      (await POST(req({ language: "python", source: "print(1)" }))).status,
+      (await POST(req({ language: "cpp", source: "int main(){}" }))).status,
       503,
     );
     process.env.JUDGE0_URL = "https://sandbox.example/";
-    process.env.JUDGE0_AUTH_TOKEN = "secret";
     process.env.EXECUTION_PUBLIC_GUARD_CONFIGURED = "true";
+    delete process.env.JUDGE0_AUTH_TOKEN;
+    assert.deepEqual(await GET().json(), { configured: false });
+    process.env.JUDGE0_AUTH_TOKEN = "secret";
     assert.deepEqual(await GET().json(), { configured: true });
     assert.equal(
       (
         await POST(
           req(
-            { language: "python", source: "print(1)" },
+            { language: "cpp", source: "int main(){}" },
             "https://attacker.example",
           ),
         )
@@ -42,7 +44,7 @@ test("remote execution fails closed and validates requests, without exposing cre
       400,
     );
     assert.equal(
-      (await POST(req({ language: "python", source: "x".repeat(41 * 1024) })))
+      (await POST(req({ language: "cpp", source: "x".repeat(41 * 1024) })))
         .status,
       400,
     );
@@ -52,11 +54,11 @@ test("remote execution fails closed and validates requests, without exposing cre
       assert.equal(opts.headers["X-Auth-Token"], "secret");
       if (++calls === 1) {
         const payload = JSON.parse(opts.body);
-        assert.equal(payload.language_id, 71);
+        assert.equal(payload.language_id, 54);
         assert.equal(payload.enable_network, false);
         assert.equal(
           Buffer.from(payload.source_code, "base64").toString(),
-          "print(1)",
+          "int main(){}",
         );
         return Response.json({ token: "abc-123" });
       }
@@ -66,13 +68,37 @@ test("remote execution fails closed and validates requests, without exposing cre
       });
     };
     const response = await POST(
-      req({ language: "python", source: "print(1)" }),
+      req({ language: "cpp", source: "int main(){}" }),
     );
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.stdout, "1\n");
     assert.equal(data.success, true);
     assert.ok(!JSON.stringify(data).includes("secret"));
+    assert.equal(
+      (await POST(req({ language: "python", source: "print(1)" }))).status,
+      400,
+    );
+    let submitted = false;
+    globalThis.fetch = async (url, opts) => {
+      if (!submitted) {
+        submitted = true;
+        const payload = JSON.parse(opts.body);
+        assert.equal(payload.language_id, 62);
+        assert.equal(payload.enable_network, false);
+        assert.equal(Buffer.from(payload.stdin, "base64").toString(), "21");
+        return Response.json({ token: "java-123" });
+      }
+      assert.match(String(url), /java-123/);
+      return Response.json({
+        status: { id: 3, description: "Accepted" },
+        stdout: Buffer.from("42\n").toString("base64"),
+      });
+    };
+    const java = await POST(
+      req({ language: "java", source: "class Main {}", stdin: "21" }),
+    );
+    assert.equal((await java.json()).stdout, "42\n");
   } finally {
     globalThis.fetch = originalFetch;
     process.env = old;

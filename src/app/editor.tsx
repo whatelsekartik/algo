@@ -1,5 +1,5 @@
 "use client";
-import { SandboxStatus } from "./workbench";
+import { SandboxStatus, PythonStatus } from "./workbench";
 import Source from "./studio/source";
 import type { Run } from "./studio/sandbox";
 import {
@@ -265,13 +265,14 @@ export default function Editor({
           </>
         ) : (
           <>
-            <SandboxStatus />
+            {lang === 1 ? <PythonStatus /> : <SandboxStatus />}
             <p>
-              {languages[lang]} runs only when an isolated remote sandbox is
-              configured. Your source and standard input are sent to that
-              service. The source includes its own example input; restore it to
-              load the current example. The main visualization remains a
-              reference trace.
+              {lang === 1
+                ? "Python runs locally with the bundled browser runtime."
+                : languages[lang] +
+                  " requires an isolated remote sandbox; source and standard input are sent to that service."}{" "}
+              Restore the code to load the current example. The main
+              visualization remains a reference trace.
             </p>
             <label className="remote-stdin">
               Standard input (optional)

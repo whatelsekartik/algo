@@ -7,7 +7,7 @@ import { runPython } from "./pyodide-run.ts";
 //                  inside the VM, plus the 4s worker termination below,
 //                  so an infinite JS loop cannot freeze the UI.
 //   Python      -> Pyodide worker (python.worker.ts via pyodide-run.ts):
-//                  lazy CDN load, 5s execution cap enforced by worker
+//                  lazy same-origin asset load, 5s execution cap enforced by worker
 //                  termination, stdout byte-capped in the worker.
 //   C++ / Java  -> Judge0 only, via /api/execute (evaluation.remote).
 //                  No JSCPP / wasm-clang / CheerpJ — never bundled.
@@ -48,6 +48,6 @@ export {
  * harness themselves (script with mocked stdin, or a JSON function-call
  * harness) and compare stdout against expected answers OUTSIDE the
  * worker. Rejects with PyodideLoadError when the runtime cannot load
- * (offline / blocked CDN) so callers can fall back to /api/execute.
+ * (offline / unavailable assets) so callers can retry locally.
  */
 export const executePython: typeof runPython = runPython;
