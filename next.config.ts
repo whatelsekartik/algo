@@ -124,7 +124,7 @@ export default function config(phase: string): NextConfig {
 
           [
             'async function pt(t,e,r,s="posix"){',
-            'async function pt(t,e,r,s="posix",sourceFile="Main.java"){',
+            'async function pt(t,e,r,s="posix",sourceFile="Main.java"){self.__agJavaStage="compile";',
           ],
           ['o.addSourceFile("Main.java",t)', "o.addSourceFile(sourceFile,t)"],
           [

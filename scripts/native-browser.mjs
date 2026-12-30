@@ -110,6 +110,20 @@ try {
         .getByText("Returned [0,1]", { exact: true })
         .waitFor({ timeout: 100000 });
       console.log(lang + ": compiler errors and retry passed");
+      if (lang === "Java") {
+        const clone = "class Main { public static void main(String[] args){ int[] a={0,1}; int[] b=a.clone(); System.out.println(java.util.Arrays.toString(b)); } }";
+        for (const [code, expected] of [
+          [clone, /known clone\(\) issue/],
+          [clone.replace("a.clone()", "java.util.Arrays.copyOf(a,a.length)"), "Returned [0,1]"],
+        ]) {
+          await page.locator(".cm-content").first().click();
+          await page.keyboard.press("Control+a");
+          await page.keyboard.insertText(code);
+          await page.getByText("Run input", { exact: true }).click();
+          await page.getByText(expected).waitFor({ timeout: 100000 });
+        }
+        console.log("Java: clone compiler trap and copyOf recovery passed");
+      }
     }
   }
   assert.deepEqual(judge, []);

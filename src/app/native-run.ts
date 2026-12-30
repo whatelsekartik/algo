@@ -163,7 +163,10 @@ export async function executeNative(
         throw Error(
           "Java compiler error: the browser compiler trapped while compiling or generating WebAssembly. The program did not run. Check the entry point or unsupported Java features, then retry. (" +
             message.split("\n")[0] +
-            ")",
+            ")" +
+            (/\.clone\s*\(/.test(source)
+              ? " For arrays, use java.util.Arrays.copyOf(array, array.length) instead of array.clone(); this browser compiler has a known clone() issue."
+              : ""),
         );
       throw Error(message);
     }
