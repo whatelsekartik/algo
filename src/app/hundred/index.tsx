@@ -75,6 +75,9 @@ export default function Hundred({
       <section>
         <small>INTERVIEW PRACTICE / 01–100</small>
         <h1>Top 100</h1>
+        <a className="ag-mobile-progress" href="#hundred/review">
+          {solved.length} solved · {review.length} due for review →
+        </a>
         <p>Choose a pattern, solve a problem and revisit it from memory.</p>
         <button
           className="secondary"

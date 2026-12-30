@@ -25,10 +25,18 @@ export function PracticeLinks({ data }: { data: Work }) {
       <a href="#hundred">
         Top 100 · {n} solved <ArrowUpRight size={16} />
       </a>
-      <a href="#hundred/saved">Bookmarks ↗</a>
-      <a href="#hundred/notes">Notes ↗</a>
-      <a href="#hundred/review">Review queue ↗</a>
-      <a href="#cheatsheets">Cheat sheets ↗</a>
+      <a href="#hundred/saved">
+        Bookmarks <ArrowUpRight size={16} />
+      </a>
+      <a href="#hundred/notes">
+        Notes <ArrowUpRight size={16} />
+      </a>
+      <a href="#hundred/review">
+        Review queue <ArrowUpRight size={16} />
+      </a>
+      <a href="#cheatsheets">
+        Cheat sheets <ArrowUpRight size={16} />
+      </a>
     </div>
   );
 }
@@ -43,7 +51,9 @@ export function LabShelf() {
         {labs.map(([title, path, goal, example], n) => (
           <a key={path} href={"#" + path}>
             <Preview n={n} label={example} />
-            <b>{title} ↗</b>
+            <b>
+              {title} <ArrowUpRight size={16} />
+            </b>
             <span>{goal}</span>
           </a>
         ))}

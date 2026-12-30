@@ -326,3 +326,55 @@
   opacity: 0.65;
   cursor: wait;
 }
+/* Keep the problem list visible above the fold on narrow screens. */
+@media (max-width: 760px) {
+  .ag-grid aside {
+    grid-row: 3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .ag-grid aside progress,
+  .ag-grid aside p,
+  .ag-grid aside small:last-of-type,
+  .ag-days {
+    grid-column: 1/-1;
+  }
+  .ag-grid aside .ag-days {
+    max-width: 245px;
+  }
+  .ag100.ag-grid nav {
+    padding: 9px;
+  }
+  .ag100.ag-grid section > p {
+    margin: 7px 0;
+  }
+  .ag-grid section .ag-tools {
+    gap: 6px;
+  }
+  .ag-grid section input {
+    flex-basis: 100%;
+  }
+}
+.ag-shelf a {
+  scroll-margin-top: 110px;
+}
+.ag-shelf a b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ag-shelf a b svg {
+  width: 16px;
+  height: 16px;
+  background: none;
+}
+.ag-mobile-progress {
+  display: none;
+}
+@media (max-width: 760px) {
+  .ag-mobile-progress {
+    display: inline;
+    color: var(--blue);
+    font-size: 14px;
+  }
+}
