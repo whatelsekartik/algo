@@ -5,6 +5,7 @@ import {
 } from "next/constants";
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 import { PYODIDE_VERSION, PYODIDE_INDEX_URL } from "./src/app/python-runtime";
 
 export default function config(phase: string): NextConfig {
@@ -28,6 +29,23 @@ export default function config(phase: string): NextConfig {
       "pyodide-lock.json",
     ]) {
       cpSync(join(source, name), join(target, name));
+    }
+    // Pyodide requires a real module worker; Next/webpack may rewrite a
+    // new URL(..., import.meta.url) worker into a classic worker. Emit the
+    // exact tested TypeScript as standalone browser modules instead.
+    for (const name of ["python.worker", "python-runtime"]) {
+      const input = readFileSync(
+        join(process.cwd(), "src/app", name + ".ts"),
+        "utf8",
+      );
+      const { outputText } = ts.transpileModule(input, {
+        compilerOptions: {
+          module: ts.ModuleKind.ESNext,
+          target: ts.ScriptTarget.ES2022,
+          rewriteRelativeImportExtensions: true,
+        },
+      });
+      writeFileSync(join(target, "..", name + ".js"), outputText);
     }
     writeFileSync(
       join(target, "NOTICE.txt"),

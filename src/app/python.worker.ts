@@ -33,9 +33,7 @@ type InMessage = {
   stdin?: string;
 };
 
-const dynamicImport = new Function("specifier", "return import(specifier)") as (
-  specifier: string,
-) => Promise<Record<string, unknown>>;
+
 
 export function attachPythonWorker(host: PythonWorkerHost, indexURL: string) {
   let pyodidePromise: Promise<unknown> | null = null;
@@ -44,7 +42,7 @@ export function attachPythonWorker(host: PythonWorkerHost, indexURL: string) {
   const loadOnce = () => {
     if (!pyodidePromise) {
       pyodidePromise = (async () => {
-        const mod = (await dynamicImport(indexURL + "pyodide.mjs")) as {
+        const mod = (await import(indexURL + "pyodide.mjs")) as {
           loadPyodide: (opts: { indexURL: string }) => Promise<never>;
         };
         return mod.loadPyodide({ indexURL });

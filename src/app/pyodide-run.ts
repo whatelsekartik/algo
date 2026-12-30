@@ -1,7 +1,7 @@
 // Client for the shared Pyodide worker (src/app/python.worker.ts) — the
 // single lazy-loaded Python runtime behind runner.ts, #trace-your-code,
-// the replay viewer and the Compare-Tools Python tab. The worker chunk
-// is code-split by Next and Pyodide itself loads from the pinned runtime asset
+// the replay viewer and the Compare-Tools Python tab. A standalone module worker
+// and Pyodide itself load from the pinned runtime asset
 // build at first use, so nothing Python-sized is in the initial bundle.
 //
 // Timeouts are stage-aware: the runtime asset download gets a generous load window,
@@ -87,7 +87,7 @@ function ensureWorker(): Worker {
       "Web Workers are unavailable in this browser, so Python cannot run locally.",
     );
   }
-  const created = new Worker(new URL("./python.worker.ts", import.meta.url), {
+  const created = new Worker("/runtime/pyodide/python.worker.js", {
     type: "module",
   });
   created.onmessage = (event) => {
