@@ -1,4 +1,13 @@
 // Runs in a dedicated classic worker; no compiler/runtime code enters the UI bundle.
+importScripts("./asset-fetch.js");
+self.installRuntimeAssetFetch(new URL("./", self.location.href), [
+  "runtime-manifest.v1.json",
+  "bin/memfs.wasm.gz",
+  "bin/clang.wasm.gz",
+  "bin/lld.wasm.gz",
+  "bin/sysroot.tar.gz",
+]);
+delete self.installRuntimeAssetFetch;
 importScripts("./clang-wasm-toolchain.global.js");
 let toolchain;
 const api = self.clangWasmToolchain;

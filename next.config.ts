@@ -100,10 +100,8 @@ export default function config(phase: string): NextConfig {
         }
         writeFileSync(join(to, "worker-java.js"), vendor);
       }
-      cpSync(
-        join(process.cwd(), "src/runtime", runtime.script),
-        join(to, runtime.script),
-      );
+      for (const script of [runtime.script, "asset-fetch.js"])
+        cpSync(join(process.cwd(), "src/runtime", script), join(to, script));
     }
     writeFileSync(
       join(target, "NOTICE.txt"),
