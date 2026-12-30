@@ -111,10 +111,10 @@ try {
         .waitFor({ timeout: 100000 });
       console.log(lang + ": compiler errors and retry passed");
       if (lang === "Java") {
-        const clone = "class Main { public static void main(String[] args){ int[] a={0,1}; int[] b=a.clone(); System.out.println(java.util.Arrays.toString(b)); } }";
+        const clone = "class Main { public static void main(String[] args){ int[] a={4,7}; int[] b=a.clone(); b[0]=9; System.out.println(a[0]); } }";
         for (const [code, expected] of [
           [clone, /known clone\(\) issue/],
-          [clone.replace("a.clone()", "java.util.Arrays.copyOf(a,a.length)"), "Returned [0,1]"],
+          [clone.replace("a.clone()", "java.util.Arrays.copyOf(a,a.length)"), "Returned 4"],
         ]) {
           await page.locator(".cm-content").first().click();
           await page.keyboard.press("Control+a");

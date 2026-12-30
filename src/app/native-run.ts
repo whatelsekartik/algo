@@ -157,17 +157,19 @@ export async function executeNative(
         lang === 3 &&
         /dereferencing a null pointer|unreachable|memory access out of bounds/i.test(
           message,
-        ) &&
-        data.stage !== "run"
-      )
-        throw Error(
-          "Java compiler error: the browser compiler trapped while compiling or generating WebAssembly. The program did not run. Check the entry point or unsupported Java features, then retry. (" +
-            message.split("\n")[0] +
-            ")" +
-            (/\.clone\s*\(/.test(source)
-              ? " For arrays, use java.util.Arrays.copyOf(array, array.length) instead of array.clone(); this browser compiler has a known clone() issue."
-              : ""),
-        );
+        )
+      ) {
+        const cloneHint = /\.clone\s*\(/.test(source)
+          ? " For arrays, use java.util.Arrays.copyOf(array, array.length) instead of array.clone(); this browser compiler has a known clone() issue."
+          : "";
+        if (data.stage !== "run")
+          throw Error(
+            "Java compiler error: the browser compiler trapped while compiling or generating WebAssembly. The program did not run. Check the entry point or unsupported Java features, then retry. (" +
+              message.split("\n")[0] +
+              ")" + cloneHint,
+          );
+        throw Error("Java execution trap: " + message + ". Check for invalid references or unsupported Java features." + cloneHint);
+      }
       throw Error(message);
     }
     return {
