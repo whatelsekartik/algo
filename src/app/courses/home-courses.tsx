@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { courses, type Course } from "./catalog";
 import { pathTo, progress } from "./progress";
+import { Diagram } from "./diagram";
 
 const levels = [
   { name: "Beginner", Icon: Braces },
@@ -35,9 +36,21 @@ export function HomeCourses({
               String(courses.indexOf(c) + 1).padStart(2, "0")
             )}
           </span>
+          <span className="hc-diagram" aria-hidden="true">
+            <Diagram course={c} />
+          </span>
           <span className="hc-name">
             <b>{c.title}</b>
             <span>{c.subject}</span>
+            {done > 0 && (
+              <span
+                className="hc-bar"
+                role="img"
+                aria-label={`${done} of ${total} checks passed`}
+              >
+                <i style={{ width: `${Math.round((done / total) * 100)}%` }} />
+              </span>
+            )}
           </span>
           {done > 0 && !complete ? (
             <span

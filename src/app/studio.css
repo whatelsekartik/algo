@@ -442,6 +442,103 @@
 .light .cm-editor .cm-gutters {
   background: var(--panel);
 }
+/* Algoground editor theme: warm graphite in dark mode, warm white in light.
+   The navy default chrome (#10141e in globals.css) clashed with the shell. */
+.cm-editor.cm-editor,
+.cm-editor .cm-gutters {
+  background: #1b1a17;
+}
+.cm-editor .cm-gutters {
+  border-right: 1px solid #33322e;
+  color: #8a877f;
+}
+.cm-editor .cm-activeLineGutter {
+  background: #26251f;
+  color: #e8c07d;
+}
+.cm-editor .cm-activeLine {
+  background: #ffffff08;
+}
+.cm-editor {
+  caret-color: var(--brand);
+}
+.cm-editor .cm-cursor {
+  border-left-color: var(--brand);
+}
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground {
+  background: #ff815433;
+}
+.cm-editor .cm-keyword,
+.cm-editor .cm-operator {
+  color: #ff9a63;
+}
+.cm-editor .cm-string,
+.cm-editor .cm-regexp {
+  color: #8fe3c0;
+}
+.cm-editor .cm-number,
+.cm-editor .cm-bool {
+  color: #e8c07d;
+}
+.cm-editor .cm-comment {
+  color: #97938a;
+  font-style: italic;
+}
+.cm-editor .cm-variableName,
+.cm-editor .cm-propertyName {
+  color: #f0eee8;
+}
+.cm-editor .cm-typeName,
+.cm-editor .cm-className,
+.cm-editor .cm-tagName {
+  color: #85dfbd;
+}
+.cm-editor .cm-def,
+.cm-editor .cm-variable.cm-def {
+  color: #ffd9a8;
+}
+.light .cm-editor .cm-gutters {
+  border-right-color: var(--line);
+  color: var(--dim);
+}
+.light .cm-editor .cm-activeLineGutter {
+  background: var(--surface);
+  color: #8a6100;
+}
+.light .cm-editor .cm-activeLine {
+  background: #17171607;
+}
+.light .cm-editor .cm-selectionBackground,
+.light .cm-editor.cm-focused .cm-selectionBackground {
+  background: #ff5b2433;
+}
+.light .cm-editor .cm-keyword,
+.light .cm-editor .cm-operator {
+  color: #b8390d;
+}
+.light .cm-editor .cm-string,
+.light .cm-editor .cm-regexp,
+.light .cm-editor .cm-typeName,
+.light .cm-editor .cm-className,
+.light .cm-editor .cm-tagName {
+  color: #006449;
+}
+.light .cm-editor .cm-number,
+.light .cm-editor .cm-bool {
+  color: #8a6100;
+}
+.light .cm-editor .cm-comment {
+  color: #77736a;
+}
+.light .cm-editor .cm-variableName,
+.light .cm-editor .cm-propertyName {
+  color: #171716;
+}
+.light .cm-editor .cm-def,
+.light .cm-editor .cm-variable.cm-def {
+  color: #8a4b00;
+}
 .studio select {
   max-width: 100%;
 }

@@ -2,6 +2,30 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 @custom-variant dark (&:where(.dark, .dark *, .app:not(.light), .app:not(.light) *));
+/* shadcn-style semantic colors mapped onto Algoground's shell tokens, so
+   components built on bg-muted/text-primary/bg-background resolve to the
+   graphite palette in both themes. */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--panel);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--panel);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--blue);
+  --color-primary-foreground: var(--bg);
+  --color-secondary: var(--surface);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface);
+  --color-muted-foreground: var(--dim);
+  --color-accent: var(--surface-hover);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--error);
+  --color-destructive-foreground: var(--bg);
+  --color-border: var(--line);
+  --color-input: var(--line2);
+  --color-ring: var(--blue);
+}
 /* The demo uses Aceternity's grid utilities with arbitrary alpha modifiers. */
 @utility bg-grid-* {
   --grid-color: --value(--color-*);
@@ -1380,7 +1404,7 @@ details p,
 .graph-inspector dd { margin:0; color:var(--ink); font:12px/1.7 "JetBrains Mono Variable",monospace; overflow-wrap:anywhere; }
 .graph-controls { grid-column:1/-1; padding:18px 20px; border-top:1px solid var(--line); }
 .graph-controls .wrap { align-items:center; gap:8px; }
-.graph-controls label, .graph-controls span { color:var(--muted); font-size:12px; }
+.graph-controls label, .graph-controls .wrap > span { color:var(--muted); font-size:12px; }
 .graph-controls input[type=range] { width:100%; margin:20px 0 10px; accent-color:var(--blue); }
 .graph-controls details { color:var(--muted); font-size:13px; }
 .graph-controls ol { max-height:210px; overflow:auto; padding-left:25px; }
@@ -1443,7 +1467,7 @@ details p,
 .dp-inspector p { line-height:1.7; color:var(--muted); overflow-wrap:anywhere; }
 .dp-controls { margin-top:20px; padding:18px; }
 .dp-controls .wrap { gap:8px; align-items:center; }
-.dp-controls label, .dp-controls span { color:var(--muted); font-size:12px; }
+.dp-controls label, .dp-controls .wrap > span { color:var(--muted); font-size:12px; }
 .dp-controls input[type=range] { width:100%; accent-color:var(--blue); margin-top:16px; }
 @media(max-width:850px) { .dp-layout { grid-template-columns:1fr; } }
 .language-page { padding-bottom:80px; }

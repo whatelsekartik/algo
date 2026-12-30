@@ -1,6 +1,7 @@
 "use client";
+import { useState } from "react";
 import { IconHome, IconBooks, IconFlask } from "@tabler/icons-react";
-import { Menu, Moon, Search, Sun } from "lucide-react";
+import { Menu, Moon, Search, SlidersHorizontal, Sun, X } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { FloatingNav } from "@/components/ui/floating-navbar";
 
@@ -37,6 +38,14 @@ export default function HomeNavigation({
   onSearch?: () => void;
   onOpenMenu?: () => void;
 }) {
+  // On small screens the three utility buttons collapse behind one toggle
+  // anchored to the right edge of the floating navbar row. The expanded
+  // cluster is a short horizontal pill the learner opens deliberately, so
+  // it can never sit permanently over lesson controls, cheat-sheet
+  // toolbars or page headings. On large screens the cluster stays visible
+  // exactly as before.
+  const [expanded, setExpanded] = useState(false);
+  const hasUtilities = Boolean(onToggleTheme || onSearch || onOpenMenu);
   return (
     <MotionConfig reducedMotion="user">
       <form
@@ -51,52 +60,82 @@ export default function HomeNavigation({
         }}
       >
         <FloatingNav navItems={items} />
-        {(onToggleTheme || onSearch || onOpenMenu) && (
-          <div className="fixed top-24 right-4 z-[5000] flex flex-col gap-2 lg:top-10 lg:right-6 lg:flex-row">
-            {onSearch && (
-              <button
-                type="button"
-                title="Search"
-                aria-label="Search"
-                onClick={onSearch}
-                className={clusterButtonClass}
-              >
-                <Search size={18} />
-              </button>
-            )}
-            {onToggleTheme && (
-              <button
-                type="button"
-                title="Toggle theme"
-                aria-label="Toggle theme"
-                onClick={onToggleTheme}
-                className={clusterButtonClass}
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={light ? "moon" : "sun"}
-                    className="flex"
-                    initial={{ opacity: 0, rotate: -60, scale: 0.6 }}
-                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                    exit={{ opacity: 0, rotate: 60, scale: 0.6 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                  >
-                    {light ? <Moon size={18} /> : <Sun size={18} />}
-                  </motion.span>
-                </AnimatePresence>
-              </button>
-            )}
-            {onOpenMenu && (
-              <button
-                type="button"
-                title="Menu"
-                aria-label="Menu"
-                onClick={onOpenMenu}
-                className={clusterButtonClass}
-              >
-                <Menu size={18} />
-              </button>
-            )}
+        {hasUtilities && (
+          <div
+            className="fixed right-2 z-[5000] flex flex-col items-end gap-2 max-[360px]:right-1 sm:right-4 lg:top-10 lg:right-6 lg:flex-row lg:items-center"
+            style={{
+              top: "max(2.5rem, calc(env(safe-area-inset-top, 0px) + 2.5rem))",
+            }}
+          >
+            <button
+              type="button"
+              title={expanded ? "Hide shortcuts" : "Show search, theme and menu"}
+              aria-label={expanded ? "Hide shortcuts" : "Show shortcuts"}
+              aria-expanded={expanded}
+              aria-controls="floating-shortcuts"
+              onClick={() => setExpanded((v) => !v)}
+              className={clusterButtonClass + " lg:hidden"}
+            >
+              {expanded ? <X size={18} /> : <SlidersHorizontal size={18} />}
+            </button>
+            <div
+              id="floating-shortcuts"
+              className={
+                (expanded ? "flex" : "hidden") +
+                " gap-2 lg:flex lg:flex-row"
+              }
+            >
+              {onSearch && (
+                <button
+                  type="button"
+                  title="Search"
+                  aria-label="Search"
+                  onClick={() => {
+                    setExpanded(false);
+                    onSearch();
+                  }}
+                  className={clusterButtonClass}
+                >
+                  <Search size={18} />
+                </button>
+              )}
+              {onToggleTheme && (
+                <button
+                  type="button"
+                  title="Toggle theme"
+                  aria-label="Toggle theme"
+                  onClick={onToggleTheme}
+                  className={clusterButtonClass}
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={light ? "moon" : "sun"}
+                      className="flex"
+                      initial={{ opacity: 0, rotate: -60, scale: 0.6 }}
+                      animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                      exit={{ opacity: 0, rotate: 60, scale: 0.6 }}
+                      transition={{ duration: 0.2, ease: "easeOut" }}
+                    >
+                      {light ? <Moon size={18} /> : <Sun size={18} />}
+                    </motion.span>
+                  </AnimatePresence>
+                </button>
+              )}
+              {onOpenMenu && (
+                <button
+                  type="button"
+                  title="Menu"
+                  aria-label="Menu"
+                  onClick={() => {
+                    setExpanded(false);
+                    onOpenMenu();
+                  }}
+                  className={clusterButtonClass}
+                >
+                  <Menu size={18} />
+                </button>
+              )}
+            </div>
           </div>
         )}
       </form>

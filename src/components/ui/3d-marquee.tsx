@@ -2,18 +2,24 @@
 
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+export type MarqueeItem = { src: string; href?: string; label?: string };
+
 export const ThreeDMarquee = ({
   images,
+  items,
   className,
 }: {
-  images: string[];
+  images?: string[];
+  items?: MarqueeItem[];
   className?: string;
 }) => {
-  // Split the images array into 4 equal parts
-  const chunkSize = Math.ceil(images.length / 4);
+  const all: MarqueeItem[] =
+    items ?? (images ?? []).map((src) => ({ src }));
+  // Split the items array into 4 equal parts
+  const chunkSize = Math.ceil(all.length / 4);
   const chunks = Array.from({ length: 4 }, (_, colIndex) => {
     const start = colIndex * chunkSize;
-    return images.slice(start, start + chunkSize);
+    return all.slice(start, start + chunkSize);
   });
   return (
     <div
@@ -47,24 +53,37 @@ export const ThreeDMarquee = ({
                 className="flex flex-col items-start gap-8"
               >
                 <GridLineVertical className="-left-4" offset="80px" />
-                {subarray.map((image, imageIndex) => (
-                  <div className="relative" key={imageIndex + image}>
+                {subarray.map((item, imageIndex) => (
+                  <div className="relative" key={imageIndex + item.src}>
                     <GridLineHorizontal className="-top-4" offset="20px" />
-                    <motion.img
-                      whileHover={{
-                        y: -10,
-                      }}
-                      transition={{
-                        duration: 0.3,
-                        ease: "easeInOut",
-                      }}
-                      key={imageIndex + image}
-                      src={image}
-                      alt={`Image ${imageIndex + 1}`}
-                      className="aspect-[970/700] rounded-lg object-cover ring ring-gray-950/5 hover:shadow-2xl"
-                      width={970}
-                      height={700}
-                    />
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        aria-label={item.label ?? "Open visualization"}
+                        className="block rounded-lg hover:shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400"
+                      >
+                        <motion.img
+                          whileHover={{ y: -10 }}
+                          transition={{ duration: 0.3, ease: "easeInOut" }}
+                          src={item.src}
+                          alt=""
+                          aria-hidden="true"
+                          className="aspect-[970/700] rounded-lg object-cover ring ring-gray-950/5"
+                          width={970}
+                          height={700}
+                        />
+                      </a>
+                    ) : (
+                      <motion.img
+                        whileHover={{ y: -10 }}
+                        transition={{ duration: 0.3, ease: "easeInOut" }}
+                        src={item.src}
+                        alt={`Image ${imageIndex + 1}`}
+                        className="aspect-[970/700] rounded-lg object-cover ring ring-gray-950/5 hover:shadow-2xl"
+                        width={970}
+                        height={700}
+                      />
+                    )}
                   </div>
                 ))}
               </motion.div>

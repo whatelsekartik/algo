@@ -18,8 +18,16 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/
 import { MorphLoader } from "@/components/morph-loader";
 import { CountUp } from "@/components/count-up";
 import { PointerHighlight } from "@/components/ui/pointer-highlight";
-import { FeyCards } from "@/components/ui/fey-cards";
-import ThreeDMarqueeDemo from "@/components/3d-marquee-demo";
+// Client-only: the 3D marquee is below-the-fold decoration built on motion
+// transforms that depend on client-only state (reduced-motion preference,
+// viewport). Rendering it on the server as well invited hydration
+// mismatches in that subtree; a fixed-height placeholder avoids CLS.
+const ThreeDMarqueeDemo = dynamic(() => import("@/components/3d-marquee-demo"), {
+  ssr: false,
+  loading: () => (
+    <div className="home-marquee-placeholder" aria-hidden="true" />
+  ),
+});
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -632,10 +640,6 @@ export default function App() {
                     <span>made visual</span>
                   </PointerHighlight>
                 </h2>
-                <p className="help">
-                  A living wall from the Visual Lab — the tilted marquee
-                  drifts on its own; hover any card to lift it.
-                </p>
                 <ThreeDMarqueeDemo />
               </section>
             </MotionConfig>
@@ -655,23 +659,48 @@ export default function App() {
                 "lab",
               )}
             </section>
-            <MotionConfig reducedMotion="user">
-              <section
-                className="home-showcase"
-                aria-labelledby="home-fey-heading"
-              >
-                <h2 id="home-fey-heading">
-                  Built from the{" "}
-                  <PointerHighlight containerClassName="inline-block align-baseline">
-                    <span>best pieces</span>
-                  </PointerHighlight>
-                  , tuned for you
-                </h2>
-                <div className="home-fey">
-                  <FeyCards />
-                </div>
-              </section>
-            </MotionConfig>
+            <section className="home-practice" aria-labelledby="home-practice-heading">
+              <div className="sectionHead row">
+                <h2 id="home-practice-heading">Turn watching into solving</h2>
+                <a href="#practice">
+                  Practice <ArrowRight />
+                </a>
+              </div>
+              <p className="help">
+                Every visualization pairs with a coding exercise. Predict the
+                next step first, then write the solution yourself.
+              </p>
+              <div className="home-practice-grid">
+                <a href="#practice">
+                  <strong>Problem sets</strong>
+                  <span>Organized by topic, with bookmarks and progress.</span>
+                </a>
+                <a href="#practice/patterns">
+                  <strong>Pattern lab</strong>
+                  <span>Race a brute-force attempt against the pattern.</span>
+                </a>
+                <a href="#patterns">
+                  <strong>Pattern library</strong>
+                  <span>Recognize the signal before you reach for code.</span>
+                </a>
+                <a href="#contest">
+                  <strong>Contest ladder</strong>
+                  <span>Work up from simulation to harder problem sets.</span>
+                </a>
+              </div>
+            </section>
+            <footer className="siteFooter">
+              <a href="#home">Algoground</a>
+              <nav aria-label="Footer">
+                <a href="#courses">Courses</a>
+                <a href="#algorithms">Visual Lab</a>
+                <a href="#practice">Practice</a>
+                <a href="#cheatsheets">Cheat sheets</a>
+                <a href="#library">Reference Library</a>
+                <a href="#credits">Credits</a>
+              </nav>
+              <small>Interactive computer science, in the browser.</small>
+            </footer>
           </>
         ) : page === "learn" || page === "path" ? (
           <div className="inside">
@@ -858,6 +887,67 @@ export default function App() {
               <CountUp value={Object.keys(data).filter((k) => k.startsWith("quiz-") && data[k] === "yes").length} />{" "}
               language checks passed
             </p>
+            <section className="dashCourses" aria-labelledby="dash-courses-title">
+              <div className="sectionHead row">
+                <h2 id="dash-courses-title">Course progression</h2>
+                <a href="#courses">
+                  All courses <ArrowRight />
+                </a>
+              </div>
+              {!recent.length && !saved("done").length && !saved("solved").length ? (
+                <div className="panel dashEmpty">
+                  <h3>Start with First Light</h3>
+                  <p>
+                    Ten short courses take you from your first program to
+                    contest-style problems. Each step predicts, runs, then
+                    explains — progress is saved as you go.
+                  </p>
+                  <a className="primary" href={pathTo(courses[0])}>
+                    Begin First Light <ArrowRight size={16} />
+                  </a>
+                </div>
+              ) : (
+                <ol className="dashCourseList">
+                  {courses.map((c) => {
+                    const p = progress(c, data);
+                    return (
+                      <li key={c.id}>
+                        <a href={pathTo(c)}>
+                          <span className="dashCourseName">
+                            <b>
+                              {String(courses.indexOf(c) + 1).padStart(2, "0")} ·{" "}
+                              {c.title}
+                            </b>
+                            <small>
+                              {c.subject} · {c.level}
+                            </small>
+                          </span>
+                          <span
+                            className="dashSeg"
+                            role="img"
+                            aria-label={`${p.done} of ${p.total} checks passed in ${c.title}`}
+                          >
+                            {Array.from({ length: p.total }, (_, i) => (
+                              <i
+                                key={i}
+                                className={i < p.done ? "on" : ""}
+                              />
+                            ))}
+                          </span>
+                          <small className="dashCourseCount">
+                            {p.complete
+                              ? "Complete"
+                              : resume === c
+                                ? "Continue"
+                                : `${p.done}/${p.total}`}
+                          </small>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </section>
             {history.length > 0 && (
               <details>
                 <summary>Recent account activity at last sync</summary>
@@ -1240,7 +1330,14 @@ export default function App() {
   );
   function pathList() {
     return (
-      <div className="list">
+      <div>
+        <h2>Starter sequences</h2>
+        <p className="help">
+          Shorter alternative study plans. The ten-course curriculum above is
+          Algoground&rsquo;s main structured path; these sequences remain
+          available for learners who prefer a goal-based route.
+        </p>
+        <div className="list">
         {Object.keys(paths).map((k, i) => (
           <a key={k} href={"#path/" + i}>
             <GraduationCap size={19} />
@@ -1248,6 +1345,7 @@ export default function App() {
             <ChevronRight size={16} />
           </a>
         ))}
+        </div>
       </div>
     );
   }
