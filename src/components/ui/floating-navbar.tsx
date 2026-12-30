@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils";
 
 export const FloatingNav = ({
   navItems,
+  account = false,
   className,
 }: {
+  account?: boolean;
   navItems: {
     name: string;
     link: string;
@@ -57,7 +59,7 @@ export const FloatingNav = ({
 
           {/* CTA Button */}
           <button className="relative rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-neutral-800 hover:shadow-lg hover:shadow-neutral-900/20 dark:bg-white dark:text-black dark:hover:bg-neutral-100 dark:hover:shadow-white/20">
-            <span>Login</span>
+            <span>{account ? "My learning" : "Login"}</span>
           </button>
         </div>
       </motion.div>

@@ -105,7 +105,8 @@ export default function CourseRoom({
 }: Props & { slug?: string }) {
   // A last correct prediction must leave its explanation on screen.
   const [answered, setAnswered] = useState<Course>();
-  const c = courses.find((x) => x.id === slug) ?? answered ?? currentCourse(data);
+  const c =
+    courses.find((x) => x.id === slug) ?? answered ?? currentCourse(data);
   const index = courses.indexOf(c);
   const { next, done, total, complete } = progress(c, data);
   const nextCourse =
@@ -219,6 +220,16 @@ export default function CourseRoom({
               Course complete. You can revisit any activity.
             </p>
           )}
+          <div className="ag-short">
+            <a
+              href={
+                "#hundred/topic/" + [0, 3, 2, 1, 5, 4, 6, 7, 9, 8, 9, 8][index]
+              }
+            >
+              Top 100 practice ↗
+            </a>
+            <a href="#cheatsheets">Cheat sheets ↗</a>
+          </div>
           <Checkpoint
             course={c}
             data={data}

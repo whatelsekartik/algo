@@ -185,6 +185,47 @@ export function Diagram({ course }: { course: Course }) {
             </text>
           </>
         );
+      case "range-shift":
+        return (
+          <>
+            <path
+              d="M40 106L72 66L104 106M72 66L144 24L216 66L248 106M216 66L184 106"
+              fill="none"
+              stroke={faint}
+              strokeWidth="2"
+            />
+            {node(144, 24, "Σ", hot)}
+            {node(72, 66, "L", hot)}
+            {node(216, 66, "R")}
+            {[40, 104, 184, 248].map((x, i) =>
+              node(x, 106, String(i), i === 0 ? hot : green),
+            )}
+          </>
+        );
+      case "pressure-test":
+        return (
+          <>
+            {[
+              [1, 4],
+              [2, 5],
+              [4, 6],
+            ].map(([l, r], i) => (
+              <g key={i}>
+                <rect
+                  x={40 * l}
+                  y={12 + i * 40}
+                  width={40 * (r - l)}
+                  height={27}
+                  rx={4}
+                  fill={i === 1 ? green : hot}
+                />
+                <text x={20 * (l + r)} y={31 + i * 40} fill="var(--bg)">
+                  {l} → {r}
+                </text>
+              </g>
+            ))}
+          </>
+        );
       case "final-round":
         return (
           <>

@@ -27,11 +27,13 @@ const clusterButtonClass =
   "flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/80 text-neutral-600 shadow-lg shadow-black/10 backdrop-blur-md transition hover:text-neutral-900 dark:bg-black/50 dark:text-neutral-300 dark:hover:text-white";
 
 export default function HomeNavigation({
+  account = false,
   light = false,
   onToggleTheme,
   onSearch,
   onOpenMenu,
 }: {
+  account?: boolean;
   light?: boolean;
   onToggleTheme?: () => void;
   onSearch?: () => void;
@@ -50,9 +52,9 @@ export default function HomeNavigation({
             window.scrollTo(0, 0);
         }}
       >
-        <FloatingNav navItems={items} />
+        <FloatingNav account={account} navItems={items} />
         {(onToggleTheme || onSearch || onOpenMenu) && (
-          <div className="fixed top-24 right-4 z-[5000] flex flex-col gap-2 lg:top-10 lg:right-6 lg:flex-row">
+          <div className="relative pt-6 justify-center z-[4900] flex gap-2 lg:fixed lg:pt-0 lg:top-10 lg:right-6 lg:flex-row">
             {onSearch && (
               <button
                 type="button"

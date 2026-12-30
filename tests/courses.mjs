@@ -48,7 +48,20 @@ test("the sequence covers every core lesson and every activity resolves", () => 
   assert.equal(courseContext("lesson/add"), undefined);
 });
 test("each prediction has one valid answer and rejects invalid workspace records", () => {
-  const results = ["2", "3", "4", "12", "(()", "18", "5", "2", "2", "2"];
+  const results = [
+    "2",
+    "3",
+    "4",
+    "12",
+    "(()",
+    "18",
+    "5",
+    "2",
+    "2",
+    "3",
+    "2",
+    "2",
+  ];
   assert.deepEqual(
     courses.map((c) => c.example.options[c.example.correct]),
     results,

@@ -5,6 +5,7 @@ import "./studio.css";
 import "./reference.css";
 import "./atelier.css";
 import "./practice.css";
+import "./hundred/style.css";
 import "./courses/courses.css";
 
 export const metadata: Metadata = {

@@ -1,3 +1,4 @@
+import { validHundred } from "../../hundred/model";
 import { validCheck } from "../../courses/progress";
 import { course } from "../../course";
 import { parseRevision } from "../../revision";
@@ -76,6 +77,7 @@ export async function GET() {
   }
 }
 function valid(item: string, value: string) {
+  if (validHundred(item, value)) return true;
   if (item.startsWith("coursecheck-")) return validCheck(item, value);
   if (item === "theme") return ["dark", "light"].includes(value);
   if (item === "lang") return /^[0-3]$/.test(value);
@@ -159,6 +161,49 @@ export async function POST(req: NextRequest) {
   } catch {
     return new Response(null, { status: 400 });
   }
+  if (payload?.importGuest === true) {
+    const user = await session();
+    if (!user || user.login !== payload.account)
+      return new Response(null, { status: 403 });
+    const learner = guest((await cookies()).get("workspace")?.value);
+    if (!learner) return Response.json({ added: {} });
+    const added = await getDb().transaction(async (tx) => {
+      const rows = await tx
+        .select()
+        .from(activity)
+        .where(eq(activity.learner, learner));
+      const values = rows
+        .filter((r) => r.value && valid(r.item, r.value))
+        .map((r) => {
+          const [kind, ...rest] = r.item.split("-");
+          const variant =
+            kind === "attempt" || kind === "code" ? rest.pop()! : "";
+          return {
+            owner: user.owner,
+            kind,
+            topic: rest.join("-"),
+            variant,
+            value: r.value,
+          };
+        });
+      const result: Record<string, string> = {};
+      for (let i = 0; i < values.length; i += 200) {
+        const inserted = await tx
+          .insert(entries)
+          .values(values.slice(i, i + 200))
+          .onConflictDoNothing()
+          .returning();
+        for (const row of inserted)
+          result[[row.kind, row.topic, row.variant].filter(Boolean).join("-")] =
+            row.value;
+      }
+      return result;
+    });
+    return Response.json(
+      { added },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
   const { item, value, account } = payload ?? {};
   if (
     typeof item !== "string" ||
@@ -192,6 +237,8 @@ export async function POST(req: NextRequest) {
           "solved",
           "passed",
           "cleared",
+          "hs",
+          "hm",
           "quiz",
           "revision",
           "retry",

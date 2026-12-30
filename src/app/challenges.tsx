@@ -47,6 +47,7 @@ const collections = [
   },
 ];
 const resources = [
+  ["Top 100", "#hundred"],
   ["Recognition drills", "#patterns"],
   ["Concept map", "#concept-map"],
   ["Contest ladder", "#contest"],
