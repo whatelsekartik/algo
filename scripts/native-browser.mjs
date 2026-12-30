@@ -37,7 +37,7 @@ try {
       "def solve(a,t):\n    for i,x in enumerate(a):\n        for j in range(i+1,len(a)):\n            if x+a[j]==t:\n                return [i,j]",
     ],
     ["C++", cpp],
-    ["Java", java],
+    ["Java", java.replace("class Main", "public class AlgoSolution")],
   ];
   for (const [lang, source] of programs) {
     await page.getByLabel("Programming language").selectOption(lang);
@@ -49,6 +49,31 @@ try {
       await page.getByText(/remote sandbox|Judge0 sandbox/i).count(),
       0,
     );
+    if (lang === "C++" || lang === "Java") {
+      // Untouched starter is intentionally incomplete but must execute safely.
+      await page.getByText("Run input", { exact: true }).click();
+      await page
+        .getByText("Returned null", { exact: true })
+        .waitFor({ timeout: 45000 });
+      await page.locator(".cm-content").first().click();
+      await page.keyboard.press("Control+a");
+      await page.keyboard.insertText(
+        lang === "C++"
+          ? "int solve(){ /* TODO */ } int main(){return solve();}"
+          : "class Solution { int solve(){ return 1; } }",
+      );
+      await page.getByText("Run input", { exact: true }).click();
+      await page
+        .getByText(
+          lang === "C++"
+            ? /non-void function does not return a value/
+            : /Java needs a top-level class containing public static void main/,
+        )
+        .waitFor({ timeout: 45000 });
+      console.log(
+        lang + ": untouched starter and incomplete source diagnostics passed",
+      );
+    }
     await page.locator(".cm-content").first().click();
     await page.keyboard.press("Control+a");
     await page.keyboard.insertText(source);

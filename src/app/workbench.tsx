@@ -35,7 +35,7 @@ export function NativeStatus({ lang }: { lang: NativeLanguage }) {
       <small>
         {lang === 2
           ? "C++17 · standard STL headers"
-          : "Java · Main class · TeaVM standard library"}
+          : "Java · public static void main · TeaVM standard library"}
       </small>
       {!status.includes("ready ·") && !status.startsWith("Loading") && (
         <button

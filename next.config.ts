@@ -98,6 +98,45 @@ export default function config(phase: string): NextConfig {
               before,
           );
         }
+        // JavaWasm 0.1.0 hard-codes Main.java. The editor now selects a
+        // validated entry class and correct file name (including public types).
+        const edits = [
+          [
+            "let i=o.compile(),p=performance.now()-c",
+            'self.__agJavaStage="compile";let i=o.compile(),p=performance.now()-c',
+          ],
+          [
+            "let l=performance.now(),d=o.generateWebAssembly",
+            'self.__agJavaStage="generate";let l=performance.now(),d=o.generateWebAssembly',
+          ],
+          [
+            "let{stdout:x,stderr:k,runMs:b,error:v}=await mt(g,r,s)",
+            'self.__agJavaStage="run";let{stdout:x,stderr:k,runMs:b,error:v}=await mt(g,r,s)',
+          ],
+          [
+            "return{ok:v==null,compileMs:p",
+            'return{ok:v==null,stage:"run",compileMs:p',
+          ],
+          [
+            '{type:"result",ok:!1,error:String',
+            '{type:"result",ok:!1,stage:self.__agJavaStage,error:String',
+          ],
+
+          [
+            'async function pt(t,e,r,s="posix"){',
+            'async function pt(t,e,r,s="posix",sourceFile="Main.java"){',
+          ],
+          ['o.addSourceFile("Main.java",t)', "o.addSourceFile(sourceFile,t)"],
+          [
+            't.data.platform||"posix")',
+            't.data.platform||"posix",t.data.sourceFile||"Main.java")',
+          ],
+        ];
+        for (const [before, after] of edits) {
+          if (vendor.split(before).length !== 2)
+            throw Error("Review Java entry-point patch for new runtime.");
+          vendor = vendor.replace(before, after);
+        }
         writeFileSync(join(to, "worker-java.js"), vendor);
       }
       for (const script of [runtime.script, "asset-fetch.js"])

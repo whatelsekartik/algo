@@ -1,3 +1,4 @@
+import { javaEntry } from "./java-entry.ts";
 import { NATIVE_RUNTIME, type NativeLanguage } from "./native-runtime.ts";
 
 type Result = { stdout: string; stderr: string; truncated: boolean };
@@ -7,6 +8,7 @@ type Payload = {
   error?: string;
   stdout?: string;
   stderr?: string;
+  stage?: string;
 };
 type Runtime = {
   worker: Worker;
@@ -120,6 +122,7 @@ export async function executeNative(
     throw Error("Keep source between 1 and 40 KiB.");
   if (bytes.encode(stdin).length > 8 * 1024)
     throw Error("Keep standard input under 8 KiB.");
+  const entry = lang === 3 ? javaEntry(source) : null;
   const runtime = ensure(lang);
   if (runtime.running)
     throw Error(NATIVE_RUNTIME[lang].name + " is already running a program.");
@@ -136,7 +139,7 @@ export async function executeNative(
             cmd: "run",
             source,
             input: stdin,
-            mainClass: "Main",
+            ...entry,
             platform: "posix",
           },
       RUN_MS,
@@ -145,8 +148,25 @@ export async function executeNative(
     );
     const stdout = String(data.stdout || "").slice(0, 64 * 1024);
     const stderr = String(data.stderr || "").slice(0, 16 * 1024);
-    if (!data.ok)
-      throw Error((stderr || data.error || "Program failed.").slice(0, 4000));
+    if (!data.ok) {
+      const detail = stderr || data.error || "Program failed.";
+      // Keep compiler diagnostics, but do not expose internal WASM stacks as
+      // if they were source-code errors. Runtime traps are not verdicts.
+      const message = detail.split(/\n\s+at /)[0].slice(0, 4000);
+      if (
+        lang === 3 &&
+        /dereferencing a null pointer|unreachable|memory access out of bounds/i.test(
+          message,
+        ) &&
+        data.stage !== "run"
+      )
+        throw Error(
+          "Java compiler error: the browser compiler trapped while compiling or generating WebAssembly. The program did not run. Check the entry point or unsupported Java features, then retry. (" +
+            message.split("\n")[0] +
+            ")",
+        );
+      throw Error(message);
+    }
     return {
       stdout,
       stderr,
