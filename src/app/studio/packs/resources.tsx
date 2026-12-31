@@ -16,12 +16,12 @@ const projects = [
   [
     "Pyodide",
     "pyodide/pyodide",
-    "MPL-2.0 · in-browser Python runtime loaded from CDN in a worker (pack exercises + Python runner); no code bundled. Run the Python practice template right inside a Pattern lab exercise.",
+    "MPL-2.0 · in-browser Python runtime loaded from this site in a worker (pack exercises + Python runner). Run the Python practice template right inside a Pattern lab exercise.",
   ],
   [
     "Judge0",
     "judge0/judge0",
-    "GPL-3.0 · separate operator-deployed service called over HTTP, not distributed with Algoground. The remote runner for C++ and Java in Core skills (Python runs locally via Pyodide). Requires an operator-configured sandbox.",
+    "GPL-3.0 · separate operator-deployed service called over HTTP, not distributed with Algoground. Optional operator API only. Course editors execute all four languages locally.",
   ],
   [
     "Interview patterns",
@@ -98,7 +98,9 @@ export function CompareTools({ item }: { item: Experiment }) {
     } catch (error) {
       const detail =
         error instanceof PyodideRunError
-          ? (error.stdout ? error.stdout + "\n" + error.message : error.message)
+          ? error.stdout
+            ? error.stdout + "\n" + error.message
+            : error.message
           : String((error as Error)?.message || error) +
             "\n\nThe in-browser runtime could not load. Copy the starter into the hosted Pyodide console below instead.";
       setOutput(detail.slice(0, 4000));
@@ -107,7 +109,9 @@ export function CompareTools({ item }: { item: Experiment }) {
   }
   return (
     <details className="crossCheck">
-      <summary>Try in Python, reference problems &amp; compare visualizations</summary>
+      <summary>
+        Try in Python, reference problems &amp; compare visualizations
+      </summary>
       <p>
         Run Python right here: the {item.examples.length} tests execute locally
         in your browser via{" "}
@@ -119,8 +123,8 @@ export function CompareTools({ item }: { item: Experiment }) {
         >
           Pyodide
         </a>{" "}
-        (MPL-2.0, loaded from CDN in a worker — nothing is sent to a server).
-        Edit <code>solve</code> below (the starter raises{" "}
+        (MPL-2.0, loaded from this site in a worker — code execution stays
+        local). Edit <code>solve</code> below (the starter raises{" "}
         <code>NotImplementedError</code> on purpose), then run.
       </p>
       <textarea

@@ -1,11 +1,11 @@
 "use client";
-import { SandboxStatus } from "./workbench";
+import { NativeStatus, PythonStatus } from "./workbench";
 import Source from "./studio/source";
 import type { Run } from "./studio/sandbox";
 import {
   evaluate,
   harness,
-  remote,
+  runProgram,
   parseResults,
   testCases,
 } from "./evaluation";
@@ -89,17 +89,17 @@ export default function Editor({
     if (busy) return;
     wait(true);
     onRun();
-    msg("Starting sandbox…");
+    msg("Starting " + languages[lang] + " runtime…");
     try {
       if (lang && !test) {
-        const r = await remote(lang, code, stdin);
+        const r = await runProgram(lang, code, stdin);
         msg("Output · " + (r.stdout || "(empty)") + "\n" + r.stderr);
         return;
       }
       const cases = test ? testCases(id, input) : [input];
       const results = lang
         ? parseResults(
-            (await remote(lang, harness(code, lang, cases))).stdout,
+            (await runProgram(lang, harness(code, lang, cases))).stdout,
             lang,
             cases.length,
           )
@@ -265,13 +265,18 @@ export default function Editor({
           </>
         ) : (
           <>
-            <SandboxStatus />
+            {lang === 1 ? (
+              <PythonStatus />
+            ) : (
+              <NativeStatus key={lang} lang={lang === 2 ? 2 : 3} />
+            )}
             <p>
-              {languages[lang]} runs only when an isolated remote sandbox is
-              configured. Your source and standard input are sent to that
-              service. The source includes its own example input; restore it to
-              load the current example. The main visualization remains a
-              reference trace.
+              {lang === 1
+                ? "Python runs locally with the bundled browser runtime."
+                : languages[lang] +
+                  " compiles and runs locally in your browser."}{" "}
+              Restore the code to load the current example. The main
+              visualization remains a reference trace.
             </p>
             <label className="remote-stdin">
               Standard input (optional)

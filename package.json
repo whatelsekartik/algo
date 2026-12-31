@@ -46,6 +46,8 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@live-codes/clang-wasm": "0.3.0",
+    "@live-codes/java-wasm": "0.1.0",
     "@sparticuz/chromium": "^158.0.1",
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.15",

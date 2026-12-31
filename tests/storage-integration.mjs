@@ -39,12 +39,30 @@ test(
       assert.equal((await put(cookie, id, "note-sum", "private")).status, 200);
       assert.equal((await put(cookie, id, "done-sum", "yes")).status, 200);
       assert.equal((await put(cookie, id, "note-other", "bad")).status, 400);
+      assert.equal((await put(guest, "", "hb-100", "yes")).status, 200);
+      assert.equal((await put(guest, "", "hb-101", "yes")).status, 400);
+      const importGuest = (account) =>
+        fetch(url + "/api/work", {
+          method: "POST",
+          headers: {
+            cookie: cookie + "; " + guest,
+            origin: url,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ account, importGuest: true }),
+        });
+      assert.equal((await importGuest("wrong")).status, 403);
+      assert.deepEqual((await (await importGuest(id)).json()).added, {
+        "hb-100": "yes",
+      });
+      assert.deepEqual((await (await importGuest(id)).json()).added, {});
       const another = randomBytes(32).toString("base64url");
       await db.query(
         "insert into sessions (digest,owner,expires) values($1,$2,now()+interval '1 hour')",
         [digest(another), id],
       );
       const shared = await (await get("__Host-ag_session=" + another)).json();
+      assert.equal(shared.data["hb-100"], "yes");
       assert.equal(shared.data["note-sum"], "private");
       assert.equal(shared.events[0].kind, "done");
       assert.equal((await (await get(guest)).json()).data["note-sum"], "guest");

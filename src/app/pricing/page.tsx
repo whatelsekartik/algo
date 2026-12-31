@@ -33,8 +33,8 @@ export default function PricingPage() {
             <p className="mt-4 text-lg leading-8 text-neutral-600 dark:text-neutral-300">
               The workspace is free forever — every visualiser, in-browser
               Python and JavaScript execution included. Paid plans add C++/Java
-              execution and prediction analytics. Prices in INR, GST
-              inclusive, with a 7-day cooling-off refund.
+              execution and prediction analytics. Prices in INR, GST inclusive,
+              with a 7-day cooling-off refund.
             </p>
           </div>
 
@@ -73,7 +73,10 @@ export default function PricingPage() {
                       key={feature}
                       className="flex gap-2 text-sm leading-6 text-neutral-700 dark:text-neutral-200"
                     >
-                      <span aria-hidden="true" className="font-bold text-emerald-600 dark:text-emerald-400">
+                      <span
+                        aria-hidden="true"
+                        className="font-bold text-emerald-600 dark:text-emerald-400"
+                      >
                         ✓
                       </span>
                       {feature}
@@ -103,7 +106,7 @@ export default function PricingPage() {
             {[
               [
                 "Why pay at all?",
-                "Python and JavaScript execution run free in your browser. Paid plans add C++/Java execution on the judge (fair-use limits) and prediction-miss analytics that target your revision.",
+                "All four languages run free in your browser. Paid plans add focused revision analytics and the other benefits listed above.",
               ],
               [
                 "Refunds",

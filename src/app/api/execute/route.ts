@@ -6,7 +6,7 @@ export const maxDuration = 30;
 
 // Default IDs in an unmodified Judge0 CE installation. Verify these match the
 // isolated service before enabling it; never accept a language ID from a client.
-const languageIds = { python: 71, cpp: 54, java: 62 } as const;
+const languageIds = { cpp: 54, java: 62 } as const;
 type Language = keyof typeof languageIds;
 const MAX_BODY = 56 * 1024;
 const MAX_SOURCE = 40 * 1024;
@@ -61,7 +61,8 @@ function output(value: unknown): string {
 function config(): { base: URL; token: string } | null {
   if (
     process.env.EXECUTION_PUBLIC_GUARD_CONFIGURED !== "true" ||
-    !process.env.JUDGE0_URL
+    !process.env.JUDGE0_URL ||
+    !process.env.JUDGE0_AUTH_TOKEN?.trim()
   )
     return null;
   try {
@@ -97,12 +98,6 @@ export function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const service = config();
-  if (!service)
-    return failure(
-      "Remote execution is not configured. JavaScript remains available locally.",
-      503,
-    );
   // The endpoint is for this site's browser UI, not arbitrary cross-site forms.
   const origin = req.headers.get("origin");
   if (!origin || origin !== (process.env.APP_ORIGIN || req.nextUrl.origin))
@@ -116,8 +111,6 @@ export async function POST(req: NextRequest) {
     return failure("JSON required.", 415);
   if (Number(req.headers.get("content-length") || 0) > MAX_BODY)
     return failure("Request too large.", 413);
-  if (!allowSubmission())
-    return failure("Execution is busy. Please try again later.", 429);
   let request: unknown;
   try {
     request = JSON.parse(await readLimited(req.body, MAX_BODY));
@@ -127,6 +120,11 @@ export async function POST(req: NextRequest) {
   if (!request || typeof request !== "object")
     return failure("Invalid request.", 400);
   const { language, source, stdin } = request as Record<string, unknown>;
+  if (language === "python" || language === "javascript")
+    return failure(
+      "This language runs locally. Reload AlgoGround to use the browser runtime.",
+      400,
+    );
   if (
     typeof language !== "string" ||
     !Object.hasOwn(languageIds, language) ||
@@ -137,6 +135,14 @@ export async function POST(req: NextRequest) {
       (typeof stdin !== "string" || Buffer.byteLength(stdin) > MAX_STDIN))
   )
     return failure("Invalid language, code, or input size.", 400);
+  const service = config();
+  if (!service)
+    return failure(
+      "Optional remote execution is not configured. Use the browser-local editor.",
+      503,
+    );
+  if (!allowSubmission())
+    return failure("Execution is busy. Please try again later.", 429);
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     Accept: "application/json",

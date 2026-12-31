@@ -4,8 +4,8 @@
  * inclusive. Provider wiring (Razorpay plan ids, Dodo product ids) lives in
  * server env vars; see `src/db/billing.ts` and OPERATIONS.md.
  *
- *   free     — ₹0, forever: every visualizer, in-browser Python (Pyodide)
- *              and JavaScript (QuickJS) execution, revision schedule.
+ *   free     — ₹0, forever: every visualizer, browser execution of all
+ *              four languages, revision schedule.
  *   sprint   — ₹499 one-time: 45 days of Pro for an interview sprint.
  *   annual   — ₹1,999/year subscription.
  *   lifetime — ₹3,999 one-time founding-member plan.
@@ -40,7 +40,7 @@ export const PLANS: PlanInfo[] = [
     blurb: "Everything you need to learn the patterns properly.",
     features: [
       "All 268 studio experiments and pattern packs",
-      "Python in your browser (Pyodide) + JavaScript (QuickJS)",
+      "Browser-local JavaScript, Python, C++ and Java",
       "Predict-the-Next-Step, Break & Fix, races and replay",
       "Revision schedule and progress sync when signed in",
     ],
@@ -55,7 +55,6 @@ export const PLANS: PlanInfo[] = [
     blurb: "A focused 45-day interview sprint pass.",
     features: [
       "Everything in Free",
-      "C++ and Java execution (Judge0, fair-use limits)",
       "Prediction-miss analytics and targeted revision nudges",
       "Priority access to new pattern packs",
     ],
@@ -70,7 +69,6 @@ export const PLANS: PlanInfo[] = [
     blurb: "Pro for a full year — less than the Sprint per month of prep.",
     features: [
       "Everything in Sprint, for 12 months",
-      "C++ and Java execution (Judge0, fair-use limits)",
       "Prediction-miss analytics and targeted revision nudges",
       "Founding pricing locked at renewal",
     ],

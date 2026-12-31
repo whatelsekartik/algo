@@ -533,6 +533,92 @@ export const courses: Course[] = [
     },
   },
   {
+    id: "range-shift",
+    title: "Range Shift",
+    subject: "Advanced trees and indexing",
+    level: "Advanced",
+    outcome:
+      "Choose between static, dynamic and versioned indexes. Identify which nodes change after a point update.",
+    steps: [
+      step(
+        "studio/redblack",
+        "Repair a search tree",
+        "Inspect recoloring and compare the height with an ordinary BST.",
+      ),
+      step(
+        "studio/treap",
+        "Balance by priority",
+        "Predict which rotations restore heap order without breaking key order.",
+      ),
+      step(
+        "studio/lca",
+        "Meet at an ancestor",
+        "Lift the deeper node before moving both nodes together.",
+      ),
+      step(
+        "studio/heavy",
+        "Split a path",
+        "Identify where the chain head changes on a tree query.",
+      ),
+      step(
+        "challenge/persistent",
+        "Keep the old version",
+        "Copy changed paths and share untouched subtrees.",
+      ),
+    ],
+    example: {
+      title: "One update, two versions",
+      explanation:
+        "A balanced segment tree stores four leaves. Change one leaf and copy only nodes on its path up to and including the root.",
+      question: "How many new nodes are needed?",
+      options: ["2", "3", "7"],
+      correct: 1,
+      hint: "Count the leaf as well.",
+      solution:
+        "The leaf, its parent and the root change. The other four nodes are shared.",
+    },
+  },
+  {
+    id: "pressure-test",
+    title: "Pressure Test",
+    subject: "Interview patterns",
+    level: "Advanced",
+    outcome:
+      "Recognize a cycle, find a duplicate and schedule overlapping meetings. Explain your invariant before you code. Follow up with a timed Top 100 drill.",
+    steps: [
+      step(
+        "studio/p-cycle",
+        "Race two pointers",
+        "Explain why a fast pointer must catch a slow one in a cycle.",
+      ),
+      step(
+        "studio/p-duplicate",
+        "Turn values into links",
+        "Identify the input bounds that allow pointer chasing.",
+      ),
+      step(
+        "studio/p-window-sum",
+        "Maintain a rolling total",
+        "Subtract the departing value before adding the next one.",
+      ),
+      step(
+        "challenge/p-rooms",
+        "Minimize meeting rooms",
+        "Decide how to handle equal start and finish times.",
+      ),
+    ],
+    example: {
+      title: "Reuse a room",
+      explanation:
+        "Bookings run from 1 to 4, 2 to 5 and 4 to 6. A room is free as soon as a booking ends.",
+      question: "How many rooms are necessary?",
+      options: ["1", "2", "3"],
+      correct: 1,
+      hint: "Check the instant just before 4.",
+      solution: "The first two overlap. The third reuses the first room at 4.",
+    },
+  },
+  {
     id: "final-round",
     title: "The Final Round",
     subject: "Competitive programming",

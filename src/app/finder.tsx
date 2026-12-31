@@ -32,6 +32,11 @@ function add(
 ) {
   index.push({ kind, name, url, body, lang });
 }
+import problems from "./hundred/list.json";
+import { topics } from "./hundred/model";
+add("Practice", "Top 100", "hundred", "interview coding problems");
+for (const p of problems)
+  add("Practice problem", p.title, "hundred/" + p.id, "Top 100 " + topics[p.group][0] + " " + p.level);
 for (const x of course) {
   add(
     "Lesson",
@@ -150,6 +155,7 @@ export default function Finder({
     "Course",
     "Lesson",
     "Visual Lab",
+    "Practice",
     "Practice problem",
     "Coding challenge",
     "Pattern",

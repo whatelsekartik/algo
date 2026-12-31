@@ -58,6 +58,8 @@ import {
   summaries,
 } from "./course";
 import { trace } from "./engine";
+import { PracticeLinks,LabShelf } from "./hundred/home";
+const Hundred=dynamic(()=>import("./hundred"));
 const ChallengeList = dynamic(() => import("./challenges"));
 const Finder = dynamic(() => import("./finder"));
 
@@ -293,7 +295,7 @@ export default function App() {
           );
         }
       },
-      item.startsWith("note") ||
+      item.startsWith("hd") || item.startsWith("hn-") || item.startsWith("note") ||
         item.startsWith("code") ||
         item.startsWith("attempt") ||
         item.startsWith("journal-") ||
@@ -437,7 +439,7 @@ export default function App() {
           page === "credits" ||
           libraryRoutes.includes(page)
         ? 1
-        : page === "solve" || page === "challenge"
+        : page === "hundred" || page === "solve" || page === "challenge"
           ? 3
           : links.findIndex((k) => k.split("/")[0] === page);
   function list(ids: string[], dest = "lesson") {
@@ -576,8 +578,9 @@ export default function App() {
           {status}
         </div>
       )}
-      {!menu && !search && !large && !account && (
+      {!menu && !search && !large && (
         <HomeNavigation
+          account={!!account}
           light={light}
           onToggleTheme={() => save("theme", light ? "dark" : "light")}
           onSearch={() => open(true)}
@@ -586,7 +589,7 @@ export default function App() {
       )}
       <main className="container">
         {!large && <CourseReturn route={route} data={data} />}
-        {page === "courses" ? (
+        {page === "hundred" ? <Hundred key={route} route={route} data={data} save={save}/> : page === "courses" ? (
           <CourseRoom key={route} slug={slug} data={data} save={save} />
         ) : page === "home" ? (
           <>
@@ -621,7 +624,9 @@ export default function App() {
               </div>
               {player(true)}
             </BackgroundCubesGridPerspectiveDemo>
+            <PracticeLinks data={data}/>
             <HomeCourses data={data} resume={resume} />
+            <LabShelf/>
             <div className="sectionHead row">
               <h2>Explore by topic</h2>
               <a href="#learn">
@@ -854,6 +859,7 @@ export default function App() {
         ) : personal ? (
           <div className="inside">
             <h1>My Learning</h1>
+            <PracticeLinks data={data}/>
             <a className="cr-resume" href={pathTo(resume)}>
               Course path · {resume.title} <ArrowRight size={16} />
             </a>
@@ -875,9 +881,21 @@ export default function App() {
                 <small>Account sync is unavailable on this deployment.</small>
               )}
             </div>
+            {account && <details><summary>Import guest work from this browser</summary>
+<p>Copy missing notes, drafts and progress into @{account}. Existing account entries win. Only import your own guest work on a shared device.</p>
+<button className="secondary" onClick={async()=>{
+try{
+const response=await fetch("/api/work",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({account,importGuest:true})})
+if(!response.ok)throw Error()
+const {added}=await response.json()
+workspace.current={...added,...workspace.current}
+store(old=>({...added,...old}))
+state("Imported "+Object.keys(added).length+" guest entries.")
+}catch{state("Import failed. Verify your account and try again.")}
+}}>Copy missing entries</button></details>}
             {auth && (
               <p className="help">
-                Guest notes stay separate. Sign in on another device with the
+                Guest work stays separate unless you import it. Sign in on another device with the
                 same GitHub account. Use GitHub recovery if you lose access.
               </p>
             )}

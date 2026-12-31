@@ -3,3 +3,9 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 .env*
+
+
+/public/runtime/pyodide/
+
+/public/runtime/cpp/
+/public/runtime/java/

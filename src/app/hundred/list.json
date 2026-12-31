@@ -1,0 +1,602 @@
+[
+  {
+    "id": 1,
+    "title": "Two Sum",
+    "level": "Easy",
+    "group": 0
+  },
+  {
+    "id": 2,
+    "title": "Contains Duplicate",
+    "level": "Easy",
+    "group": 0
+  },
+  {
+    "id": 3,
+    "title": "Valid Anagram",
+    "level": "Easy",
+    "group": 0
+  },
+  {
+    "id": 4,
+    "title": "Group Anagrams",
+    "level": "Medium",
+    "group": 0
+  },
+  {
+    "id": 5,
+    "title": "Top K Frequent Elements",
+    "level": "Medium",
+    "group": 0
+  },
+  {
+    "id": 6,
+    "title": "Product of Array Except Self",
+    "level": "Medium",
+    "group": 0
+  },
+  {
+    "id": 7,
+    "title": "Longest Consecutive Sequence",
+    "level": "Medium",
+    "group": 0
+  },
+  {
+    "id": 8,
+    "title": "Valid Sudoku",
+    "level": "Medium",
+    "group": 0
+  },
+  {
+    "id": 9,
+    "title": "Majority Element",
+    "level": "Easy",
+    "group": 0
+  },
+  {
+    "id": 10,
+    "title": "Encode and Decode Strings",
+    "level": "Medium",
+    "group": 0
+  },
+  {
+    "id": 11,
+    "title": "Valid Palindrome",
+    "level": "Easy",
+    "group": 1
+  },
+  {
+    "id": 12,
+    "title": "Two Sum II",
+    "level": "Medium",
+    "group": 1
+  },
+  {
+    "id": 13,
+    "title": "3Sum",
+    "level": "Medium",
+    "group": 1
+  },
+  {
+    "id": 14,
+    "title": "Container With Most Water",
+    "level": "Medium",
+    "group": 1
+  },
+  {
+    "id": 15,
+    "title": "Trapping Rain Water",
+    "level": "Hard",
+    "group": 1
+  },
+  {
+    "id": 16,
+    "title": "Best Time to Buy and Sell Stock",
+    "level": "Easy",
+    "group": 1
+  },
+  {
+    "id": 17,
+    "title": "Longest Substring Without Repeating Characters",
+    "level": "Medium",
+    "group": 1
+  },
+  {
+    "id": 18,
+    "title": "Longest Repeating Character Replacement",
+    "level": "Medium",
+    "group": 1
+  },
+  {
+    "id": 19,
+    "title": "Minimum Window Substring",
+    "level": "Hard",
+    "group": 1
+  },
+  {
+    "id": 20,
+    "title": "Permutation in String",
+    "level": "Medium",
+    "group": 1
+  },
+  {
+    "id": 21,
+    "title": "Valid Parentheses",
+    "level": "Easy",
+    "group": 2
+  },
+  {
+    "id": 22,
+    "title": "Min Stack",
+    "level": "Medium",
+    "group": 2
+  },
+  {
+    "id": 23,
+    "title": "Evaluate Reverse Polish Notation",
+    "level": "Medium",
+    "group": 2
+  },
+  {
+    "id": 24,
+    "title": "Daily Temperatures",
+    "level": "Medium",
+    "group": 2
+  },
+  {
+    "id": 25,
+    "title": "Largest Rectangle in Histogram",
+    "level": "Hard",
+    "group": 2
+  },
+  {
+    "id": 26,
+    "title": "Binary Search",
+    "level": "Easy",
+    "group": 2
+  },
+  {
+    "id": 27,
+    "title": "Search a 2D Matrix",
+    "level": "Medium",
+    "group": 2
+  },
+  {
+    "id": 28,
+    "title": "Search in Rotated Sorted Array",
+    "level": "Medium",
+    "group": 2
+  },
+  {
+    "id": 29,
+    "title": "Find Minimum in Rotated Sorted Array",
+    "level": "Medium",
+    "group": 2
+  },
+  {
+    "id": 30,
+    "title": "Koko Eating Bananas",
+    "level": "Medium",
+    "group": 2
+  },
+  {
+    "id": 31,
+    "title": "Reverse Linked List",
+    "level": "Easy",
+    "group": 3
+  },
+  {
+    "id": 32,
+    "title": "Merge Two Sorted Lists",
+    "level": "Easy",
+    "group": 3
+  },
+  {
+    "id": 33,
+    "title": "Linked List Cycle",
+    "level": "Easy",
+    "group": 3
+  },
+  {
+    "id": 34,
+    "title": "Reorder List",
+    "level": "Medium",
+    "group": 3
+  },
+  {
+    "id": 35,
+    "title": "Remove Nth Node From End",
+    "level": "Medium",
+    "group": 3
+  },
+  {
+    "id": 36,
+    "title": "Copy List with Random Pointer",
+    "level": "Medium",
+    "group": 3
+  },
+  {
+    "id": 37,
+    "title": "Add Two Numbers",
+    "level": "Medium",
+    "group": 3
+  },
+  {
+    "id": 38,
+    "title": "Find the Duplicate Number",
+    "level": "Medium",
+    "group": 3
+  },
+  {
+    "id": 39,
+    "title": "LRU Cache",
+    "level": "Medium",
+    "group": 3
+  },
+  {
+    "id": 40,
+    "title": "Reverse Nodes in k-Group",
+    "level": "Hard",
+    "group": 3
+  },
+  {
+    "id": 41,
+    "title": "Invert Binary Tree",
+    "level": "Easy",
+    "group": 4
+  },
+  {
+    "id": 42,
+    "title": "Maximum Depth of Binary Tree",
+    "level": "Easy",
+    "group": 4
+  },
+  {
+    "id": 43,
+    "title": "Diameter of Binary Tree",
+    "level": "Easy",
+    "group": 4
+  },
+  {
+    "id": 44,
+    "title": "Balanced Binary Tree",
+    "level": "Easy",
+    "group": 4
+  },
+  {
+    "id": 45,
+    "title": "Same Tree",
+    "level": "Easy",
+    "group": 4
+  },
+  {
+    "id": 46,
+    "title": "Subtree of Another Tree",
+    "level": "Easy",
+    "group": 4
+  },
+  {
+    "id": 47,
+    "title": "Binary Tree Level Order Traversal",
+    "level": "Medium",
+    "group": 4
+  },
+  {
+    "id": 48,
+    "title": "Validate Binary Search Tree",
+    "level": "Medium",
+    "group": 4
+  },
+  {
+    "id": 49,
+    "title": "Kth Smallest Element in a BST",
+    "level": "Medium",
+    "group": 4
+  },
+  {
+    "id": 50,
+    "title": "Lowest Common Ancestor of a BST",
+    "level": "Medium",
+    "group": 4
+  },
+  {
+    "id": 51,
+    "title": "Kth Largest Element in an Array",
+    "level": "Medium",
+    "group": 5
+  },
+  {
+    "id": 52,
+    "title": "Last Stone Weight",
+    "level": "Easy",
+    "group": 5
+  },
+  {
+    "id": 53,
+    "title": "K Closest Points to Origin",
+    "level": "Medium",
+    "group": 5
+  },
+  {
+    "id": 54,
+    "title": "Find Median from Data Stream",
+    "level": "Hard",
+    "group": 5
+  },
+  {
+    "id": 55,
+    "title": "Task Scheduler",
+    "level": "Medium",
+    "group": 5
+  },
+  {
+    "id": 56,
+    "title": "Subsets",
+    "level": "Medium",
+    "group": 5
+  },
+  {
+    "id": 57,
+    "title": "Combination Sum",
+    "level": "Medium",
+    "group": 5
+  },
+  {
+    "id": 58,
+    "title": "Permutations",
+    "level": "Medium",
+    "group": 5
+  },
+  {
+    "id": 59,
+    "title": "Word Search",
+    "level": "Medium",
+    "group": 5
+  },
+  {
+    "id": 60,
+    "title": "N-Queens",
+    "level": "Hard",
+    "group": 5
+  },
+  {
+    "id": 61,
+    "title": "Number of Islands",
+    "level": "Medium",
+    "group": 6
+  },
+  {
+    "id": 62,
+    "title": "Clone Graph",
+    "level": "Medium",
+    "group": 6
+  },
+  {
+    "id": 63,
+    "title": "Max Area of Island",
+    "level": "Medium",
+    "group": 6
+  },
+  {
+    "id": 64,
+    "title": "Pacific Atlantic Water Flow",
+    "level": "Medium",
+    "group": 6
+  },
+  {
+    "id": 65,
+    "title": "Course Schedule",
+    "level": "Medium",
+    "group": 6
+  },
+  {
+    "id": 66,
+    "title": "Course Schedule II",
+    "level": "Medium",
+    "group": 6
+  },
+  {
+    "id": 67,
+    "title": "Rotting Oranges",
+    "level": "Medium",
+    "group": 6
+  },
+  {
+    "id": 68,
+    "title": "Redundant Connection",
+    "level": "Medium",
+    "group": 6
+  },
+  {
+    "id": 69,
+    "title": "Network Delay Time",
+    "level": "Medium",
+    "group": 6
+  },
+  {
+    "id": 70,
+    "title": "Min Cost to Connect All Points",
+    "level": "Medium",
+    "group": 6
+  },
+  {
+    "id": 71,
+    "title": "Climbing Stairs",
+    "level": "Easy",
+    "group": 7
+  },
+  {
+    "id": 72,
+    "title": "Min Cost Climbing Stairs",
+    "level": "Easy",
+    "group": 7
+  },
+  {
+    "id": 73,
+    "title": "House Robber",
+    "level": "Medium",
+    "group": 7
+  },
+  {
+    "id": 74,
+    "title": "House Robber II",
+    "level": "Medium",
+    "group": 7
+  },
+  {
+    "id": 75,
+    "title": "Longest Palindromic Substring",
+    "level": "Medium",
+    "group": 7
+  },
+  {
+    "id": 76,
+    "title": "Palindromic Substrings",
+    "level": "Medium",
+    "group": 7
+  },
+  {
+    "id": 77,
+    "title": "Decode Ways",
+    "level": "Medium",
+    "group": 7
+  },
+  {
+    "id": 78,
+    "title": "Coin Change",
+    "level": "Medium",
+    "group": 7
+  },
+  {
+    "id": 79,
+    "title": "Maximum Product Subarray",
+    "level": "Medium",
+    "group": 7
+  },
+  {
+    "id": 80,
+    "title": "Longest Increasing Subsequence",
+    "level": "Medium",
+    "group": 7
+  },
+  {
+    "id": 81,
+    "title": "Unique Paths",
+    "level": "Medium",
+    "group": 8
+  },
+  {
+    "id": 82,
+    "title": "Longest Common Subsequence",
+    "level": "Medium",
+    "group": 8
+  },
+  {
+    "id": 83,
+    "title": "Edit Distance",
+    "level": "Hard",
+    "group": 8
+  },
+  {
+    "id": 84,
+    "title": "Partition Equal Subset Sum",
+    "level": "Medium",
+    "group": 8
+  },
+  {
+    "id": 85,
+    "title": "Word Break",
+    "level": "Medium",
+    "group": 8
+  },
+  {
+    "id": 86,
+    "title": "Jump Game",
+    "level": "Medium",
+    "group": 8
+  },
+  {
+    "id": 87,
+    "title": "Jump Game II",
+    "level": "Medium",
+    "group": 8
+  },
+  {
+    "id": 88,
+    "title": "Gas Station",
+    "level": "Medium",
+    "group": 8
+  },
+  {
+    "id": 89,
+    "title": "Maximum Subarray",
+    "level": "Medium",
+    "group": 8
+  },
+  {
+    "id": 90,
+    "title": "Best Time to Buy and Sell Stock with Cooldown",
+    "level": "Medium",
+    "group": 8
+  },
+  {
+    "id": 91,
+    "title": "Merge Intervals",
+    "level": "Medium",
+    "group": 9
+  },
+  {
+    "id": 92,
+    "title": "Insert Interval",
+    "level": "Medium",
+    "group": 9
+  },
+  {
+    "id": 93,
+    "title": "Non-overlapping Intervals",
+    "level": "Medium",
+    "group": 9
+  },
+  {
+    "id": 94,
+    "title": "Meeting Rooms",
+    "level": "Easy",
+    "group": 9
+  },
+  {
+    "id": 95,
+    "title": "Meeting Rooms II",
+    "level": "Medium",
+    "group": 9
+  },
+  {
+    "id": 96,
+    "title": "Implement Trie",
+    "level": "Medium",
+    "group": 9
+  },
+  {
+    "id": 97,
+    "title": "Design Add and Search Words",
+    "level": "Medium",
+    "group": 9
+  },
+  {
+    "id": 98,
+    "title": "Word Search II",
+    "level": "Hard",
+    "group": 9
+  },
+  {
+    "id": 99,
+    "title": "Counting Bits",
+    "level": "Easy",
+    "group": 9
+  },
+  {
+    "id": 100,
+    "title": "Single Number",
+    "level": "Easy",
+    "group": 9
+  }
+]

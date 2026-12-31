@@ -4,31 +4,90 @@ import { python } from "@codemirror/lang-python";
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { execute, preloadPython } from "./runner";
-import { remote } from "./evaluation";
+import { runProgram } from "./evaluation";
 import Source from "./studio/source";
+import { preloadNative } from "./native-run";
+import { NATIVE_RUNTIME, type NativeLanguage } from "./native-runtime";
 const extensions = [undefined, python(), cpp(), java()];
-export function SandboxStatus() {
-  const [status, setStatus] = useState("Checking sandbox configuration…");
+export function NativeStatus({ lang }: { lang: NativeLanguage }) {
+  const name = NATIVE_RUNTIME[lang].name;
+  const [status, setStatus] = useState(
+      "Loading " + name + " browser compiler…",
+    ),
+    [attempt, retry] = useState(0);
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/execute", { signal: controller.signal, cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) =>
-        setStatus(
-          d.configured
-            ? "Remote sandbox configured"
-            : "Remote execution is not configured. Run retries the service.",
-        ),
-      )
-      .catch(() => {
-        if (!controller.signal.aborted)
-          setStatus("Cannot check remote execution. Try Run again.");
-      });
-    return () => controller.abort();
-  }, []);
-  return <small role="status">{status}</small>;
+    let active = true;
+    preloadNative(lang).then(
+      () => {
+        if (active) setStatus(name + " ready · runs in your browser");
+      },
+      (error) => {
+        if (active) setStatus(name + ": " + error.message);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [lang, name, attempt]);
+  return (
+    <div key={lang}>
+      <small role="status">{status}</small>
+      <small>
+        {lang === 2
+          ? "C++17 · standard STL headers"
+          : "Java · public static void main · TeaVM standard library"}
+      </small>
+      {!status.includes("ready ·") && !status.startsWith("Loading") && (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            setStatus("Loading " + name + " browser compiler…");
+            retry((n) => n + 1);
+          }}
+        >
+          Retry {name}
+        </button>
+      )}
+    </div>
+  );
 }
 
+export function PythonStatus() {
+  const [status, setStatus] = useState("Loading Python runtime…");
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    preloadPython().then(
+      () => {
+        if (active) setStatus("Python ready · runs in your browser");
+      },
+      (error) => {
+        if (active) setStatus(error.message || "Python could not load. Retry.");
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+  return (
+    <div>
+      <small role="status">{status}</small>
+      {!status.startsWith("Python ready") && (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            setStatus("Loading Python runtime…");
+            retry((n) => n + 1);
+          }}
+        >
+          Retry Python
+        </button>
+      )}
+    </div>
+  );
+}
 export function Workbench({
   lang,
   example,
@@ -42,9 +101,7 @@ export function Workbench({
     [log, print] = useState(""),
     [busy, wait] = useState(false),
     [stdin, input] = useState("");
-  // Switching to Python starts the lazy Pyodide download immediately
-  // (behind runner.ts), so Run never waits on a cold CDN fetch beyond
-  // the worker's own load window; failures fall back to /api/execute.
+  // Warm Python only when selected; the native status warms its compiler.
   useEffect(() => {
     if (lang === 1) preloadPython().catch(() => {});
   }, [lang]);
@@ -53,7 +110,7 @@ export function Workbench({
     print("");
     try {
       const text = lang
-        ? (await remote(lang, source, stdin)).stdout
+        ? (await runProgram(lang, source, stdin)).stdout
         : (await execute(source, [], 0, true)).log;
       print(
         (text.trim() === expected
@@ -84,16 +141,19 @@ export function Workbench({
         {lang !== 0 && (
           <>
             {lang === 1 ? (
-              <p>
-                Python runs locally in your browser (Pyodide, MPL-2.0) — your
-                code is not sent to a server.
-              </p>
+              <>
+                <PythonStatus />
+                <p>
+                  Python runs locally in your browser (Pyodide, MPL-2.0) — your
+                  execution does not upload your code to the judge.
+                </p>
+              </>
             ) : (
               <>
-                <SandboxStatus />
+                <NativeStatus key={lang} lang={lang === 2 ? 2 : 3} />
                 <p>
-                  Source and input are sent to the configured remote sandbox
-                  when you run.
+                  Compiles and runs locally in your browser. First use downloads
+                  the compiler.
                 </p>
               </>
             )}

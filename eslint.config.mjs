@@ -9,6 +9,7 @@ export default defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/runtime/**",
     // Vendored Reference Library snapshots are read-only upstream source,
     // browsed as static text — never linted or type-checked as app code.
     "public/ta-python/**",

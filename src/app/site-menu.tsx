@@ -117,6 +117,7 @@ export function SiteMenu({
           <small>Resources</small>
           {[
             ["courses", "Courses"],
+            ["hundred", "Top 100"],
             ["concept-map", "Concept Map"],
             ["cheatsheets", "Cheat Sheets"],
             ["interview-questions", "Company Archive"],
