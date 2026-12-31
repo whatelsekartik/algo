@@ -22,6 +22,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@jitl/quickjs-singlefile-browser-release-sync": "^0.32.0",
     "@jitl/quickjs-singlefile-cjs-release-sync": "^0.32.0",
+    "@radix-ui/react-scroll-area": "^1.4.7",
     "@tabler/icons-react": "^3.62.0",
     "@uiw/react-codemirror": "^4.25.14",
     "acorn": "^8.19.2",

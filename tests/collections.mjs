@@ -153,3 +153,91 @@ test("library: generated data declares its regeneration command", () => {
   assert.ok(text.includes("scripts/gen-collections.mjs"));
   assert.ok(text.includes("pinned upstream revisions"));
 });
+
+import {
+  LIBRARY_SLUGS,
+  pinLabel,
+  pinOf,
+  pinStatus,
+  vendoredBlobUrl,
+} from "../src/app/library-model.ts";
+
+test("library: pin helpers never dereference a missing revision", () => {
+  // Regression: LibraryIndex used to call .slice() on collectionPins[slug]
+  // for every collection, including the two linked-upstream ones that have
+  // no pin at all, crashing #library.
+  for (const slug of LIBRARY_SLUGS) {
+    const status = pinStatus(collectionPins, slug);
+    const label = pinLabel(collectionPins, slug);
+    assert.equal(typeof label, "string");
+    assert.ok(label.length > 0, `${slug} should have a pin label`);
+    if (status.kind === "vendored") {
+      assert.equal(status.pin, collectionPins[slug]);
+      assert.equal(status.short, collectionPins[slug].slice(0, 7));
+      assert.equal(label, `pinned ${status.short}`);
+    } else {
+      assert.equal(pinOf(collectionPins, slug), undefined);
+      assert.equal(label, "linked upstream");
+    }
+  }
+});
+
+test("library: linked collections are exactly the unpinned ones", () => {
+  const linked = LIBRARY_SLUGS.filter(
+    (s) => pinStatus(collectionPins, s).kind === "linked",
+  );
+  assert.deepEqual(linked, ["cp-algorithms", "doocs"]);
+  const vendored = LIBRARY_SLUGS.filter(
+    (s) => pinStatus(collectionPins, s).kind === "vendored",
+  );
+  assert.deepEqual(
+    [...vendored].sort(),
+    Object.keys(collectionPins).sort(),
+  );
+});
+
+test("library: pin helpers tolerate missing, blank and malformed records", () => {
+  assert.equal(pinOf({}, "anything"), undefined);
+  assert.equal(pinOf({ a: "" }, "a"), undefined);
+  assert.equal(pinOf({ a: "   " }, "a"), undefined);
+  assert.equal(pinOf({ a: 42 }, "a"), undefined);
+  assert.equal(pinOf(null, "a"), undefined);
+  assert.equal(pinLabel({}, "x"), "linked upstream");
+  assert.equal(pinLabel({}, "x").includes("undefined"), false);
+  assert.deepEqual(pinStatus({ a: "abcdef123456" }, "a"), {
+    kind: "vendored",
+    pin: "abcdef123456",
+    short: "abcdef1",
+  });
+});
+
+test("library: upstream blob urls fall back to the branch without a pin", () => {
+  assert.equal(
+    vendoredBlobUrl(
+      { x: "abc1234567" },
+      "x",
+      "https://github.com/o/r/",
+      "main",
+      "a b/c.md",
+    ),
+    "https://github.com/o/r/blob/abc1234567/a%20b/c.md",
+  );
+  assert.equal(
+    vendoredBlobUrl({}, "x", "https://github.com/o/r", "main", "a.md"),
+    "https://github.com/o/r/blob/main/a.md",
+  );
+  assert.equal(
+    vendoredBlobUrl({}, "x", "https://github.com/o/r", "", "a.md"),
+    null,
+  );
+});
+
+test("library: collections.tsx renders pins through the safe helpers", () => {
+  const source = readFileSync(
+    path.join(root, "src", "app", "collections.tsx"),
+    "utf8",
+  );
+  assert.ok(!/collectionPins\[[^\]]+\]\.slice/.test(source), "unguarded pin slice");
+  assert.ok(source.includes("pinLabel(collectionPins"));
+  assert.ok(source.includes("pinStatus(collectionPins"));
+});

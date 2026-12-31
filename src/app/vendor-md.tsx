@@ -20,7 +20,8 @@ export type Collection = {
   name: string;
   route: string;
   base: string;
-  sha: string;
+  /** Pinned upstream revision; undefined for collections linked upstream. */
+  sha?: string;
   pinned: string;
   org: string;
   license: string;
@@ -37,8 +38,10 @@ export const extOf = (p: string) => {
 };
 export const assetUrl = (base: string, p: string) =>
   base + p.split("/").map(encodeURIComponent).join("/");
-export const upstreamBlob = (c: Collection, p: string) =>
-  `${c.upstream}/blob/${c.sha}/${p.split("/").map(encodeURIComponent).join("/")}`;
+export const upstreamBlob = (c: Collection, p: string) => {
+  const revision = c.sha?.trim() ? c.sha : c.branch;
+  return `${c.upstream}/blob/${revision}/${p.split("/").map(encodeURIComponent).join("/")}`;
+};
 
 /** Normalise a relative path against the directory of the document referencing it. */
 function normalize(fromDir: string, rel: string): string {
@@ -354,9 +357,18 @@ export function VendoredDocView({
         ))}
       {state.status === "done" && children}
       <p className="help">
-        Vendored from {collection.org} at pinned revision{" "}
-        <code>{collection.sha.slice(0, 10)}</code> · {collection.license}. See
-        THIRD-PARTY-NOTICES.md; content belongs to its authors.
+        {collection.sha ? (
+          <>
+            Vendored from {collection.org} at pinned revision{" "}
+            <code>{collection.sha.slice(0, 10)}</code> · {collection.license}.
+            See THIRD-PARTY-NOTICES.md; content belongs to its authors.
+          </>
+        ) : (
+          <>
+            Linked upstream from {collection.org} · {collection.license}. See
+            THIRD-PARTY-NOTICES.md; content belongs to its authors.
+          </>
+        )}
       </p>
     </div>
   );

@@ -10,6 +10,7 @@ import {
   trekhlebTopics,
   type LangSolutions,
 } from "./collections-data.ts";
+import { pinLabel, pinOf, pinStatus } from "./library-model.ts";
 
 export const collectionSlugs = [
   "ta-python",
@@ -134,13 +135,99 @@ const META: Meta[] = [
 
 const metaOf = (slug: string) => META.find((m) => m.slug === slug)!;
 
+/** Learner-facing guidance shown before any provenance detail. */
+const LEARNING: Record<
+  string,
+  { start: string; level: string; pairing: string }
+> = {
+  "ta-python": {
+    start: "DIRECTORY.md, then a topic folder such as searches/",
+    level: "Beginner to intermediate",
+    pairing: "Pair files with the matching #algorithms visualizations.",
+  },
+  "ta-typescript": {
+    start: "The algorithm folder for the topic you just visualized",
+    level: "Beginner to intermediate",
+    pairing: "Compare the same algorithm with the Python collection.",
+  },
+  "ta-website": {
+    start: "Skip the source — use Algoground's Algorithm index instead",
+    level: "Reference",
+    pairing: "Included for learners curious how the upstream site is built.",
+  },
+  trekhleb: {
+    start: "Any topic README — each one teaches before it shows code",
+    level: "Beginner to intermediate",
+    pairing: "README complexity notes connect to Visual Lab companions.",
+  },
+  "cp-algorithms": {
+    start: "Algebra or data-structures articles for your next contest topic",
+    level: "Intermediate to advanced",
+    pairing: "Read upstream, then test the idea in the Contest ladder.",
+  },
+  neetcode: {
+    start: "A problem you have already attempted in Practice",
+    level: "Beginner to advanced",
+    pairing: "Compare your solution language-by-language after solving.",
+  },
+  doocs: {
+    start: "Upstream problem index for contests beyond the 150",
+    level: "Intermediate to advanced",
+    pairing: "Use after NeetCode solutions feel too familiar.",
+  },
+};
+
+function SourcePanel({ meta }: { meta: Meta }) {
+  const pin = pinStatus(collectionPins, meta.slug, 10);
+  return (
+    <details className="sourcePanel">
+      <summary>Source, license and provenance</summary>
+      <dl>
+        <div>
+          <dt>Upstream</dt>
+          <dd>
+            <a href={meta.upstream} target="_blank" rel="noreferrer noopener">
+              {meta.upstream}
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt>Maintainer</dt>
+          <dd>{meta.org}</dd>
+        </div>
+        <div>
+          <dt>Availability</dt>
+          <dd>
+            {pin.kind === "vendored"
+              ? `Vendored snapshot pinned at revision ${pin.short} (28 Dec 2026). Files are read-only copies under public/.`
+              : "Linked upstream only — nothing from this collection is vendored, so its license obligations stay with the upstream project."}
+          </dd>
+        </div>
+        <div>
+          <dt>License</dt>
+          <dd>{meta.license}</dd>
+        </div>
+        <div>
+          <dt>Default branch</dt>
+          <dd>{meta.branch}</dd>
+        </div>
+      </dl>
+      <p className="help">
+        Content belongs to its authors. See THIRD-PARTY-NOTICES.md for what is
+        included, excluded and why. Regenerate indexes with{" "}
+        <code>scripts/gen-collections.mjs</code>.
+      </p>
+    </details>
+  );
+}
+
 function collectionOf(slug: string): Collection {
   const m = metaOf(slug);
   return {
     name: m.name,
     route: slug,
     base: `/${slug}/`,
-    sha: collectionPins[slug],
+    sha: pinOf(collectionPins, slug),
     pinned: "2026-12-28",
     org: m.org,
     license: `${m.license} — see LICENSE in the vendored tree and THIRD-PARTY-NOTICES.md`,
@@ -406,6 +493,7 @@ function ExternalCard({ meta }: { meta: Meta }) {
 }
 
 function CollectionIndex({ meta }: { meta: Meta }) {
+  const pin = pinStatus(collectionPins, meta.slug, 10);
   return (
     <div className="workspace prep-page">
       <div className="crumb">
@@ -415,8 +503,8 @@ function CollectionIndex({ meta }: { meta: Meta }) {
       <div className="graph-intro">
         <div>
           <small>
-            {collectionPins[meta.slug]
-              ? `SNAPSHOT · 28 DEC 2026 · ${collectionPins[meta.slug].slice(0, 10)} · `
+            {pin.kind === "vendored"
+              ? `SNAPSHOT · 28 DEC 2026 · ${pin.short} · `
               : "LINKED UPSTREAM · "}
             {meta.license.toUpperCase()}
           </small>
@@ -432,23 +520,27 @@ function CollectionIndex({ meta }: { meta: Meta }) {
           Upstream repository <ArrowUpRight size={15} />
         </a>
       </div>
+      {LEARNING[meta.slug] && (
+        <div className="learnGuide panel">
+          <div>
+            <small>WHERE TO START</small>
+            <p>{LEARNING[meta.slug].start}</p>
+          </div>
+          <div>
+            <small>LEVEL</small>
+            <p>{LEARNING[meta.slug].level}</p>
+          </div>
+          <div>
+            <small>PAIR WITH</small>
+            <p>{LEARNING[meta.slug].pairing}</p>
+          </div>
+        </div>
+      )}
       {meta.kind === "files" && <FilesIndex meta={meta} />}
       {meta.kind === "trekhleb" && <TrekhlebIndex meta={meta} />}
       {meta.kind === "neetcode" && <NeetcodeIndex meta={meta} />}
       {meta.kind === "external" && <ExternalCard meta={meta} />}
-      <p className="help">
-        {collectionPins[meta.slug] ? (
-          <>
-            Vendored from {meta.org} at pinned revision{" "}
-            <code>{collectionPins[meta.slug].slice(0, 10)}</code> · {meta.license}.
-          </>
-        ) : (
-          <>Linked upstream from {meta.org} · {meta.license}.</>
-        )}
-        Content belongs to its authors; see THIRD-PARTY-NOTICES.md for what is
-        included, excluded and why. Regenerate indexes with{" "}
-        <code>scripts/gen-collections.mjs</code>.
-      </p>
+      <SourcePanel meta={meta} />
     </div>
   );
 }
@@ -460,18 +552,16 @@ function LibraryIndex() {
       <ReadingBanner kind="library" title="Reference Library" />
       <div className="graph-intro">
         <div>
-          <small>5 VENDORED COLLECTIONS + 2 LINKED LIBRARIES · PINNED 28 DEC 2026</small>
+          <small>READ · COMPARE · GO DEEPER</small>
           <p>
-            Five upstream libraries are vendored directly into this workspace —
-            read-only pinned snapshots under <code>public/</code>, each with
-            its own LICENSE, browsable in-app and regenerable with{" "}
-            <code>scripts/gen-collections.mjs</code>. Two more libraries are
-            linked upstream instead of vendored, so their licenses never touch
-            Algoground&rsquo;s own code: cp-algorithms and doocs are CC-BY-SA-4.0
-            upstream (credit + share-alike stay there). MIT trees are free to
-            reuse with attribution. LeetCode problem statements are never
-            reproduced — solution collections link to the problem upstream
-            instead.
+            Seven established open-source collections, read inside Algoground
+            where licensing allows. Start with the collection that matches
+            where you are: trekhleb&rsquo;s topic READMEs teach before they
+            show code, TheAlgorithms trees reward browsing by topic, and
+            cp-algorithms goes deepest for contests. Each collection page
+            tells you where to start, who it suits, and which Algoground
+            resources to pair it with — provenance and licenses live in the
+            source panel on every page.
           </p>
         </div>
       </div>
@@ -483,8 +573,13 @@ function LibraryIndex() {
                 {m.name} <LicensePill m={m} />
               </span>
               <small>{m.blurb}</small>
+              {LEARNING[m.slug] && (
+                <small>
+                  Start: {LEARNING[m.slug].start} · {LEARNING[m.slug].level}
+                </small>
+              )}
               <small>
-                {m.org} · {m.stat} · pinned {collectionPins[m.slug].slice(0, 7)}
+                {m.org} · {m.stat} · {pinLabel(collectionPins, m.slug)}
               </small>
             </a>
           </li>

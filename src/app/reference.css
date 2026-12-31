@@ -982,3 +982,83 @@
     white-space: normal;
   }
 }
+/* Reference Library: learner guidance + provenance panel */
+.learnGuide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+.learnGuide small {
+  color: var(--dim);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.learnGuide p {
+  margin-top: 5px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.sourcePanel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 14px 16px;
+  margin-top: 22px;
+}
+.sourcePanel summary {
+  font-weight: 600;
+  font-size: 14px;
+}
+.sourcePanel dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 22px;
+  margin: 14px 0 6px;
+}
+.sourcePanel dt {
+  color: var(--dim);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.sourcePanel dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+/* Concept graph */
+.concept-graph { padding:18px; margin-bottom:22px; }
+.concept-graph-tools { align-items:flex-start; gap:14px; }
+.concept-graph-tools h2 { font-size:19px; }
+.concept-search { display:flex; align-items:center; gap:8px; border:1px solid var(--line2); border-radius:8px; padding:0 10px; color:var(--dim); background:var(--bg); min-height:38px; }
+.concept-search input { background:transparent; border:none; outline:none; color:var(--ink); font-size:14px; width:170px; }
+.concept-focus { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted); min-height:38px; }
+.concept-zoom { display:flex; gap:6px; }
+.concept-zoom button { height:38px; min-width:38px; padding:0 10px; }
+.concept-graph-scroll { overflow:auto; border:1px solid var(--line); border-radius:8px; background:var(--bg); margin-top:14px; max-height:520px; }
+.concept-svg { display:block; }
+.concept-node { cursor:pointer; outline:none; }
+.concept-node:focus-visible .concept-node-box { stroke:var(--brand); stroke-width:2.6; }
+.concept-node-label { pointer-events:none; }
+.concept-detail { display:flex; flex-wrap:wrap; gap:18px; margin-top:16px; padding-top:16px; border-top:1px solid var(--line); }
+.concept-detail h3 { font-size:18px; margin:4px 0 6px; }
+.concept-detail p { color:var(--text-secondary); font-size:14px; line-height:1.6; max-width:62ch; }
+.concept-detail-links { flex:1 1 260px; display:flex; flex-direction:column; gap:10px; }
+.concept-detail-links p { font-size:13.5px; }
+@media (max-width:640px) { .concept-search input { width:130px; } }
+/* Company archive */
+.companyLetters { gap:6px; margin:0 0 14px; }
+.companyLetters button { min-width:34px; height:34px; padding:0 10px; font-size:12.5px; }
+.companyLetterOn { background:var(--ink) !important; color:var(--bg) !important; }
+.companyRow { align-items:center; }
+.companySave { display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:6px; color:var(--muted); flex:none; }
+.companySave:hover { color:var(--blue); background:var(--surface-hover); }
+.companySave[aria-pressed="true"] { color:var(--blue); }
+.concept-node-hot .concept-node-box { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--blue) 45%, transparent)); }
+.concept-graph-scroll { max-height: 560px; }
